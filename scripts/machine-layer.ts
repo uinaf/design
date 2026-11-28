@@ -275,6 +275,7 @@ ${components.patterns.map((p) => `- [${p.name}](https://design.uinaf.dev/pattern
 `,
 );
 
+// SAFETY: deploy identity changes every build; components.json stays byte-identical on a Worker-only deploy.
 write(".well-known/build", `${process.env.GITHUB_SHA ?? "dev"}\n`);
 
 const twins = fs.readdirSync(path.join(guide, "patterns")).filter((f) => f.endsWith(".md")).length;

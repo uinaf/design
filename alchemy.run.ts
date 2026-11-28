@@ -3,6 +3,7 @@ import { RemovalPolicy, Stack } from "alchemy";
 import { inMemoryState } from "alchemy/State";
 import { Effect } from "effect";
 
+// SAFETY: `domain` stays unset; uinaf/infra binds design.uinaf.dev, and any value makes Alchemy reconcile it.
 export default Stack(
   "uinaf-design",
   { providers: providers(), state: inMemoryState() },
@@ -18,6 +19,7 @@ export default Stack(
         notFoundHandling: "none",
         runWorkerFirst: ["/", "/*.html", "/patterns/*.html", "/preview/*.html"],
       },
+      // SAFETY: strictPort: the smoke probes one port, so a silent fallback would test nothing.
       dev: { port: Number(process.env.DEV_PORT ?? 8787), strictPort: true },
     }).pipe(RemovalPolicy.retain());
 

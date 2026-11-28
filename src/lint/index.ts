@@ -222,6 +222,7 @@ export const changedFiles = (base = "origin/main"): Array<string> => {
     hasBase = false;
   }
 
+  // SAFETY: a missing base must throw; failing open would drop every committed change and report clean.
   if (!hasBase) {
     throw new Error(
       `--changed cannot resolve base ref \`${base}\`. Fetch it, or pass --base <ref> (e.g. --base main).`,

@@ -1,7 +1,7 @@
 packages:
   - "."
 
-# Explicit, so a too-young version fails the install instead of being exempted.
+# Explicit, so a too-young version fails the install; only our lint packages are exempt, by name.
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - "@uinaf/oxlint-config"

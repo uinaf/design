@@ -18,6 +18,7 @@ const responseSchema = z.object({
   errors: z.array(z.object({ message: z.string() })).optional(),
 });
 
+// SAFETY: npm's prepare runs first; only its version edit may enter the signed commit.
 export async function prepare(_config: unknown, context: Context): Promise<void> {
   const { cwd, env, nextRelease } = context;
   const expected = oid.parse(env.GITHUB_SHA);
@@ -51,6 +52,7 @@ export async function prepare(_config: unknown, context: Context): Promise<void>
     throw new Error("release preparation must change only the package version");
   }
 
+  // SAFETY: GitHub signs this commit and rejects a moved branch atomically; a preflight read of main would race.
   const response = await fetch("https://api.github.com/graphql", {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -87,6 +89,7 @@ export async function prepare(_config: unknown, context: Context): Promise<void>
     throw new Error("release writeback returned no commit");
   }
 
+  // SAFETY: main may advance after the mutation; tag the returned commit, never the moving branch.
   const committed = result.data.createCommitOnBranch.commit.oid;
 
   git("fetch", "origin", committed);
