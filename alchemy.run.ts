@@ -1,14 +1,13 @@
-import * as Alchemy from "alchemy";
-import * as Cloudflare from "@alchemy.run/cloudflare";
-import * as RemovalPolicy from "alchemy/RemovalPolicy";
+import { providers, Worker } from "@alchemy.run/cloudflare";
+import { RemovalPolicy, Stack } from "alchemy";
 import { inMemoryState } from "alchemy/State";
-import * as Effect from "effect/Effect";
+import { Effect } from "effect";
 
-export default Alchemy.Stack(
+export default Stack(
   "uinaf-design",
-  { providers: Cloudflare.providers(), state: inMemoryState() },
+  { providers: providers(), state: inMemoryState() },
   Effect.gen(function* () {
-    const worker = yield* Cloudflare.Worker("Guide", {
+    const worker = yield* Worker("Guide", {
       name: "uinaf-design",
       main: "./src/worker.ts",
       compatibility: { date: "2025-08-01", flags: ["new_module_registry"] },

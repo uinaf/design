@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import * as esbuild from "esbuild";
+import { build } from "esbuild";
 import postcss from "postcss";
 import { CDN } from "../src/cdn.ts";
 
@@ -199,7 +199,7 @@ const lintOut = path.join(root, "dist/lint");
 
 fs.rmSync(lintOut, { recursive: true, force: true });
 
-await esbuild.build({
+await build({
   entryPoints: [path.join(root, "src/lint/cli.ts"), path.join(root, "src/lint/index.ts")],
   outdir: lintOut,
   platform: "node",
