@@ -241,9 +241,11 @@ export const changedFiles = (base = "origin/main"): Array<string> => {
       ...git(["ls-files", "--others", "--exclude-standard"]),
     ]),
   ]
-    .filter(linted)
-    .map((file) => path.resolve(repoRoot, file))
-    .filter((file) => fs.existsSync(file))
+    .flatMap((file) => {
+      const resolved = path.resolve(repoRoot, file);
+
+      return linted(file) && fs.existsSync(resolved) ? [resolved] : [];
+    })
     .sort();
 };
 

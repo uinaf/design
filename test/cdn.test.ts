@@ -46,9 +46,7 @@ describe("CDN", () => {
       ...fs
         .readFileSync(path.join(root, "src/cdn.ts"), "utf8")
         .matchAll(/"(https:\/\/cdn\.uinaf\.dev[^"]*)"/g),
-    ]
-      .map(([, url]) => url)
-      .filter((url) => url !== CDN.origin);
+    ].flatMap(([, url]) => (url === CDN.origin ? [] : [url]));
 
     expect(cdnUrls().sort()).toEqual(declared.sort());
   });

@@ -136,8 +136,7 @@ if (contractless.length > 0) {
 const inMarkup = components.patterns.flatMap((p) =>
   [...p.markup.matchAll(classAttr)]
     .flatMap((m) => (m[1] ?? m[2] ?? m[3] ?? "").split(/\s+/))
-    .filter((c) => c && !definedClasses.has(c))
-    .map((c) => `${p.name} markup → .${c}`),
+    .flatMap((c) => (c && !definedClasses.has(c) ? [`${p.name} markup → .${c}`] : [])),
 );
 
 const undefinedClasses = [...declared, ...inMarkup];

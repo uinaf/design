@@ -96,9 +96,9 @@ describe("every class is demonstrated", () => {
 
   it("uses no u-* class the CSS leaves undefined", () => {
     const dangling = htmlFiles.flatMap(({ file, html }) =>
-      [...new Set(classTokens(html))]
-        .filter((c) => c.startsWith("u-") && !definedClasses.has(c))
-        .map((c) => `${file} → .${c}`),
+      [...new Set(classTokens(html))].flatMap((c) =>
+        c.startsWith("u-") && !definedClasses.has(c) ? [`${file} → .${c}`] : [],
+      ),
     );
 
     expect(dangling.sort()).toEqual([]);

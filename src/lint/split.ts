@@ -45,5 +45,9 @@ export const splitTopLevel = (value: string, separator = ","): Array<string> => 
 
   parts.push(current);
 
-  return parts.map((p) => p.trim()).filter(Boolean);
+  return parts.flatMap((p) => {
+    const trimmed = p.trim();
+
+    return trimmed ? [trimmed] : [];
+  });
 };
