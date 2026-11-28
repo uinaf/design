@@ -1,3 +1,7 @@
+import uinaf, {
+  env,
+  ignorePatterns as sharedIgnorePatterns,
+} from "@uinaf/oxlint-config/effect/vite-plus";
 import { defineConfig } from "vite-plus";
 
 const ignorePatterns = [
@@ -45,10 +49,33 @@ export default defineConfig({
     ignorePatterns,
   },
   lint: {
-    ignorePatterns,
-    options: {
-      typeAware: true,
-      typeCheck: true,
+    extends: [uinaf],
+    env,
+    ignorePatterns: [...sharedIgnorePatterns, ...ignorePatterns],
+    options: { typeAware: true, typeCheck: true },
+    rules: {
+      "anti-slop/no-runtime-typeof": "off",
+      "anti-slop/no-shape-in-symbol-names": "off",
+      "anti-slop/no-unknown-parameters": "off",
+      "anti-slop/require-readable-spacing": "off",
+      "anti-slop/require-safety-comment-for-type-assertion": "off",
+      curly: "off",
+      "import/no-namespace": "off",
+      "no-console": "off",
+      "preserve-caught-error": "off",
+      "quality/no-array-filter-map": "off",
+      "quality/no-conditional-empty-object-spread": "off",
+      "quality/no-known-value-widening": "off",
+      "quality/no-unsafe-dictionary-type": "off",
+      "typescript/array-type": "off",
+      "typescript/no-unsafe-call": "off",
+      "typescript/no-unsafe-type-assertion": "off",
+      "typescript/require-array-sort-compare": "off",
+      "uinaf/no-comments": "off",
+      "unicorn/consistent-function-scoping": "off",
+      "unicorn/numeric-separators-style": "off",
+      "unicorn/prefer-string-raw": "off",
+      "unicorn/prefer-string-replace-all": "off",
     },
   },
 });

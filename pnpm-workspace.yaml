@@ -3,6 +3,8 @@ packages:
 
 # Explicit, so a too-young version fails the install instead of being exempted.
 minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - "@uinaf/oxlint-config@1.0.0"
 
 overrides:
   vite@*: "catalog:"
