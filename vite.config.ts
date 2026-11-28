@@ -58,12 +58,14 @@ export default defineConfig({
       "anti-slop/no-shape-in-symbol-names": "off",
       "anti-slop/no-unknown-parameters": "off",
       "anti-slop/require-safety-comment-for-type-assertion": "off",
-      "no-console": "off",
       "quality/no-known-value-widening": "off",
       "quality/no-unsafe-dictionary-type": "off",
       "typescript/no-unsafe-type-assertion": "off",
       "unicorn/consistent-function-scoping": "off",
     },
-    overrides: [{ files: ["src/cdn.ts"], rules: { "uinaf/no-comments": "off" } }],
+    overrides: [
+      { files: ["src/cdn.ts"], rules: { "uinaf/no-comments": "off" } },
+      { files: ["scripts/**", "src/lint/cli.ts"], rules: { "no-console": "off" } },
+    ],
   },
 });
