@@ -59,7 +59,6 @@ export default defineConfig({
       "anti-slop/no-unknown-parameters": "off",
       "anti-slop/require-safety-comment-for-type-assertion": "off",
       "no-console": "off",
-      "preserve-caught-error": "off",
       "quality/no-array-filter-map": "off",
       "quality/no-conditional-empty-object-spread": "off",
       "quality/no-known-value-widening": "off",

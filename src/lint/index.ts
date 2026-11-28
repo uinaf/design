@@ -207,6 +207,7 @@ export const changedFiles = (base = "origin/main"): Array<string> => {
       const stderr = String((error as { stderr?: Buffer }).stderr ?? "").trim();
       throw new Error(
         `--changed could not run \`git ${args.join(" ")}\`${stderr ? `: ${stderr}` : ""}`,
+        { cause: error },
       );
     }
   };
