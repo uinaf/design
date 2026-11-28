@@ -13,6 +13,7 @@ import {
 } from "./index.ts";
 import type { RuleException } from "./index.ts";
 
+// SAFETY: exit 0 means clean and 1 means violations; consumer CI and agent gates key off it.
 const RATCHET_FILE = ".design-ratchet.json";
 
 const argv = process.argv.slice(2);

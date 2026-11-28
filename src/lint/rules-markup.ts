@@ -184,10 +184,12 @@ export const checkMarkup = (source: string, file: string): Array<Violation> => {
 
   const blank = (m: string): string => " ".repeat(m.length);
 
+  // SAFETY: bodies are bounded; an unterminated `<!--` would make the scan quadratic on a crafted input.
   const renderable = source
     .replaceAll(/<!--[\s\S]{0,4000}?-->/g, blank)
     .replaceAll(/\/\*[\s\S]{0,4000}?\*\//g, blank)
     .replaceAll(/(^|\n)[^\S\n]{0,80}\/\/[^\n]{0,2000}/g, blank)
+    // SAFETY: `</script >` is a valid end tag; a bare `</script>` match can be evaded.
     .replaceAll(/<script\b[\s\S]{0,20000}?<\/script\s{0,8}>/gi, blank)
     .replaceAll(/<style\b[\s\S]{0,20000}?<\/style\s{0,8}>/gi, blank);
 
@@ -237,6 +239,7 @@ export const checkMarkup = (source: string, file: string): Array<Violation> => {
         continue;
       }
 
+      // SAFETY: warn, not error: this rule ships in the tarball, so an error would break consumer builds on upgrade.
       add(
         match.index ?? 0,
         "modifier-base",
@@ -276,6 +279,7 @@ export const checkMarkup = (source: string, file: string): Array<Violation> => {
 
     const expected = width === undefined ? undefined : ICON_RAMP.get(width);
 
+    // SAFETY: these warn for the same reason as modifier-base: the rule ships to consumers.
     if (width !== undefined && expected === undefined) {
       add(
         match.index ?? 0,
@@ -367,6 +371,7 @@ export const checkMarkup = (source: string, file: string): Array<Violation> => {
     }
   }
 
+  // SAFETY: bounded quantifier: the attribute list is scanned once, never backtracked.
   for (const match of source.matchAll(/<button\b([^>]{0,2000})>/gi)) {
     const attributes = match[1] ?? "";
 
