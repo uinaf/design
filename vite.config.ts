@@ -63,7 +63,6 @@ export default defineConfig({
       "quality/no-unsafe-dictionary-type": "off",
       "typescript/no-unsafe-call": "off",
       "typescript/no-unsafe-type-assertion": "off",
-      "typescript/require-array-sort-compare": "off",
       "unicorn/consistent-function-scoping": "off",
     },
     overrides: [{ files: ["src/cdn.ts"], rules: { "uinaf/no-comments": "off" } }],

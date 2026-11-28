@@ -959,7 +959,7 @@ describe("changedFiles", () => {
       writeFileSync(join(dir, "src", "page.html"), "<p>edited</p>");
       expect(
         changedFiles()
-          .map((f) => f.split("/").pop())
+          .map((f) => path.basename(f))
           .sort(),
       ).toEqual(["committed.css", "new.tsx", "page.html"]);
     } finally {
