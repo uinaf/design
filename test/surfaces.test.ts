@@ -44,8 +44,10 @@ describe("authored surfaces", () => {
     const broken = localRefs().filter(({ file, ref }) => {
       const resolved = path.resolve(root, path.dirname(file), ref.replace(/[?#].*$/, ""));
       const inside = path.relative(root, resolved);
+
       return inside.startsWith("..") || path.isAbsolute(inside) || !fs.existsSync(resolved);
     });
+
     expect(broken).toEqual([]);
   });
 

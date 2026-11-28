@@ -8,7 +8,9 @@ const root = path.resolve(import.meta.dirname, "..");
 const css = fs.readFileSync(path.join(root, "src/tokens.css"), "utf8");
 
 fs.mkdirSync(path.join(root, "dist/css"), { recursive: true });
+
 fs.writeFileSync(path.join(root, "dist/css/tokens.css"), css);
+
 fs.copyFileSync(path.join(root, "src/components.css"), path.join(root, "dist/css/components.css"));
 
 // Over the AST, not the text. A regex for `--name:` also matches the pseudo-class
@@ -16,11 +18,13 @@ fs.copyFileSync(path.join(root, "src/components.css"), path.join(root, "dist/css
 // with `hover { … }` for a value, and the ungrouped-token guard then fails the
 // build on a property that does not exist.
 const vars: Array<readonly [string, string]> = [];
+
 postcss.parse(css, { from: "src/tokens.css" }).walkDecls((decl) => {
   if (decl.prop.startsWith("--")) {
     vars.push([decl.prop.slice(2), decl.value.trim()] as const);
   }
 });
+
 const obj = Object.fromEntries(vars);
 
 /** Ordered prefix rules; first match wins. Every token must land in exactly one group. */
@@ -44,15 +48,20 @@ const groupRules: ReadonlyArray<readonly [string, RegExp]> = [
 const groups: Record<string, Record<string, string>> = Object.fromEntries(
   groupRules.map(([name]) => [name, {}]),
 );
+
 const ungrouped: string[] = [];
+
 for (const [name, value] of vars) {
   const rule = groupRules.find(([, pattern]) => pattern.test(name));
+
   if (!rule) {
     ungrouped.push(name);
     continue;
   }
+
   groups[rule[0]][`--${name}`] = value;
 }
+
 if (ungrouped.length > 0) {
   throw new Error(
     `tokens.json: no group for ${ungrouped.map((n) => `--${n}`).join(", ")}. Add a rule to groupRules in scripts/build.ts`,
@@ -71,12 +80,16 @@ fs.writeFileSync(
     2,
   )}\n`,
 );
+
 fs.writeFileSync(path.join(root, "dist/tokens.flat.json"), `${JSON.stringify(obj, null, 2)}\n`);
+
 fs.writeFileSync(
   path.join(root, "dist/tokens.js"),
   `export const tokens = ${JSON.stringify(obj, null, 2)}\nexport default tokens\n`,
 );
+
 const keys = vars.map(([k]) => `  "${k}": string`).join("\n");
+
 fs.writeFileSync(
   path.join(root, "dist/tokens.d.ts"),
   `export declare const tokens: {\n${keys}\n}\nexport default tokens\n`,
@@ -96,6 +109,7 @@ const components = JSON.parse(fs.readFileSync(path.join(root, "src/components.js
 };
 
 const componentsCss = fs.readFileSync(path.join(root, "src/components.css"), "utf8");
+
 // Strip comments and url()/quoted content first: `cdn.uinaf.dev/…/font.css`
 // otherwise contributes `uinaf`, `dev`, and `css` as if they were selectors,
 // which would let a markup class by those names slip past the drift guard.
@@ -103,12 +117,15 @@ const allCss = `${css}${componentsCss}`
   .replace(/\/\*[\s\S]*?\*\//g, " ")
   .replace(/url\([^)]*\)/g, " ")
   .replace(/"[^"]*"|'[^']*'/g, " ");
+
 // u-* classes are the public contract. Every class the CSS defines, including
 // scoped helpers like `.u-crumbs .sep`, is what markup may use.
 const publicClasses = new Set([...allCss.matchAll(/\.(u-[a-zA-Z0-9_-]+)/g)].map((m) => m[1]));
+
 const definedClasses = new Set(
   [...allCss.matchAll(/\.([a-zA-Z_][a-zA-Z0-9_-]*)/g)].map((m) => m[1]),
 );
+
 // Both the declared contract and the markup itself: a chunk that styles itself
 // with a class nobody ships is the exact drift this artifact exists to prevent.
 const declared = components.patterns.flatMap((p) =>
@@ -117,27 +134,33 @@ const declared = components.patterns.flatMap((p) =>
     .filter((c) => c.startsWith("u-") && !publicClasses.has(c))
     .map((c) => `${p.name} classes → .${c}`),
 );
+
 // Read double-quoted, single-quoted, and bare HTML attributes. Otherwise markup
 // could dodge the guard just by changing its quoting.
 const classAttr = /class\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g;
+
 // Markup is what an agent copies, so every pattern owes one, including the
 // class-less policy entries, which owe the idiom they permit (`icons` shows the
 // inline-SVG shape it restricts agents to). The contract claims full coverage in
 // `$markupCoverage`; this is what makes the claim fail loudly instead of quietly.
 // Enforced in the build, not only in tests: the build produces what agents read.
 const contractless = components.patterns.filter((p) => !p.markup);
+
 if (contractless.length > 0) {
   throw new Error(
     `components.json: ${contractless.map((p) => p.name).join(", ")} publish no markup. Every pattern needs something copyable, including policy entries`,
   );
 }
+
 const inMarkup = components.patterns.flatMap((p) =>
   [...p.markup.matchAll(classAttr)]
     .flatMap((m) => (m[1] ?? m[2] ?? m[3] ?? "").split(/\s+/))
     .filter((c) => c && !definedClasses.has(c))
     .map((c) => `${p.name} markup → .${c}`),
 );
+
 const undefinedClasses = [...declared, ...inMarkup];
+
 if (undefinedClasses.length > 0) {
   throw new Error(
     `components.json uses classes the CSS does not define:\n  ${undefinedClasses.join("\n  ")}`,
@@ -165,9 +188,13 @@ ${p.markup}
 `;
 
 const patternsDir = path.join(root, "dist/patterns");
+
 fs.rmSync(patternsDir, { recursive: true, force: true });
+
 fs.mkdirSync(patternsDir, { recursive: true });
+
 let chunks = 0;
+
 for (const p of components.patterns) {
   fs.writeFileSync(path.join(patternsDir, `${slug(p.name)}.html`), patternPage(p));
   chunks += 1;
@@ -194,7 +221,9 @@ fs.writeFileSync(
 // node_modules, so a consumer running `design-check` from the installed package
 // cannot execute TypeScript source however new their runtime is.
 const lintOut = path.join(root, "dist/lint");
+
 fs.rmSync(lintOut, { recursive: true, force: true });
+
 await esbuild.build({
   entryPoints: [path.join(root, "src/lint/cli.ts"), path.join(root, "src/lint/index.ts")],
   outdir: lintOut,
@@ -204,6 +233,7 @@ await esbuild.build({
   bundle: true,
   packages: "external",
 });
+
 // esbuild emits no declarations, and the ./lint export is a public API. This
 // is hand-maintained; test/lint-consumer.test.ts compiles public calls against
 // the built export because signature assignability alone misses dropped
@@ -260,22 +290,28 @@ const deprecated = new Map(
 
 const literalType = (value: unknown, indent = 0): string => {
   const pad = "  ".repeat(indent);
+
   if (typeof value === "string") {
     return JSON.stringify(value);
   }
+
   if (typeof value === "number" || typeof value === "boolean") {
     return String(value);
   }
+
   if (value !== null && typeof value === "object" && !Array.isArray(value)) {
     const entries = Object.entries(value as Record<string, unknown>)
       .map(([k, v]) => {
         const doc = deprecated.get(k);
         const line = `${pad}  readonly ${k}: ${literalType(v, indent + 1)}`;
+
         return doc ? `${pad}  ${doc}\n${line}` : line;
       })
       .join("\n");
+
     return `{\n${entries}\n${pad}}`;
   }
+
   throw new Error(`unsupported CDN value: ${typeof value}`);
 };
 
@@ -283,6 +319,7 @@ fs.writeFileSync(
   path.join(root, "dist/cdn.js"),
   `export const CDN = ${JSON.stringify(CDN, null, 2)}\n`,
 );
+
 fs.writeFileSync(
   path.join(root, "dist/cdn.d.ts"),
   `export declare const CDN: ${literalType(CDN)}\n`,

@@ -61,10 +61,13 @@ const relatedPatterns = (classes: string[]): Pattern[] =>
 
 const patternLinks = (heading: string, classes: string[]): string => {
   const related = relatedPatterns(classes);
+
   if (related.length === 0) {
     return "";
   }
+
   const items = related.map((p) => `- [${p.name}](/patterns/${p.slug}.md) — ${p.use}`).join("\n");
+
   return `\n**${heading}**\n${items}\n`;
 };
 
@@ -75,7 +78,9 @@ for (const name of fs.readdirSync(path.join(guide, "patterns"))) {
     fs.rmSync(path.join(guide, "patterns", name));
   }
 }
+
 fs.rmSync(path.join(guide, ".well-known"), { recursive: true, force: true });
+
 for (const name of fs.readdirSync(path.join(guide, "preview"))) {
   if (name.endsWith(".md")) {
     fs.rmSync(path.join(guide, "preview", name));
@@ -304,9 +309,11 @@ write(".well-known/build", `${process.env.GITHUB_SHA ?? "dev"}\n`);
 const twins = fs.readdirSync(path.join(guide, "patterns")).filter((f) => f.endsWith(".md")).length;
 const cards = fs.readdirSync(path.join(guide, "preview")).filter((f) => f.endsWith(".md")).length;
 const pageTwins = fs.readdirSync(path.join(guide, "pages")).filter((f) => f.endsWith(".md")).length;
+
 const templateTwins = fs
   .readdirSync(path.join(guide, "templates"))
   .filter((f) => f.endsWith(".md")).length;
+
 console.log(
   `machine layer: ${twins} pattern twins, ${cards} preview twins, ${pageTwins} page twins, ${templateTwins} template twins, llms.txt, index.md`,
 );

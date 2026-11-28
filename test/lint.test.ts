@@ -16,6 +16,7 @@ const definedUtilityClasses = (...files: string[]): Set<string> =>
         .matchAll(/\.(u-[a-zA-Z0-9_-]+)/g),
     ].map((m) => m[1] ?? ""),
   );
+
 const css = (source: string) => checkCss(source, "test.css");
 const markup = (source: string) => checkMarkup(source, "test.html");
 
@@ -188,6 +189,7 @@ describe("design-check-disable-next-line precision", () => {
     const { tmpdir } = await import("node:os");
     const file = path.join(fs.mkdtempSync(path.join(tmpdir(), "design-suppress-")), "page.html");
     fs.writeFileSync(file, body);
+
     return checkFile(file).map((v) => v.rule);
   };
 
@@ -218,9 +220,11 @@ describe("rules watch classes that actually ship", () => {
   // silent, not strict.
   it("references no class the CSS does not define", () => {
     const defined = definedUtilityClasses("src/tokens.css", "src/components.css");
+
     const ruleSource = ["src/lint/rules-markup.ts", "src/lint/rules-css.ts"]
       .map((f) => fs.readFileSync(path.join(root, f), "utf8"))
       .join("\n");
+
     const referenced = new Set([...ruleSource.matchAll(/"(u-[a-zA-Z0-9-]+)"/g)].map((m) => m[1]));
     expect(referenced.size).toBeGreaterThan(0);
     expect([...referenced].filter((c) => !defined.has(c)).sort()).toEqual([]);
@@ -345,10 +349,13 @@ describe("modifier-base", () => {
   // the shipped rule does not enforce.
   it("has a base in the CSS for every -- class the CSS defines", () => {
     const defined = definedUtilityClasses("src/tokens.css", "src/components.css");
+
     const baseless = [...defined].filter((c) => {
       const base = modifierBase(c);
+
       return base !== undefined && !defined.has(base);
     });
+
     expect(baseless.sort()).toEqual([]);
   });
 });
@@ -756,6 +763,7 @@ describe("class matching is attribute-anchored", () => {
   it("does not treat data-class or subclass as a class attribute", () => {
     const markupSource =
       '<div data-class="u-btn--accent"></div><div data-class="u-btn--accent"></div>';
+
     expect(rules(markup(markupSource))).not.toContain("one-accent-per-view");
   });
 });
@@ -785,6 +793,7 @@ describe("React numeric style values", () => {
     const dir = mkdtempSync(join(tmpdir(), "design-num-"));
     const file = join(dir, "C.tsx");
     writeFileSync(file, source);
+
     return checkFile(file).map((v) => v.rule);
   };
 
@@ -792,6 +801,7 @@ describe("React numeric style values", () => {
     const found = await jsx(
       `export const C = () => <div style={{ padding: 7, borderRadius: 20 }} />;`,
     );
+
     expect(found).toContain("spacing-grid");
     expect(found).toContain("radius-ceiling");
   });
@@ -884,6 +894,7 @@ describe("JSX object styles keep selector context", () => {
     const dir = mkdtempSync(join(tmpdir(), "design-ctx-"));
     const file = join(dir, "C.tsx");
     writeFileSync(file, source);
+
     return checkFile(file).map((v) => v.rule);
   };
 
@@ -970,8 +981,10 @@ describe("changedFiles", () => {
     const { join } = await import("node:path");
     const { tmpdir } = await import("node:os");
     const dir = mkdtempSync(join(tmpdir(), "design-changed-"));
+
     const git = (...args: string[]) =>
       execFileSync("git", ["-C", dir, ...args], { stdio: "ignore" });
+
     git("init", "-q");
     git("checkout", "-q", "-b", "feature");
     git("config", "user.email", "t@example.com");
@@ -982,6 +995,7 @@ describe("changedFiles", () => {
     git("add", "-A");
     git("commit", "-q", "-m", "init");
     git("update-ref", "refs/remotes/origin/main", "HEAD");
+
     return { dir, git, join };
   };
 
@@ -991,6 +1005,7 @@ describe("changedFiles", () => {
     const { dir, git, join } = await repo();
     const cwd = process.cwd();
     process.chdir(dir);
+
     try {
       expect(changedFiles()).toEqual([]);
 
@@ -1020,6 +1035,7 @@ describe("changedFiles", () => {
     // Git reports paths relative to cwd; resolving those against the repo root
     // from a subdirectory silently dropped every one of them.
     process.chdir(join(dir, "src"));
+
     try {
       writeFileSync(join(dir, "src", "new.tsx"), "<p>y</p>");
       expect(changedFiles()).toEqual([join(realpathSync(dir), "src", "new.tsx")]);
@@ -1034,6 +1050,7 @@ describe("changedFiles", () => {
     const { dir, join } = await repo();
     const cwd = process.cwd();
     process.chdir(dir);
+
     try {
       writeFileSync(join(dir, "notes.md"), "prose");
       expect(changedFiles()).toEqual([]);
@@ -1089,6 +1106,7 @@ describe("--except waives named rules without excluding the file", () => {
         "</div>",
       ].join("\n"),
     );
+
     return check({ paths: [dir], ...(except ? { except } : {}) }).map((v) => v.rule);
   };
 

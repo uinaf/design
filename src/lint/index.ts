@@ -6,11 +6,14 @@ import { checkMarkup, setJsxStyleChecker, setShippedClasses } from "./rules-mark
 import type { Violation } from "./types.ts";
 
 export type { Severity, Violation } from "./types.ts";
+
 export { checkCss } from "./rules-css.ts";
+
 export { checkMarkup } from "./rules-markup.ts";
 
 const CSS_EXTENSIONS = new Set([".css"]);
 const MARKUP_EXTENSIONS = new Set([".html", ".htm", ".jsx", ".tsx", ".astro", ".svelte", ".vue"]);
+
 const SKIP_DIRECTORIES = new Set([
   "node_modules",
   ".git",
@@ -49,6 +52,7 @@ setJsxStyleChecker((property, value, classes) => {
       .filter(Boolean)
       .map((c) => `.${c}`)
       .join("") || "*";
+
   return checkCss(`${selector}{${property}:${value}}`, "jsx").map((v) => ({ ...v, line: 1 }));
 });
 
@@ -79,15 +83,19 @@ const utilityClasses = (css: string): string[] =>
 const packageClasses = ((): string[] => {
   for (const pair of STYLESHEETS) {
     const files = pair.map((relative) => path.join(import.meta.dirname, relative));
+
     if (!files.every((file) => fs.existsSync(file))) {
       continue;
     }
+
     return utilityClasses(files.map((file) => fs.readFileSync(file, "utf8")).join("\n"));
   }
+
   // Silence rather than a throw: `checkMarkup` is a public export, and a
   // missing stylesheet must not stop the other twenty rules from running.
   return [];
 })();
+
 setShippedClasses(packageClasses);
 
 export const collectFiles = (
@@ -105,14 +113,19 @@ export const collectFiles = (
 
   const walk = (target: string): void => {
     const stat = fs.statSync(target, { throwIfNoEntry: false });
+
     if (!stat) {
       return;
     }
+
     const real = fs.realpathSync.native(target);
+
     if (seen.has(real)) {
       return;
     }
+
     seen.add(real);
+
     if (stat.isFile()) {
       const ext = path.extname(target).toLowerCase();
       // Skipped directories apply to explicit file arguments too. A caller
@@ -123,10 +136,12 @@ export const collectFiles = (
       // Outside it, fall back to the whole path and stay conservative.
       const within = path.relative(relativeTo, target);
       const judged = within && !within.startsWith("..") ? within : target;
+
       const inSkipped = judged
         .split(path.sep)
         .slice(0, -1)
         .some((segment) => SKIP_DIRECTORIES.has(segment));
+
       if (
         (CSS_EXTENSIONS.has(ext) || MARKUP_EXTENSIONS.has(ext)) &&
         !ignored(target) &&
@@ -134,14 +149,18 @@ export const collectFiles = (
       ) {
         found.push(target);
       }
+
       return;
     }
+
     if (!stat.isDirectory()) {
       return;
     }
+
     if (SKIP_DIRECTORIES.has(path.basename(target))) {
       return;
     }
+
     for (const entry of fs.readdirSync(target)) {
       walk(path.join(target, entry));
     }
@@ -150,6 +169,7 @@ export const collectFiles = (
   for (const root of roots) {
     walk(root);
   }
+
   return found.sort();
 };
 
@@ -175,9 +195,11 @@ const suppressions = (source: string): Array<{ line: number; rule: string }> =>
 
 const applySuppressions = (source: string, violations: Violation[]): Violation[] => {
   const rules = suppressions(source);
+
   if (rules.length === 0) {
     return violations;
   }
+
   return violations.filter(
     (violation) => !rules.some((s) => s.line === violation.line && s.rule === violation.rule),
   );
@@ -200,10 +222,13 @@ export const changedFiles = (base = "origin/main"): string[] => {
       return [];
     }
   };
+
   const [repoRoot] = run(["rev-parse", "--show-toplevel"]);
+
   if (!repoRoot) {
     throw new Error("--changed needs a git repository");
   }
+
   // Every subsequent command runs from the repository root. Git reports paths
   // relative to the current directory, so running from a subdirectory would
   // return paths that resolve nowhere and report a clean tree.
@@ -229,7 +254,9 @@ export const changedFiles = (base = "origin/main"): string[] => {
       );
     }
   };
+
   let hasBase = true;
+
   try {
     execFileSync("git", ["rev-parse", "--verify", "--quiet", `${base}^{commit}`], {
       stdio: "ignore",
@@ -237,6 +264,7 @@ export const changedFiles = (base = "origin/main"): string[] => {
   } catch {
     hasBase = false;
   }
+
   // Failing open here would drop every committed change and report a clean
   // tree, which is the one thing this check must never do.
   if (!hasBase) {
@@ -244,10 +272,13 @@ export const changedFiles = (base = "origin/main"): string[] => {
       `--changed cannot resolve base ref \`${base}\`. Fetch it, or pass --base <ref> (e.g. --base main).`,
     );
   }
+
   const linted = (file: string): boolean => {
     const ext = path.extname(file).toLowerCase();
+
     return CSS_EXTENSIONS.has(ext) || MARKUP_EXTENSIONS.has(ext);
   };
+
   return [
     ...new Set([
       ...git(["diff", "--name-only", "--diff-filter=d", `${base}...HEAD`]),
@@ -280,17 +311,22 @@ export const gitRoot = (): string | undefined => {
 export const checkFile = (file: string): Violation[] => {
   const source = fs.readFileSync(file, "utf8");
   const ext = path.extname(file).toLowerCase();
+
   if (CSS_EXTENSIONS.has(ext)) {
     return applySuppressions(source, checkCss(source, file));
   }
+
   // Markup files can carry <style> blocks; both rule sets apply.
   const violations = checkMarkup(source, file);
+
   for (const block of source.matchAll(/<style[^>]{0,500}>([\s\S]{0,100000}?)<\/style\s{0,8}>/g)) {
     const offset = source.slice(0, block.index ?? 0).split("\n").length - 1;
+
     for (const violation of checkCss(block[1], file)) {
       violations.push({ ...violation, line: violation.line + offset });
     }
   }
+
   // Inline style attributes, which is where raw values most often appear. The
   // declarations are wrapped in a selector so the CSS rules see normal input;
   // the surrounding element's classes carry through so context-sensitive rules
@@ -299,20 +335,25 @@ export const checkFile = (file: string): Violation[] => {
     // Attributes are read independently: requiring class before style would
     // check `<i style="…" class="u-dot">` with no selector at all.
     const declarations = /\sstyle\s{0,8}=\s{0,8}["']([^"']*)["']/i.exec(tag[0])?.[1]?.trim();
+
     if (!declarations) {
       continue;
     }
+
     const classes = /\s(?:class|className)\s*=\s*["'{]([^"'}]*)["'}]/i.exec(tag[0])?.[1];
     const line = source.slice(0, tag.index ?? 0).split("\n").length;
+
     const selector = (classes ?? "")
       .split(/\s+/)
       .filter(Boolean)
       .map((c) => `.${c}`)
       .join("");
+
     for (const violation of checkCss(`${selector || "*"}{${declarations}}`, file)) {
       violations.push({ ...violation, line });
     }
   }
+
   return applySuppressions(source, violations);
 };
 
@@ -321,15 +362,20 @@ export const check = (options: CheckOptions = {}): Violation[] => {
   // A typo must not read as a clean run. Silently scanning nothing is how a
   // quality gate gets disabled without anyone noticing.
   const missing = roots.filter((root) => !fs.existsSync(root));
+
   if (missing.length > 0) {
     throw new Error(`no such path: ${missing.join(", ")}`);
   }
+
   const except = options.except ?? [];
+
   const waived = (violation: Violation): boolean =>
     except.some(
       (entry) => violation.file.includes(entry.path) && entry.rules.includes(violation.rule),
     );
+
   const files = collectFiles(roots, options.ignore ?? [], options.relativeTo);
+
   // A project may extend the namespace: `.u-row` overridden, `.u-hero` added.
   // `unknown-class` judges against the union, so a class the project defines
   // itself counts as defined and only a dangling reference is left over.
@@ -340,12 +386,14 @@ export const check = (options: CheckOptions = {}): Violation[] => {
   const searched = options.relativeTo
     ? collectFiles([options.relativeTo], options.ignore ?? [], options.relativeTo)
     : files;
+
   setShippedClasses([
     ...packageClasses,
     ...searched
       .filter((file) => CSS_EXTENSIONS.has(path.extname(file).toLowerCase()))
       .flatMap((file) => utilityClasses(fs.readFileSync(file, "utf8"))),
   ]);
+
   try {
     return files.flatMap(checkFile).filter((violation) => !waived(violation));
   } finally {
@@ -355,9 +403,11 @@ export const check = (options: CheckOptions = {}): Violation[] => {
 
 export const countByRule = (violations: Violation[]): Record<string, number> => {
   const counts: Record<string, number> = {};
+
   for (const violation of violations) {
     counts[violation.rule] = (counts[violation.rule] ?? 0) + 1;
   }
+
   return counts;
 };
 
@@ -379,16 +429,20 @@ export const compareRatchet = (
   const rules = new Set([...Object.keys(baseline), ...Object.keys(current)]);
   const risen: RatchetResult["risen"] = [];
   const improved: RatchetResult["improved"] = [];
+
   for (const rule of rules) {
     const was = baseline[rule] ?? 0;
     const now = current[rule] ?? 0;
+
     if (now > was) {
       risen.push({ rule, was, now });
     }
+
     if (now < was) {
       improved.push({ rule, was, now });
     }
   }
+
   return { passed: risen.length === 0, risen, improved };
 };
 
@@ -402,5 +456,6 @@ export const summarise = (violations: Violation[]): string => {
   const errors = violations.filter((v) => v.severity === "error").length;
   const warnings = violations.length - errors;
   const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? "" : "s"}`;
+
   return `${plural(errors, "error")}, ${plural(warnings, "warning")}`;
 };

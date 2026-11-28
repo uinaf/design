@@ -18,20 +18,28 @@ const previewSrc = path.join(root, "preview");
 const previewDest = path.join(guide, "preview");
 
 fs.mkdirSync(guide, { recursive: true });
+
 // tokens.css imports components.css, so both must land side by side.
 fs.copyFileSync(path.join(root, "dist/css/tokens.css"), path.join(guide, "tokens.css"));
+
 fs.copyFileSync(path.join(root, "dist/css/components.css"), path.join(guide, "components.css"));
+
 fs.copyFileSync(path.join(root, "dist/components.json"), path.join(guide, "components.json"));
+
 fs.copyFileSync(path.join(root, "dist/tokens.json"), path.join(guide, "tokens.json"));
+
 // The sanctioned icon set. Agents are told to pick from the committed set rather
 // than a gallery, so the set has to be fetchable, not only present in the tarball.
 fs.cpSync(path.join(root, "assets/icons"), path.join(guide, "assets/icons"), { recursive: true });
 
 const patternsDest = path.join(guide, "patterns");
+
 fs.rmSync(patternsDest, { recursive: true, force: true });
+
 fs.cpSync(path.join(root, "dist/patterns"), patternsDest, { recursive: true });
 
 fs.rmSync(previewDest, { recursive: true, force: true });
+
 fs.cpSync(previewSrc, previewDest, { recursive: true });
 
 // Fails closed, like the @page marker below. A default of "Other / preview"
@@ -39,9 +47,11 @@ fs.cpSync(previewSrc, previewDest, { recursive: true });
 // so the defect survives review.
 const parseCard = (html: string, file: string): CardMeta => {
   const m = html.match(/@dsCard\s+group="([^"]+)"\s+name="([^"]+)"(?:\s+subtitle="([^"]*)")?/);
+
   if (!m) {
     throw new Error(`preview/${file} has no @dsCard group="…" name="…" marker`);
   }
+
   return { group: m[1], name: m[2], subtitle: m[3] ?? "" };
 };
 
@@ -81,6 +91,7 @@ const guideChrome = `<!-- guide-chrome -->
 
 const guideBar = (meta: CardMeta): string => {
   const sub = meta.subtitle ? `<span class="sub">${meta.subtitle}</span>` : "";
+
   return `<nav class="guide-bar" aria-label="guide">
   <a href="/">← design</a>
   <span class="sep">·</span>
@@ -101,19 +112,23 @@ const rewritePreviewHtml = (filePath: string): CardMeta => {
   if (!html.includes('id="guide-chrome"')) {
     html = html.replace(/<\/head>/i, `${guideChrome}</head>`);
   }
+
   if (!html.includes('class="guide-bar"')) {
     html = html.replace(/<body([^>]*)>/i, `<body$1>\n${guideBar(meta)}`);
   }
 
   fs.writeFileSync(filePath, html);
+
   return meta;
 };
 
 const catalog: PreviewEntry[] = [];
+
 for (const name of fs.readdirSync(previewDest).sort()) {
   if (!name.endsWith(".html")) {
     continue;
   }
+
   const meta = rewritePreviewHtml(path.join(previewDest, name));
   catalog.push({
     slug: name.replace(/\.html$/, ""),
@@ -131,20 +146,26 @@ fs.writeFileSync(path.join(guide, "previews.json"), `${JSON.stringify(catalog, n
  */
 const pagesSrc = path.join(root, "pages");
 const pagesDest = path.join(guide, "pages");
+
 fs.rmSync(pagesDest, { recursive: true, force: true });
+
 fs.cpSync(pagesSrc, pagesDest, { recursive: true });
 
 const pages: Array<{ slug: string; name: string; description: string }> = [];
+
 for (const file of fs.readdirSync(pagesDest).sort()) {
   if (!file.endsWith(".html")) {
     continue;
   }
+
   const target = path.join(pagesDest, file);
   const html = fs.readFileSync(target, "utf8");
   const m = /@page\s+name="([^"]+)"\s+description="([^"]*)"/.exec(html);
+
   if (!m) {
     throw new Error(`pages/${file} has no @page marker`);
   }
+
   fs.writeFileSync(
     target,
     html
@@ -153,6 +174,7 @@ for (const file of fs.readdirSync(pagesDest).sort()) {
   );
   pages.push({ slug: file.replace(/\.html$/, ""), name: m[1], description: m[2] });
 }
+
 fs.writeFileSync(path.join(guide, "pages.json"), `${JSON.stringify(pages, null, 2)}\n`);
 
 /**
@@ -189,20 +211,26 @@ type TemplateEntry = {
 
 const templatesSrc = path.join(root, "templates");
 const templatesDest = path.join(guide, "templates");
+
 fs.rmSync(templatesDest, { recursive: true, force: true });
+
 fs.cpSync(templatesSrc, templatesDest, { recursive: true });
 
 const templates: TemplateEntry[] = [];
+
 for (const file of fs.readdirSync(templatesDest).sort()) {
   if (!file.endsWith(".html")) {
     continue;
   }
+
   const target = path.join(templatesDest, file);
   const html = fs.readFileSync(target, "utf8");
   const m = /@template\s+name="([^"]+)"\s+description="([^"]*)"/.exec(html);
+
   if (!m) {
     throw new Error(`templates/${file} has no @template marker`);
   }
+
   const slug = file.replace(/\.html$/, "");
 
   let published = html
@@ -212,11 +240,14 @@ for (const file of fs.readdirSync(templatesDest).sort()) {
   // The artboard is the first element in the body and states its own size, so
   // the fit factor is read off the markup rather than declared twice.
   let canvas: TemplateEntry["canvas"];
+
   if (slug.startsWith("export-")) {
     const size = /width:\s*(\d+)px;\s*height:\s*(\d+)px/.exec(published);
+
     if (!size) {
       throw new Error(`templates/${file} is an export artboard with no width:…px;height:…px`);
     }
+
     canvas = { width: Number(size[1]), height: Number(size[2]) };
     published = published.replace(/<\/head>/i, `${exportFit(canvas.width)}</head>`);
   }
@@ -224,6 +255,7 @@ for (const file of fs.readdirSync(templatesDest).sort()) {
   fs.writeFileSync(target, published);
   templates.push({ slug, name: m[1], description: m[2], ...(canvas ? { canvas } : {}) });
 }
+
 fs.writeFileSync(path.join(guide, "templates.json"), `${JSON.stringify(templates, null, 2)}\n`);
 
 console.log(

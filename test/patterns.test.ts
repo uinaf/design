@@ -20,6 +20,7 @@ describe("pattern markup", () => {
     const bare = patterns
       .filter((p) => /<button(?![^>]*\btype=)/.test(p.markup))
       .map((p) => p.name);
+
     expect(bare).toEqual([]);
   });
 
@@ -38,6 +39,7 @@ describe("pattern markup", () => {
   // `border-color` carries a colour and belongs here.
   const OWNED =
     /(?:^|[;\s])(color|background(?:-color|-image)?|border(?!-)|border-color|border-radius|box-shadow|font-family|font-size)\s*:\s*([^;]+)/gi;
+
   // Comments are legal wherever whitespace is, including between a property and
   // its colon, so `background/**/:#b6ff3c` applies the background while reading
   // as something else. Strip them before matching.
@@ -75,6 +77,7 @@ describe("pattern markup", () => {
   // and `class=material-icons` walked past a gate whose whole job is to stop
   // them.
   const ICON_FONT = /^(?:fa-|icon-|material-icons$)/i;
+
   const usesIconFont = (markup: string): boolean =>
     attributeValues(markup, "class")
       .flatMap((value) => value.split(/\s+/).filter(Boolean))

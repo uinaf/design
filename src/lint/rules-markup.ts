@@ -20,12 +20,15 @@ const CLASS_ATTR =
 
 const classOccurrences = (source: string, wanted: string): number[] => {
   const hits: number[] = [];
+
   for (const match of source.matchAll(CLASS_ATTR)) {
     const value = match[1] ?? match[2] ?? match[3] ?? match[4] ?? "";
+
     if (value.split(/\s+/).includes(wanted)) {
       hits.push(match.index ?? 0);
     }
   }
+
   return hits;
 };
 
@@ -66,14 +69,17 @@ export const modifierBase = (token: string): string | undefined => {
   if (!UTILITY_TOKEN.test(token)) {
     return undefined;
   }
+
   for (let index = token.length - 3; index >= 3; index -= 1) {
     if (token[index] !== "-" || token[index + 1] !== "-") {
       continue;
     }
+
     if (token[index - 1] !== "-") {
       return token.slice(0, index);
     }
   }
+
   return undefined;
 };
 
@@ -102,6 +108,7 @@ const UNITLESS_PROPERTIES = new Set([
 
 /** Injected by the runner so JSX object styles reuse the real CSS rules. */
 let jsxStyleRules: (property: string, value: string, classes: string) => Violation[] = () => [];
+
 export const setJsxStyleChecker = (
   checker: (property: string, value: string, classes: string) => Violation[],
 ): void => {
@@ -116,6 +123,7 @@ export const setJsxStyleChecker = (
  * undefined the moment the two drifted.
  */
 let shippedClasses: ReadonlySet<string> = new Set();
+
 /**
  * Keyed on the name with `--` collapsed to `-`, so the fix line can name the
  * class the author meant. Every rename this rule is here to catch moved a
@@ -123,6 +131,7 @@ let shippedClasses: ReadonlySet<string> = new Set();
  */
 let byShape: ReadonlyMap<string, string> = new Map();
 const shape = (token: string): string => token.replace(/-{2,}/g, "-");
+
 export const setShippedClasses = (classes: Iterable<string>): void => {
   shippedClasses = new Set(classes);
   byShape = new Map([...shippedClasses].map((name) => [shape(name), name]));
@@ -130,6 +139,7 @@ export const setShippedClasses = (classes: Iterable<string>): void => {
 
 export const checkMarkup = (source: string, file: string): Violation[] => {
   const violations: Violation[] = [];
+
   const add = (
     index: number,
     rule: string,
@@ -141,6 +151,7 @@ export const checkMarkup = (source: string, file: string): Violation[] => {
   };
 
   const accents = classOccurrences(source, "u-btn--accent");
+
   if (accents.length > 1) {
     for (const index of accents.slice(1)) {
       add(
@@ -159,10 +170,13 @@ export const checkMarkup = (source: string, file: string): Violation[] => {
     /<header\b[^>]{0,2000}\bu-topbar\b[^>]{0,2000}>([\s\S]{0,20000}?)<\/header\s{0,8}>/gi,
   )) {
     const rows = classOccurrences(header[1], "u-topbar-row");
+
     if (rows.length <= 1) {
       continue;
     }
+
     const base = (header.index ?? 0) + header[0].indexOf(header[1]);
+
     for (const offset of rows.slice(1)) {
       add(
         base + offset,
@@ -180,29 +194,37 @@ export const checkMarkup = (source: string, file: string): Violation[] => {
     /(?:class|className)\s{0,8}=\s{0,8}["'{][^"'}]{0,300}\bu-shell-(\w{1,40})[^"'}]{0,300}\bu-topbar-row\b/.exec(
       source,
     );
+
   const shellOnRowReversed =
     /(?:class|className)\s{0,8}=\s{0,8}["'{][^"'}]{0,300}\bu-topbar-row\b[^"'}]{0,300}\bu-shell-(\w{1,40})/.exec(
       source,
     );
+
   // A pattern chunk is a fragment: it demonstrates the topbar and legitimately
   // has no page content to share a gutter with. Only a full page can violate this.
   const isFullPage = /<(main|article|section)\b/i.test(source) || /<\/header>\s*<\w/i.test(source);
+
   // A layout component owns the topbar and hands the content to whoever renders
   // it, so the shell class is in another file by construction and this file
   // holds no evidence either way. The rule is single-file, so it has to say so
   // rather than guess: `<slot />` and `{children}` are that signature.
   const delegatesContent =
     /<slot\b/i.test(source) || /\{\s{0,8}(?:props\.)?children\s{0,8}\}/.test(source);
+
   const shell = shellOnRow?.[1] ?? shellOnRowReversed?.[1];
+
   if (shell && isFullPage && !delegatesContent) {
     const shellClass = `u-shell-${shell}`;
+
     // Must appear on an element that is not a topbar row: two stacked rows both
     // carrying the shell class would otherwise satisfy a naive count.
     const onContent = [...source.matchAll(CLASS_ATTR)].some((match) => {
       const value = match[1] ?? match[2] ?? match[3] ?? match[4] ?? "";
       const classes = value.split(/\s+/);
+
       return classes.includes(shellClass) && !classes.includes("u-topbar-row");
     });
+
     if (!onContent) {
       add(
         shellOnRow?.index ?? shellOnRowReversed?.index ?? 0,
@@ -217,6 +239,7 @@ export const checkMarkup = (source: string, file: string): Violation[] => {
   // Only text that actually renders: an emoji in a comment or a JS string is
   // source, not UI, and flagging it makes the rule noise in any .tsx file.
   const blank = (m: string): string => " ".repeat(m.length);
+
   // Bodies are bounded: an unterminated `<!--` would otherwise make each start
   // position scan to end of file, which is quadratic on a crafted input.
   const renderable = source
@@ -226,6 +249,7 @@ export const checkMarkup = (source: string, file: string): Violation[] => {
     // `</script >` is a valid end tag; a bare `</script>` match can be evaded.
     .replace(/<script\b[\s\S]{0,20000}?<\/script\s{0,8}>/gi, blank)
     .replace(/<style\b[\s\S]{0,20000}?<\/style\s{0,8}>/gi, blank);
+
   for (const match of renderable.matchAll(EMOJI)) {
     add(
       match.index ?? 0,
@@ -239,6 +263,7 @@ export const checkMarkup = (source: string, file: string): Violation[] => {
   for (const match of source.matchAll(CLASS_ATTR)) {
     const value = match[1] ?? match[2] ?? match[3] ?? match[4] ?? "";
     const tokens = value.split(/\s+/).filter(Boolean);
+
     for (const token of tokens) {
       if (ICON_FONT_CLASS.test(token)) {
         add(
@@ -250,6 +275,7 @@ export const checkMarkup = (source: string, file: string): Violation[] => {
         );
         continue;
       }
+
       // An error, unlike the style rules below: a `u-` class the package does
       // not define is not an opinion about taste, it is a dangling reference.
       // The stylesheet matches nothing, so the element renders as bare content
@@ -268,10 +294,13 @@ export const checkMarkup = (source: string, file: string): Violation[] => {
         );
         continue;
       }
+
       const base = modifierBase(token);
+
       if (!base || tokens.includes(base)) {
         continue;
       }
+
       // Warn, not error: this rule ships in the tarball, and a new error would
       // turn every consumer's build red the moment they upgrade. The ratchet
       // makes it blocking here, where the baseline is zero.
@@ -291,26 +320,34 @@ export const checkMarkup = (source: string, file: string): Violation[] => {
   // the 16-grid as a 16px render.
   for (const match of source.matchAll(/<svg\b([^>]{0,2000})>/gi)) {
     const attributes = match[1] ?? "";
+
     // Inline style wins over the presentation attribute, exactly as CSS does.
     const property = (name: string): number | undefined => {
       const styled = new RegExp(
         `(?:^|[;"'{\\s])${name}\\s{0,8}:\\s{0,8}(-?[\\d.]{1,12})`,
         "i",
       ).exec(attributes);
+
       const attribute = new RegExp(
         `(?:^|\\s)${name}\\s{0,8}=\\s{0,8}["']?(-?[\\d.]{1,12})`,
         "i",
       ).exec(attributes);
+
       const raw = styled?.[1] ?? attribute?.[1];
+
       return raw === undefined ? undefined : Number.parseFloat(raw);
     };
+
     const width = property("width");
     const height = property("height");
     const stroke = property("stroke-width");
+
     if (width === undefined && stroke === undefined) {
       continue;
     }
+
     const expected = width === undefined ? undefined : ICON_RAMP.get(width);
+
     // Warn for the same reason as modifier-base: the rule ships in the tarball.
     if (width !== undefined && expected === undefined) {
       add(
@@ -357,30 +394,38 @@ export const checkMarkup = (source: string, file: string): Violation[] => {
     /<[a-z][a-z0-9-]{0,40}\s[^>]{0,2000}?style\s{0,8}=\s{0,8}\{\{((?:[^{}]|\{[^{}]*\})*)\}\}/gi,
   )) {
     const body = match[1];
+
     // Carry the element's classes through, so a pill radius still passes on a
     // .u-dot in JSX exactly as it does in HTML.
     const jsxClasses = /(?<![\w-])(?:class|className)\s{0,8}=\s{0,8}["'{]([^"'}]*)["'}]/i.exec(
       match[0],
     )?.[1];
+
     for (const pair of splitTopLevel(body)) {
       const [rawKey, ...rest] = pair.split(":");
+
       if (rest.length === 0) {
         continue;
       }
+
       const key = rawKey.trim().replace(/["']/g, "");
       const rawText = rest.join(":").trim();
       const quoted = /^["']/.test(rawText);
       const raw = rawText.replace(/^["']|["']$/g, "");
+
       if (!key || !raw) {
         continue;
       }
+
       const property = key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+
       // React reads a bare number on a length property as pixels, so
       // `{ padding: 7, borderRadius: 20 }` is 7px and 20px.
       const value =
         !quoted && /^-?\d+(?:\.\d+)?$/.test(raw) && !UNITLESS_PROPERTIES.has(property)
           ? `${raw}px`
           : raw;
+
       for (const violation of jsxStyleRules(property, value, jsxClasses ?? "")) {
         add(match.index ?? 0, violation.rule, violation.severity, violation.message, violation.fix);
       }
@@ -391,6 +436,7 @@ export const checkMarkup = (source: string, file: string): Violation[] => {
   // replaces with a dot and a word.
   for (const match of source.matchAll(/style\s{0,8}=\s{0,8}["'{]([^"'}]*)["'}]/g)) {
     const style = match[1].toLowerCase();
+
     if (/border-left\s*:/.test(style) && /background(-color)?\s*:/.test(style)) {
       add(
         match.index ?? 0,
@@ -407,11 +453,13 @@ export const checkMarkup = (source: string, file: string): Violation[] => {
   // Bounded quantifier: the attribute list is scanned once, never backtracked.
   for (const match of source.matchAll(/<button\b([^>]{0,2000})>/gi)) {
     const attributes = match[1] ?? "";
+
     // Anchored on whitespace or the tag name, not \b: a word boundary also
     // matches inside `data-type=`, which would let a bare button pass.
     if (/(?:^|\s)type\s{0,8}=/i.test(attributes)) {
       continue;
     }
+
     add(
       match.index ?? 0,
       "button-type",

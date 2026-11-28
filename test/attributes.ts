@@ -39,10 +39,12 @@ export const attributeValues = (markup: string, name: string): string[] => {
   // `(?:-->|$)`: an unterminated comment runs to the end, which is what a
   // browser does with it too. Forgetting the terminator is an ordinary slip.
   const live = markup.replace(/<!--[\s\S]*?(?:-->|$)/g, " ");
+
   const pattern = new RegExp(
     `(?<=\\s)${escapeForRegExp(name)}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'\`=<>]+))`,
     "gi",
   );
+
   return (live.match(OPENING_TAG) ?? []).flatMap((tag) =>
     [...tag.matchAll(pattern)].map((m) => m[1] ?? m[2] ?? m[3] ?? ""),
   );

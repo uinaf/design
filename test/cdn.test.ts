@@ -9,6 +9,7 @@ const root = path.resolve(import.meta.dirname, "..");
 // surface that can name a url no build step ever sees.
 const authoredFiles = (): string[] => {
   const files = ["guide/index.html"];
+
   for (const dir of ["preview", "pages", "templates"]) {
     for (const file of fs.readdirSync(path.join(root, dir)).sort()) {
       if (file.endsWith(".html")) {
@@ -16,6 +17,7 @@ const authoredFiles = (): string[] => {
       }
     }
   }
+
   return files;
 };
 
@@ -35,6 +37,7 @@ describe("CDN", () => {
 
   it("keeps every declared url on the cdn origin", () => {
     expect(cdnUrls().length).toBeGreaterThan(0);
+
     for (const url of cdnUrls()) {
       expect(url.startsWith(`${CDN.origin}/`)).toBe(true);
     }
@@ -70,6 +73,7 @@ describe("CDN", () => {
   it("ships every source deprecation in the published types", () => {
     const keys = (text: string) =>
       [...text.matchAll(/@deprecated[^*]*\*\/\s*\n\s*(?:readonly )?(\w+):/g)].map(([, k]) => k);
+
     const source = keys(fs.readFileSync(path.join(root, "src/cdn.ts"), "utf8"));
 
     expect(source.length).toBeGreaterThan(0);

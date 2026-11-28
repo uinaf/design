@@ -27,6 +27,7 @@ check({ relativeTo: process.cwd() });
 const files: string[] = collectFiles(['src'], [], process.cwd());
 `,
   );
+
   try {
     const result = spawnSync(
       process.execPath,
@@ -50,6 +51,7 @@ const files: string[] = collectFiles(['src'], [], process.cwd());
       ],
       { cwd: root, encoding: "utf8" },
     );
+
     expect({ status: result.status, output: result.stdout + result.stderr }).toEqual({
       status: 0,
       output: "",

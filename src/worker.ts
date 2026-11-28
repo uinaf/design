@@ -18,13 +18,16 @@ const parseAccept = (header: string): MediaRange[] =>
       const [type = "", subtype = ""] = media.trim().toLowerCase().split("/");
       // Parameter names are case-insensitive: `;Q=0` rejects just as `;q=0` does.
       const qParam = params.map((p) => p.trim().toLowerCase()).find((p) => p.startsWith("q="));
+
       if (!qParam) {
         return { type, subtype, q: 1 };
       }
+
       // RFC 9110 qvalue grammar. parseFloat alone accepts "1abc" as 1, which
       // would let a malformed weight win a negotiation outright.
       const raw = qParam.slice(2);
       const valid = /^(?:0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/.test(raw);
+
       return { type, subtype, q: valid ? Number.parseFloat(raw) : 0 };
     })
     .filter((r) => r.type !== "");
@@ -44,12 +47,15 @@ const matchFor = (
     [1, (r) => r.type === type && r.subtype === "*"],
     [0, (r) => r.type === "*" && r.subtype === "*"],
   ];
+
   for (const [specificity, matches] of tiers) {
     const found = ranges.filter(matches);
+
     if (found.length > 0) {
       return { q: Math.max(...found.map((r) => r.q)), specificity };
     }
   }
+
   return { q: 0, specificity: -1 };
 };
 
@@ -60,15 +66,20 @@ const matchFor = (
  */
 export const wantsMarkdown = (request: Request): boolean => {
   const header = request.headers.get("accept");
+
   if (!header) {
     return false;
   }
+
   const ranges = parseAccept(header);
   const markdown = matchFor(ranges, "text", "markdown");
+
   if (markdown.q === 0) {
     return false;
   }
+
   const html = matchFor(ranges, "text", "html");
+
   return markdown.q > html.q || (markdown.q === html.q && markdown.specificity > html.specificity);
 };
 
@@ -76,6 +87,7 @@ export const wantsMarkdown = (request: Request): boolean => {
 const fetchAsset = (env: Env, request: Request, url: URL, pathname: string): Promise<Response> => {
   const target = new URL(url);
   target.pathname = pathname;
+
   return env.ASSETS.fetch(new Request(target, request));
 };
 
@@ -84,14 +96,18 @@ const ok = (response: Response): boolean => response.status < 400;
 /** These URLs have more than one representation, so caches must key on Accept. */
 const varyOnAccept = (response: Response): Response => {
   const varied = new Response(response.body, response);
+
   const parts = (varied.headers.get("vary") ?? "")
     .split(",")
     .map((p) => p.trim())
     .filter(Boolean);
+
   if (!parts.some((p) => p.toLowerCase() === "accept")) {
     parts.push("Accept");
   }
+
   varied.headers.set("vary", parts.join(", "));
+
   return varied;
 };
 
@@ -113,6 +129,7 @@ export default {
     if (negotiable && wantsMarkdown(request)) {
       const base = isDirectory ? `${pathname}index` : pathname.replace(/\.html$/, "");
       const twin = await fetchAsset(env, request, url, `${base}.md`);
+
       if (ok(twin)) {
         return varyOnAccept(twin);
       }
@@ -120,10 +137,12 @@ export default {
 
     if (isDirectory) {
       const index = await fetchAsset(env, request, url, `${pathname}index.html`);
+
       return ok(index) ? varyOnAccept(index) : env.ASSETS.fetch(request);
     }
 
     const direct = await fetchAsset(env, request, url, pathname);
+
     if (ok(direct)) {
       return negotiable ? varyOnAccept(direct) : direct;
     }
@@ -132,6 +151,7 @@ export default {
     // /patterns/topbar.html both resolve without a redirect.
     if (!hasExtension) {
       const asHtml = await fetchAsset(env, request, url, `${pathname}.html`);
+
       if (ok(asHtml)) {
         return varyOnAccept(asHtml);
       }

@@ -19,11 +19,14 @@ const TYPE_SCALE = new Set([
   "32px",
   "40px",
 ]);
+
 // 12px predates the scale and survives only in log/terminal surfaces.
 const GRANDFATHERED_SIZE = "12px";
 const MAX_RADIUS_PX = 6;
+
 const SPACING_PROPERTIES =
   /^(margin|padding)(-(top|right|bottom|left|inline|block)(-(start|end))?)?$|^gap$|^(row|column)-gap$/;
+
 const SPACED_PROPERTY_SPLIT = /\s+/;
 
 /**
@@ -62,6 +65,7 @@ const isToken = (value: string): boolean => /var\(\s*--/.test(value);
  */
 const withoutTokenReferences = (value: string): string => {
   let out = "";
+
   for (let i = 0; i < value.length; i += 1) {
     // Whitespace inside var( is valid and unbounded in principle; slicing a
     // fixed window would miss `var(   --fg)` and report a false raw colour.
@@ -69,25 +73,32 @@ const withoutTokenReferences = (value: string): string => {
       out += value[i];
       continue;
     }
+
     // Consume the whole call, including a fallback that itself has parens.
     let depth = 0;
     let j = i;
+
     for (; j < value.length; j += 1) {
       if (value[j] === "(") {
         depth += 1;
       }
+
       if (value[j] === ")") {
         depth -= 1;
+
         if (depth === 0) {
           break;
         }
       }
     }
+
     out += " ";
     i = j;
   }
+
   return out;
 };
+
 const ALLOWED_RAW_COLORS = new Set([
   "#000",
   "#000000",
@@ -155,27 +166,35 @@ const COMPOSED_COLOR = /\bcolor-mix\s*\(((?:[^()]|\([^()]*\))*)\)/gi;
 const disallowedColors = (rawValue: string, property: string): string[] => {
   const acceptsColor = COLOR_PROPERTY.test(property);
   const offending: string[] = [];
+
   // Lifted out before the token strip, and judged by its arguments: the strip is
   // what leaves `color-mix(in srgb, var(--x) 40%, transparent)` an empty shell
   // that then reads as a raw colour of its own.
   const value = withoutLiterals(rawValue).replace(COMPOSED_COLOR, (_call, body: string) => {
     offending.push(...disallowedColors(body, property));
+
     return " ";
   });
+
   for (const match of withoutTokenReferences(value).matchAll(COLOR_TOKEN)) {
     const color = match[0].trim();
     const lower = color.toLowerCase();
+
     if (ALLOWED_RAW_COLORS.has(lower)) {
       continue;
     }
+
     if (/^[a-z]+$/i.test(lower)) {
       if (acceptsColor && NAMED_COLORS.has(lower)) {
         offending.push(color);
       }
+
       continue;
     }
+
     offending.push(color);
   }
+
   return offending;
 };
 
@@ -185,12 +204,14 @@ const disallowedColors = (rawValue: string, property: string): string[] => {
  * bars and quietly exempted.
  */
 const ONE_DIMENSIONAL_SEGMENT = /(^|[-_])(dot|pill|bar|spark|tick|avatar)s?([-_]|$)/i;
+
 const looksOneDimensional = (selector: string): boolean =>
   [...selector.matchAll(/\.([a-zA-Z0-9_-]+)/g)].some((m) => ONE_DIMENSIONAL_SEGMENT.test(m[1]));
 
 export const checkCss = (css: string, file: string): Violation[] => {
   const violations: Violation[] = [];
   let root: postcss.Root;
+
   try {
     root = postcss.parse(css, { from: file });
   } catch (error) {
@@ -233,6 +254,7 @@ export const checkCss = (css: string, file: string): Violation[] => {
     const inTokenDefinition = prop.startsWith("--");
 
     const offending = inTokenDefinition ? [] : disallowedColors(value, prop);
+
     if (offending.length > 0) {
       add(
         decl,
@@ -249,12 +271,16 @@ export const checkCss = (css: string, file: string): Violation[] => {
       const parts = /calc\(/i.test(value)
         ? [...value.matchAll(/(\d+(?:\.\d+)?)px/g)].map((m) => m[0])
         : value.split(SPACED_PROPERTY_SPLIT);
+
       for (const part of parts) {
         const px = /^(\d+(?:\.\d+)?)px$/.exec(part);
+
         if (!px) {
           continue;
         }
+
         const size = Number.parseFloat(px[1]);
+
         if (size === 9999 || size >= 999) {
           if (!looksOneDimensional(selector)) {
             add(
@@ -265,8 +291,10 @@ export const checkCss = (css: string, file: string): Violation[] => {
               "9999px is only for one-dimension elements like dots and bars; use var(--radius-sm)",
             );
           }
+
           continue;
         }
+
         if (size > MAX_RADIUS_PX) {
           add(
             decl,
@@ -283,11 +311,13 @@ export const checkCss = (css: string, file: string): Violation[] => {
       // Split on top-level commas: an allowed token must not license extra
       // layers beside it, as `var(--shadow-none), 0 2px 4px red` would.
       const layers = splitTopLevel(value);
+
       const allowed = layers.every(
         (layer) =>
           layer.toLowerCase() === "none" ||
           /^var\(\s*--(accent-glow|shadow-glow-accent|shadow-none)\s*\)$/.test(layer),
       );
+
       if (!allowed) {
         add(
           decl,
@@ -301,6 +331,7 @@ export const checkCss = (css: string, file: string): Violation[] => {
 
     if (prop === "font-family" && !inTokenDefinition) {
       const verbatim = lower.includes("berkeley mono");
+
       if (!isToken(value) && !verbatim && lower !== "inherit") {
         add(
           decl,
@@ -316,6 +347,7 @@ export const checkCss = (css: string, file: string): Violation[] => {
       const known = TYPE_SCALE.has(lower) || lower === GRANDFATHERED_SIZE;
       // Relative sizes scale from a scale value; they are not a scale violation.
       const relative = /^(inherit|smaller|larger|\d*\.?\d+(em|rem|%|ex|ch))$/.test(lower);
+
       if (!isToken(value) && !known && !relative) {
         add(
           decl,
@@ -332,18 +364,24 @@ export const checkCss = (css: string, file: string): Violation[] => {
       // must still flag the 7px sitting beside the token.
       for (const part of withoutTokenReferences(value).split(SPACED_PROPERTY_SPLIT)) {
         const px = /^(-?\d+(?:\.\d+)?)px$/.exec(part);
+
         if (!px) {
           continue;
         }
+
         const size = Math.abs(Number.parseFloat(px[1]));
+
         if (size <= 1) {
           continue;
         } // a hairline nudge is position, not spacing
+
         const micro = size < MICRO_CEILING;
         const steps = micro ? MICRO_STEPS : LAYOUT_STEPS;
+
         if (steps.includes(size)) {
           continue;
         }
+
         const nearest = nearestStep(size, steps);
         add(
           decl,

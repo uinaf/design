@@ -38,6 +38,7 @@ export default Alchemy.Stack(
       // 8787 by default keeps `pnpm run dev` off the smoke's 8788.
       dev: { port: Number(process.env.DEV_PORT ?? 8787), strictPort: true },
     }).pipe(RemovalPolicy.retain());
+
     return { url: worker.url };
   }),
 );

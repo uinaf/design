@@ -22,8 +22,10 @@ const REQUEST_TIMEOUT_MS = Number(process.env.SMOKE_REQUEST_TIMEOUT_MS ?? 15_000
 const check = (label: string, condition: boolean, detail = ""): void => {
   if (condition) {
     console.log(`  ok   ${label}`);
+
     return;
   }
+
   failures += 1;
   console.error(`  FAIL ${label}${detail ? `\n       ${detail}` : ""}`);
 };
@@ -39,9 +41,11 @@ const get = (path: string, accept?: string): Promise<Response> =>
 
 const json = async <T>(path: string): Promise<T> => {
   const response = await get(path);
+
   if (!response.ok) {
     throw new Error(`${path}: HTTP ${response.status}`);
   }
+
   return (await response.json()) as T;
 };
 
@@ -53,6 +57,7 @@ const pages = await json<Slugged[]>("/pages.json");
 const templates = await json<Slugged[]>("/templates.json");
 
 check("pages.json lists the six reference screens", pages.length === 6, `${pages.length} page(s)`);
+
 check("templates.json lists templates", templates.length > 0, `${templates.length} template(s)`);
 
 console.log(`guide smoke → ${base}`);
@@ -89,7 +94,9 @@ for (const { slug } of templates) {
 }
 
 const { patterns } = await json<{ patterns: Slugged[] }>("/components.json");
+
 check("components.json lists patterns", patterns.length > 0, `${patterns.length} pattern(s)`);
+
 for (const { slug } of patterns) {
   await served(`/patterns/${slug}.html`, "text/html");
   await served(`/patterns/${slug}.md`, "text/markdown");
@@ -99,4 +106,5 @@ if (failures > 0) {
   console.error(`\n${failures} check(s) failed`);
   process.exit(1);
 }
+
 console.log("\nguide smoke ok");

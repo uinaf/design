@@ -15,9 +15,11 @@ type Pattern = {
 const components = JSON.parse(readFileSync(resolve(root, "src/components.json"), "utf8")) as {
   patterns: Pattern[];
 };
+
 const css =
   readFileSync(resolve(root, "src/tokens.css"), "utf8") +
   readFileSync(resolve(root, "src/components.css"), "utf8");
+
 const definedClasses = new Set([...css.matchAll(/\.(u-[a-zA-Z0-9_-]+)/g)].map((m) => m[1]));
 
 const referenced = (p: Pattern): string[] =>
@@ -30,6 +32,7 @@ describe("components.json", () => {
         .filter((c) => !definedClasses.has(c))
         .map((c) => `${p.name} → .${c}`),
     );
+
     expect(undefined_).toEqual([]);
   });
 
@@ -42,6 +45,7 @@ describe("components.json", () => {
     const broken = components.patterns
       .filter((p) => p.markup && /(?:src|href)="…"/.test(p.markup))
       .map((p) => p.name);
+
     expect(broken).toEqual([]);
   });
 
@@ -62,15 +66,19 @@ describe("components.json", () => {
     // id or in visible copy.
     const classTokens = (markup: string): Set<string> =>
       new Set(attributeValues(markup, "class").flatMap((v) => v.split(/\s+/).filter(Boolean)));
+
     const mismatched = components.patterns
       .filter((p) => {
         if (p.classes.length === 0) {
           return false;
         }
+
         const used = classTokens(p.markup);
+
         return !p.classes.some((c) => used.has(c.replace(/^\./, "")));
       })
       .map((p) => p.name);
+
     expect(mismatched).toEqual([]);
   });
 });
@@ -85,11 +93,13 @@ describe("every class is demonstrated", () => {
     attributeValues(html, "class").flatMap((v) => v.split(/\s+/).filter(Boolean));
 
   const markupCorpus = components.patterns.map((p) => p.markup);
+
   const htmlFiles = ["preview", "pages", "templates"].flatMap((dir) =>
     readdirSync(resolve(root, dir))
       .filter((f) => f.endsWith(".html"))
       .map((f) => ({ file: `${dir}/${f}`, html: readFileSync(resolve(root, dir, f), "utf8") })),
   );
+
   const htmlCorpus = htmlFiles.map((f) => f.html);
 
   it("shows every u-* class the CSS defines somewhere copyable", () => {
@@ -109,6 +119,7 @@ describe("every class is demonstrated", () => {
         .filter((c) => c.startsWith("u-") && !definedClasses.has(c))
         .map((c) => `${file} → .${c}`),
     );
+
     expect(dangling.sort()).toEqual([]);
   });
 
@@ -118,10 +129,12 @@ describe("every class is demonstrated", () => {
     // `.u-link`: demonstrated, just not anywhere `/patterns/prose.md` returns it.
     const undemonstrated = components.patterns.flatMap((p) => {
       const own = new Set(classTokens(p.markup));
+
       return referenced(p)
         .filter((c) => !own.has(c))
         .map((c) => `${p.name} → .${c}`);
     });
+
     expect(undemonstrated.sort()).toEqual([]);
   });
 });
@@ -133,13 +146,16 @@ describe("class extraction", () => {
     const raw =
       readFileSync(resolve(root, "src/tokens.css"), "utf8") +
       readFileSync(resolve(root, "src/components.css"), "utf8");
+
     const stripped = raw
       .replace(/\/\*[\s\S]*?\*\//g, " ")
       .replace(/url\([^)]*\)/g, " ")
       .replace(/"[^"]*"|'[^']*'/g, " ");
+
     const defined = new Set(
       [...stripped.matchAll(/\.([a-zA-Z_][a-zA-Z0-9_-]*)/g)].map((m) => m[1]),
     );
+
     expect(defined.has("dev")).toBe(false);
     expect(defined.has("css")).toBe(false);
     expect(defined.has("uinaf")).toBe(true);

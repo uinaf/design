@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { wantsMarkdown } from "../src/worker";
 
 const root = resolve(import.meta.dirname, "..");
+
 const accepts = (accept?: string): boolean =>
   wantsMarkdown(new Request("https://design.uinaf.dev/", accept ? { headers: { accept } } : {}));
 
@@ -50,12 +51,15 @@ describe("asset routing config", () => {
     // wrangler.toml feeds the types and `wrangler rollback`; alchemy.run.ts feeds
     // the runtime. Drift type-checks against one runtime and ships another.
     const toml = readFileSync(resolve(root, "wrangler.toml"), "utf8");
+
     // A missing setting must fail, not compare equal to another missing one.
     const pick = (source: string, pattern: RegExp): string => {
       const value = source.match(pattern)?.[1];
       expect(value, `${pattern}`).toBeDefined();
+
       return value ?? "";
     };
+
     const list = (raw: string) => raw.split(",").map((flag) => flag.trim().replaceAll('"', ""));
     expect(pick(toml, /^name = "(.+)"/m)).toBe(pick(stack, /name: "(.+?)"/));
     expect(pick(toml, /^compatibility_date = "(.+)"/m)).toBe(pick(stack, /date: "(.+?)"/));
