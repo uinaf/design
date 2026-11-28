@@ -32,4 +32,4 @@ jobs:
 
       - name: Scan
         if: ${{ !cancelled() }}
-        uses: uinaf/.github/.github/actions/scan@96db279086e8452ef3c6979aec5c030997a957b5 # v3.3.0
+        uses: uinaf/.github/.github/actions/scan@c932734eb0f1da0274276374e1227a9a368cacba # v3.4.0
