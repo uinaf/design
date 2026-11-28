@@ -30,7 +30,7 @@ const OPENING_TAG = /<[a-zA-Z][^"'>]*(?:(?:"[^"]*"|'[^']*')[^"'>]*)*>/g;
 // Callers pass literals today. `attributeValues` is exported and generic, so a
 // name carrying regex metacharacters would silently change what the gates match.
 const escapeForRegExp = (source: string): string =>
-  source.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  source.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 
 export const attributeValues = (markup: string, name: string): Array<string> => {
   // Commented-out markup is not a demonstration. This is the realistic case,
