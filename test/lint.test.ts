@@ -330,7 +330,7 @@ describe("modifier-base", () => {
     // polynomial split search here is theirs to trigger, not ours.
     // The trailing `!` is what makes a split search exhaustive: every `--` gets
     // tried before the token can be rejected.
-    const token = `u-${"0--".repeat(20000)}!`;
+    const token = `u-${"0--".repeat(20_000)}!`;
     const started = process.hrtime.bigint();
     rules(markup(`<div class="${token}"></div>`));
     const ms = Number(process.hrtime.bigint() - started) / 1e6;
@@ -922,10 +922,10 @@ describe("pathological input does not hang the check", () => {
     // CodeQL flagged polynomial backtracking on these shapes; the quantifiers
     // are bounded so a crafted file cannot stall a CI run.
     const start = Date.now();
-    checkMarkup(`${'class="'.repeat(20000)}`, "t.html");
-    checkMarkup(`${"<!--".repeat(20000)}`, "t.html");
-    checkMarkup(`${"<a ".repeat(20000)}`, "t.html");
-    checkMarkup(`${"class={{".repeat(20000)}`, "t.html");
+    checkMarkup(`${'class="'.repeat(20_000)}`, "t.html");
+    checkMarkup(`${"<!--".repeat(20_000)}`, "t.html");
+    checkMarkup(`${"<a ".repeat(20_000)}`, "t.html");
+    checkMarkup(`${"class={{".repeat(20_000)}`, "t.html");
     expect(Date.now() - start).toBeLessThan(3000);
   });
 });

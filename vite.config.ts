@@ -70,7 +70,6 @@ export default defineConfig({
       "typescript/require-array-sort-compare": "off",
       "uinaf/no-comments": "off",
       "unicorn/consistent-function-scoping": "off",
-      "unicorn/numeric-separators-style": "off",
       "unicorn/prefer-string-raw": "off",
     },
   },
