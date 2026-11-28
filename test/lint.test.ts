@@ -1042,7 +1042,7 @@ describe("--except waives named rules without excluding the file", () => {
       ].join("\n"),
     );
 
-    return check({ paths: [dir], ...(except ? { except } : {}) }).map((v) => v.rule);
+    return check(except ? { paths: [dir], except } : { paths: [dir] }).map((v) => v.rule);
   };
 
   const CANVAS = [{ path: "templates/export-", rules: ["type-scale-only", "spacing-grid"] }];

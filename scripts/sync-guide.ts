@@ -229,7 +229,13 @@ for (const file of fs.readdirSync(templatesDest).sort()) {
   }
 
   fs.writeFileSync(target, published);
-  templates.push({ slug, name: m[1], description: m[2], ...(canvas ? { canvas } : {}) });
+  const entry: TemplateEntry = { slug, name: m[1], description: m[2] };
+
+  if (canvas) {
+    entry.canvas = canvas;
+  }
+
+  templates.push(entry);
 }
 
 fs.writeFileSync(path.join(guide, "templates.json"), `${JSON.stringify(templates, null, 2)}\n`);
