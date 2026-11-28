@@ -1,18 +1,3 @@
-/**
- * Builds the claude.ai Design System artifact's `project/` files from the repo:
- * tokens from src/tokens.css, one README and preview per pattern from
- * src/components.json, a page card per screen in pages/ and templates/, and
- * bundle.css from the CSS source. Hand-written files
- * under artifact/project/ are copied as they are; artifact/notes.json holds what
- * the source cannot say (token usage notes, type styles, preview cards).
- *
- *   node scripts/artifact.ts     # writes artifact/out/project/ and artifact/out/files.json
- *
- * The index (project/design-system.json) and the uploaded icons and marks stay
- * with the artifact: a publishing session reads them back rather than
- * overwriting them from here.
- */
-
 import fs from "node:fs";
 import path from "node:path";
 import postcss from "postcss";
@@ -55,7 +40,6 @@ fs.rmSync(out, { recursive: true, force: true });
 
 fs.cpSync(path.join(root, "artifact/project"), project, { recursive: true });
 
-// ---- tokens.json: every :root custom property the artifact format can hold
 const sheet = postcss.parse(read("src/tokens.css"), { from: "src/tokens.css" });
 
 const rootRule = sheet.nodes.find(
@@ -76,7 +60,6 @@ rootRule.walkDecls((decl) => {
 
 const value = Object.fromEntries(vars);
 
-/** First match wins. Unlisted tokens (motion, hairline shorthands) stay in bundle.css. */
 const families: ReadonlyArray<readonly [string, RegExp]> = [
   ["type", /^font-/],
   ["shadow", /^(shadow-|accent-glow$)/],
@@ -91,7 +74,6 @@ const families: ReadonlyArray<readonly [string, RegExp]> = [
   ["layout", /^container-/],
 ];
 
-// The artifact reads only literal colours or `{alias}` references; var() drops the token.
 const colorValue = (v: string): string => v.replace(/^var\(--([a-z0-9-]+)\)$/, "{$1}");
 
 const lists: Record<string, Array<{ name: string; value: string; usage: string }>> = {};
@@ -149,7 +131,6 @@ const tokens = {
 
 write("tokens.json", `${JSON.stringify(tokens, null, 2)}\n`);
 
-// ---- bundle.css: the CSS source minus imports and the :root values tokens.json now owns
 rootRule.walkDecls((decl) => {
   if (owned.has(decl.prop.slice(2))) {
     decl.remove();
@@ -165,7 +146,6 @@ sheet.walkComments((comment) => {
 });
 
 const bundle = [
-  // Berkeley Mono is licensed and CDN-only, which the artifact cannot load; previews use the documented substitute.
   '@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap");',
   sheet.toString().trim(),
   read("src/components.css").trim(),
@@ -173,14 +153,11 @@ const bundle = [
 
 write("components/bundle.css", `${bundle}\n`);
 
-// The page refuses to run any preview without a bundle. The package ships CSS
-// only, so the namespace stays empty and every card is plain markup.
 write(
   "components/bundle.js",
   '/* @ds-bundle: {"format":4,"namespace":"Uinaf","components":[]} */\nwindow.Uinaf = {};\n',
 );
 
-// ---- one README and preview per pattern
 const names = new Set(patterns.map((p) => p.name));
 const unknown = [...names].filter((n) => !notes.cards[n]);
 const stale = Object.keys(notes.cards).filter((n) => !names.has(n));
@@ -212,7 +189,6 @@ for (const p of patterns) {
     throw new Error(`${p.name}: a cdn.uinaf.dev URL has no entry in notes.images`);
   }
 
-  // Hidden-until-toggled patterns render open so the card shows something.
   const shown = markup
     .replace(/(<div class="u-overlay") hidden>/, "$1>")
     .replace(/(id="menu-list") hidden>/, "$1>");
@@ -249,7 +225,6 @@ for (const p of patterns) {
   write(`components/${component}/README.md`, lines.join("\n"));
 }
 
-// ---- whole screens and uinaf.dev surfaces as page cards
 const pascal = (slug: string): string =>
   slug.replaceAll(/(^|[-_])([a-z0-9])/g, (_, __, c: string) => c.toUpperCase());
 
@@ -272,7 +247,6 @@ for (const [dir, marker, prefix] of [
 
     const [, name, description] = m;
 
-    // The frame preloads tokens.css and bundle.css, so the source's own link goes.
     let body = html
       .replace(new RegExp(`^\\s*<!--\\s*@${marker}[\\s\\S]*?-->\\s*$\\n?`, "m"), "")
       .replace(/^\s*<link rel="stylesheet" href="[^"]*tokens\.css" ?\/?>\s*$\n?/m, "");
@@ -285,7 +259,6 @@ for (const [dir, marker, prefix] of [
       throw new Error(`${dir}/${file}: a cdn.uinaf.dev URL has no entry in notes.images`);
     }
 
-    // An export artboard states its own canvas; anything else lays out at desktop width.
     const canvas = /width:\s*(\d+)px;\s*height:\s*(\d+)px/.exec(body);
     const artboard = slug.startsWith("export-") && canvas;
     const group = dir === "pages" ? "Screens" : artboard ? "Exports" : "uinaf.dev";
@@ -302,7 +275,6 @@ for (const [dir, marker, prefix] of [
   }
 }
 
-// ---- the publish list: every project path, relative to artifact/out
 const files: Array<string> = [];
 
 const walk = (dir: string): void => {

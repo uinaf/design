@@ -13,13 +13,6 @@ import {
 } from "./index.ts";
 import type { RuleException } from "./index.ts";
 
-/**
- * `design-check` is the deterministic half of the uinaf design system.
- *
- * Exit codes: 0 clean, 1 violations. A product repo's CI and agent finish gate
- * key off this, so a non-zero exit must always mean "not done".
- */
-
 const RATCHET_FILE = ".design-ratchet.json";
 
 const argv = process.argv.slice(2);
@@ -50,8 +43,6 @@ count rises). Warnings alone do not fail.`);
   process.exit(0);
 }
 
-// An unknown flag is a mistake, not a no-op: silently ignoring `--write` would
-// run the check without doing what the caller asked.
 const KNOWN_FLAGS = new Set([
   "--help",
   "--ratchet",
@@ -80,9 +71,6 @@ const ignore = argv.reduce<Array<string>>((acc, arg, index) => {
   return acc;
 }, []);
 
-// `<part>:<rule>,<rule>`. A missing rule list is a usage mistake, not a blanket
-// waiver: silently dropping every rule on the path is exactly what --except
-// exists to avoid.
 const except = argv.reduce<Array<RuleException>>((acc, arg, index) => {
   const spec = arg === "--except" ? argv[index + 1] : undefined;
 
@@ -131,8 +119,6 @@ if (flag("changed")) {
   try {
     touched = changedFiles(value("base") ?? "origin/main");
   } catch (error) {
-    // Never fall through to a full scan or a clean report: the caller asked for
-    // changed files and we could not determine them.
     console.error(`design:check — ${(error as Error).message}`);
     process.exit(1);
   }
@@ -157,7 +143,6 @@ try {
     relativeTo: changedRoot,
   });
 } catch (error) {
-  // A usage mistake deserves a message, not a stack trace.
   console.error(`design:check — ${(error as Error).message}`);
   process.exit(1);
 }
@@ -171,8 +156,6 @@ if (flag("update-ratchet")) {
   process.exit(0);
 }
 
-// Evaluated before --json so the two compose: a machine-readable run must not
-// silently drop the gate it was asked to enforce.
 if (flag("ratchet")) {
   if (!fs.existsSync(ratchetPath)) {
     console.error(
@@ -183,9 +166,6 @@ if (flag("ratchet")) {
 
   const baseline = JSON.parse(fs.readFileSync(ratchetPath, "utf8")) as Record<string, number>;
   const result = compareRatchet(baseline, counts);
-  // An error already in the baseline would otherwise pass forever: the ratchet
-  // only fails on a rise. Errors are never an acceptable steady state, so they
-  // fail here too, as --help promises.
   const errored = hasErrors(violations);
   const passed = result.passed && !errored;
 

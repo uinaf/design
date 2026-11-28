@@ -5,8 +5,6 @@ import { CDN, cdnUrls } from "../src/cdn";
 
 const root = path.resolve(import.meta.dirname, "..");
 
-// `guide/index.html` is hand-authored, not synced, so it is the one published
-// surface that can name a url no build step ever sees.
 const authoredFiles = (): Array<string> => {
   const files = ["guide/index.html"];
 
@@ -43,10 +41,6 @@ describe("CDN", () => {
     }
   });
 
-  // Counted from the source text rather than from `CDN` itself, so the walk is
-  // proved against something that does not use it. A leaf the walk cannot reach
-  // is invisible to both `cdn:check` and the gate below. It is the same 404 nobody
-  // can grep for, arrived at from inside the declaration.
   it("flattens every url the declaration writes, dropping none", () => {
     const declared = [
       ...fs
@@ -59,17 +53,12 @@ describe("CDN", () => {
     expect(cdnUrls().sort()).toEqual(declared.sort());
   });
 
-  // The CDN is a separate repo, so a url that is only ever written inline is a
-  // 404 nobody can grep for. Declaring it here is what makes `cdn:check` able
-  // to prove the asset exists before the guide deploys.
   it("declares every cdn url the authored surfaces use", () => {
     const known = new Set(cdnUrls());
     const undeclared = authored().filter(({ url }) => !known.has(url));
     expect(undeclared).toEqual([]);
   });
 
-  // `dist/cdn.d.ts` is generated from the runtime value, which has no comments.
-  // Consumers only see a deprecation if the build carries it across.
   it("ships every source deprecation in the published types", () => {
     const keys = (text: string) =>
       [...text.matchAll(/@deprecated[^*]*\*\/\s*\n\s*(?:readonly )?(\w+):/g)].map(([, k]) => k);

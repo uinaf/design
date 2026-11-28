@@ -1,11 +1,3 @@
-/**
- * Proves every url in the `CDN` export resolves. The assets live in
- * uinaf/cdn-uinaf-dev, so this repo can go green while a declared url is still
- * a 404. Run it before a deploy that introduces one.
- *
- * Outside `verify` on purpose: it needs the network, and CI must not go red
- * because the CDN blinked.
- */
 import { cdnUrls } from "../src/cdn.ts";
 
 const targets = cdnUrls();

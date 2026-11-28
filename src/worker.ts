@@ -1,13 +1,3 @@
-/**
- * design.uinaf.dev serves static assets plus content negotiation.
- *
- * Every artifact is a build output; this Worker only routes. `htmlHandling` is
- * off so assets serve at their exact path, which keeps `/patterns/x.html` a 200
- * rather than a redirect to `/patterns/x`. The published components.json
- * points at the `.html` form. Extensionless paths are
- * resolved here so both spellings work.
- */
-
 type MediaRange = { type: string; subtype: string; q: number };
 
 const parseAccept = (header: string): Array<MediaRange> =>
@@ -16,15 +6,12 @@ const parseAccept = (header: string): Array<MediaRange> =>
     .map((part) => {
       const [media = "", ...params] = part.trim().split(";");
       const [type = "", subtype = ""] = media.trim().toLowerCase().split("/");
-      // Parameter names are case-insensitive: `;Q=0` rejects just as `;q=0` does.
       const qParam = params.map((p) => p.trim().toLowerCase()).find((p) => p.startsWith("q="));
 
       if (!qParam) {
         return { type, subtype, q: 1 };
       }
 
-      // RFC 9110 qvalue grammar. parseFloat alone accepts "1abc" as 1, which
-      // would let a malformed weight win a negotiation outright.
       const raw = qParam.slice(2);
       const valid = /^(?:0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/.test(raw);
 
@@ -32,11 +19,6 @@ const parseAccept = (header: string): Array<MediaRange> =>
     })
     .filter((r) => r.type !== "");
 
-/**
- * The most specific range matching a media type, with how specific it was.
- * A duplicated range must not make the result depend on header order, so the
- * best q within a specificity tier wins rather than the first one seen.
- */
 const matchFor = (
   ranges: Array<MediaRange>,
   type: string,
@@ -83,7 +65,6 @@ export const wantsMarkdown = (request: Request): boolean => {
   return markdown.q > html.q || (markdown.q === html.q && markdown.specificity > html.specificity);
 };
 
-/** Re-point a request at another path, preserving method and headers. */
 const fetchAsset = (env: Env, request: Request, url: URL, pathname: string): Promise<Response> => {
   const target = new URL(url);
   target.pathname = pathname;
@@ -93,7 +74,6 @@ const fetchAsset = (env: Env, request: Request, url: URL, pathname: string): Pro
 
 const ok = (response: Response): boolean => response.status < 400;
 
-/** These URLs have more than one representation, so caches must key on Accept. */
 const varyOnAccept = (response: Response): Response => {
   const varied = new Response(response.body, response);
 
@@ -116,8 +96,6 @@ export default {
     const url = new URL(request.url);
     const { pathname } = url;
 
-    // Anything that mutates has no business here; let the asset binding answer
-    // with its own method handling rather than returning a page for a POST.
     if (request.method !== "GET" && request.method !== "HEAD") {
       return env.ASSETS.fetch(request);
     }
@@ -147,8 +125,6 @@ export default {
       return negotiable ? varyOnAccept(direct) : direct;
     }
 
-    // Extensionless → the .html asset, so /patterns/topbar and
-    // /patterns/topbar.html both resolve without a redirect.
     if (!hasExtension) {
       const asHtml = await fetchAsset(env, request, url, `${pathname}.html`);
 

@@ -18,7 +18,6 @@ const responseSchema = z.object({
   errors: z.array(z.object({ message: z.string() })).optional(),
 });
 
-// npm's prepare runs first. Only its version edit may enter the signed commit.
 export async function prepare(_config: unknown, context: Context): Promise<void> {
   const { cwd, env, nextRelease } = context;
   const expected = oid.parse(env.GITHUB_SHA);
@@ -52,8 +51,6 @@ export async function prepare(_config: unknown, context: Context): Promise<void>
     throw new Error("release preparation must change only the package version");
   }
 
-  // GitHub signs this commit and rejects a moved branch atomically. A preflight
-  // against main would leave a race between reading its head and writing it.
   const response = await fetch("https://api.github.com/graphql", {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -92,8 +89,6 @@ export async function prepare(_config: unknown, context: Context): Promise<void>
 
   const committed = result.data.createCommitOnBranch.commit.oid;
 
-  // main may advance after the mutation. Fetch and tag the returned commit,
-  // never the moving branch. A failure here leaves writeback without a release.
   git("fetch", "origin", committed);
 
   if (git("show", "-s", "--format=%P", committed) !== expected) {

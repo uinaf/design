@@ -19,7 +19,6 @@ const previewDest = path.join(guide, "preview");
 
 fs.mkdirSync(guide, { recursive: true });
 
-// tokens.css imports components.css, so both must land side by side.
 fs.copyFileSync(path.join(root, "dist/css/tokens.css"), path.join(guide, "tokens.css"));
 
 fs.copyFileSync(path.join(root, "dist/css/components.css"), path.join(guide, "components.css"));
@@ -28,8 +27,6 @@ fs.copyFileSync(path.join(root, "dist/components.json"), path.join(guide, "compo
 
 fs.copyFileSync(path.join(root, "dist/tokens.json"), path.join(guide, "tokens.json"));
 
-// The sanctioned icon set. Agents are told to pick from the committed set rather
-// than a gallery, so the set has to be fetchable, not only present in the tarball.
 fs.cpSync(path.join(root, "assets/icons"), path.join(guide, "assets/icons"), { recursive: true });
 
 const patternsDest = path.join(guide, "patterns");
@@ -42,9 +39,6 @@ fs.rmSync(previewDest, { recursive: true, force: true });
 
 fs.cpSync(previewSrc, previewDest, { recursive: true });
 
-// Fails closed, like the @page marker below. A default of "Other / preview"
-// publishes a broken card under a label that reads like a deliberate choice,
-// so the defect survives review.
 const parseCard = (html: string, file: string): CardMeta => {
   const m = html.match(/@dsCard\s+group="([^"]+)"\s+name="([^"]+)"(?:\s+subtitle="([^"]*)")?/);
 
@@ -138,12 +132,6 @@ for (const name of fs.readdirSync(previewDest).sort()) {
 
 fs.writeFileSync(path.join(guide, "previews.json"), `${JSON.stringify(catalog, null, 2)}\n`);
 
-/**
- * Reference pages are whole screens, not cards, so they get no guide chrome.
- * A second bar above a page that already owns a topbar would break the one-row
- * rule the pages exist to demonstrate. The marker comment is authoring
- * metadata and is stripped rather than published.
- */
 const pagesSrc = path.join(root, "pages");
 const pagesDest = path.join(guide, "pages");
 
@@ -177,16 +165,6 @@ for (const file of fs.readdirSync(pagesDest).sort()) {
 
 fs.writeFileSync(path.join(guide, "pages.json"), `${JSON.stringify(pages, null, 2)}\n`);
 
-/**
- * Templates are whole surfaces too, so they publish like pages: no guide chrome,
- * marker stripped, `@template` fails closed.
- *
- * Three of them are export artboards: fixed canvases up to 2560px wide, sized
- * for the file they become rather than for a viewport. Published untouched they
- * would be a page you scroll sideways to read, so the artboard is zoomed to fit.
- * `zoom` and not `transform`, because zoom reflows: a scaled canvas leaves no
- * dead space under it.
- */
 const exportFit = (width: number): string => `<style id="export-fit">
   html { background: var(--bg); }
   body.uinaf { margin: 0; zoom: var(--export-fit, 1); }
@@ -237,8 +215,6 @@ for (const file of fs.readdirSync(templatesDest).sort()) {
     .replace(/^\s*<!--\s*@template[\s\S]*?-->\s*$\n?/m, "")
     .replaceAll(/href="[^"]*tokens\.css[^"]*"/g, 'href="/tokens.css"');
 
-  // The artboard is the first element in the body and states its own size, so
-  // the fit factor is read off the markup rather than declared twice.
   let canvas: TemplateEntry["canvas"];
 
   if (slug.startsWith("export-")) {

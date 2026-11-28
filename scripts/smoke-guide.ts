@@ -1,22 +1,9 @@
-/**
- * Exercises the deployed read routes end to end: every machine-layer artifact
- * and every page and pattern in HTML and Markdown. Config assertions and unit
- * tests cannot catch a renamed artifact or a route that 404s while its artifact
- * is present. Only real round trips against the asset binding can.
- *
- *   node scripts/smoke-guide.ts [baseUrl]     # default http://localhost:8788
- */
-
-export {}; // top-level await requires this file to be a module
+export {};
 
 const base = (process.argv[2] ?? "http://localhost:8788").replace(/\/$/, "");
 
 let failures = 0;
 
-// Every request needs its own bound. smoke.sh times out the boot and then waits
-// on this process, and release.yml runs it against production with only the job
-// timeout behind it. A fetch that never settles hangs both, and no
-// SMOKE_TIMEOUT covers it.
 const REQUEST_TIMEOUT_MS = Number(process.env.SMOKE_REQUEST_TIMEOUT_MS ?? 15_000);
 
 const check = (label: string, condition: boolean, detail = ""): void => {
@@ -30,8 +17,6 @@ const check = (label: string, condition: boolean, detail = ""): void => {
   console.error(`  FAIL ${label}${detail ? `\n       ${detail}` : ""}`);
 };
 
-// A redirect fails the check: followed, `/patterns/x.html` → `/patterns/x` would
-// pass while the published `.html` links stop being the canonical answer.
 const get = (path: string, accept?: string): Promise<Response> =>
   fetch(`${base}${path}`, {
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
@@ -51,8 +36,6 @@ const json = async <T>(path: string): Promise<T> => {
 
 type Slugged = { slug: string };
 
-// Slugs come from the served indexes, never a list written here: a renamed page
-// or template has to fail this smoke rather than leave a stale literal passing.
 const pages = await json<Array<Slugged>>("/pages.json");
 const templates = await json<Array<Slugged>>("/templates.json");
 

@@ -50,20 +50,11 @@ describe("components.json", () => {
   });
 
   it("gives copyable markup to every pattern, policy entries included", () => {
-    // Full coverage, not "coverage where classes exist". A policy entry owes the
-    // idiom it permits. `icons` names no class but still has to show the
-    // inline-SVG shape it restricts agents to, or the ban has no referent.
     const missing = components.patterns.filter((p) => !p.markup).map((p) => p.name);
     expect(missing).toEqual([]);
   });
 
   it("gives every pattern markup that uses at least one of its own classes", () => {
-    // Markup copied from the wrong card would still be non-empty. It has to
-    // actually demonstrate the pattern it is filed under.
-    //
-    // Whole tokens inside class attributes only: a substring search would let
-    // `.u-btn` be satisfied by `u-btn-primary`, or by the name appearing in an
-    // id or in visible copy.
     const classTokens = (markup: string): Set<string> =>
       new Set(attributeValues(markup, "class").flatMap((v) => v.split(/\s+/).filter(Boolean)));
 
@@ -83,11 +74,6 @@ describe("components.json", () => {
   });
 });
 
-/**
- * A class nothing demonstrates is how `_ds_bundle.js` (#31) and
- * `colors_and_type.css` (#15) shipped broken: no code path read them, so no
- * code path could fail. These two gates give every class a reader.
- */
 describe("every class is demonstrated", () => {
   const classTokens = (html: string): Array<string> =>
     attributeValues(html, "class").flatMap((v) => v.split(/\s+/).filter(Boolean));
@@ -109,11 +95,6 @@ describe("every class is demonstrated", () => {
   });
 
   it("uses no u-* class the CSS leaves undefined", () => {
-    // The other direction, and the one that bites silently: a page that reaches
-    // for `.u-btn-sm` when the CSS ships `.u-btn--sm` renders as the unstyled
-    // base and nothing complains. `pages/dashboard.html` carried exactly that
-    // for two handoffs. The build guards `components.json`; these are the other
-    // surfaces agents copy from, and they were unguarded.
     const dangling = htmlFiles.flatMap(({ file, html }) =>
       [...new Set(classTokens(html))]
         .filter((c) => c.startsWith("u-") && !definedClasses.has(c))
@@ -124,9 +105,6 @@ describe("every class is demonstrated", () => {
   });
 
   it("demonstrates every contract class in the pattern that declares it", () => {
-    // Agents fetch components.json one pattern at a time. Against the whole
-    // corpus this passed while `prose` declared `.u-link-plain` and showed
-    // `.u-link`: demonstrated, just not anywhere `/patterns/prose.md` returns it.
     const undemonstrated = components.patterns.flatMap((p) => {
       const own = new Set(classTokens(p.markup));
 
@@ -141,8 +119,6 @@ describe("every class is demonstrated", () => {
 
 describe("class extraction", () => {
   it("does not treat URL fragments as defined classes", () => {
-    // cdn.uinaf.dev/…/font.css would otherwise contribute `dev` and `css`,
-    // letting markup use those names without the CSS defining anything.
     const raw =
       readFileSync(resolve(root, "src/tokens.css"), "utf8") +
       readFileSync(resolve(root, "src/components.css"), "utf8");

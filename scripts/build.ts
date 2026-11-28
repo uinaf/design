@@ -13,10 +13,6 @@ fs.writeFileSync(path.join(root, "dist/css/tokens.css"), css);
 
 fs.copyFileSync(path.join(root, "src/components.css"), path.join(root, "dist/css/components.css"));
 
-// Over the AST, not the text. A regex for `--name:` also matches the pseudo-class
-// on a BEM modifier. `.u-btn--primary:hover` reads as a token named `--primary`
-// with `hover { … }` for a value, and the ungrouped-token guard then fails the
-// build on a property that does not exist.
 const vars: Array<readonly [string, string]> = [];
 
 postcss.parse(css, { from: "src/tokens.css" }).walkDecls((decl) => {
@@ -27,7 +23,6 @@ postcss.parse(css, { from: "src/tokens.css" }).walkDecls((decl) => {
 
 const obj = Object.fromEntries(vars);
 
-/** Ordered prefix rules; first match wins. Every token must land in exactly one group. */
 const groupRules: ReadonlyArray<readonly [string, RegExp]> = [
   ["typography", /^(font|text|leading|tracking|weight)-/],
   ["neutrals", /^neutral-/],
@@ -110,24 +105,17 @@ const components = JSON.parse(fs.readFileSync(path.join(root, "src/components.js
 
 const componentsCss = fs.readFileSync(path.join(root, "src/components.css"), "utf8");
 
-// Strip comments and url()/quoted content first: `cdn.uinaf.dev/…/font.css`
-// otherwise contributes `uinaf`, `dev`, and `css` as if they were selectors,
-// which would let a markup class by those names slip past the drift guard.
 const allCss = `${css}${componentsCss}`
   .replaceAll(/\/\*[\s\S]*?\*\//g, " ")
   .replaceAll(/url\([^)]*\)/g, " ")
   .replaceAll(/"[^"]*"|'[^']*'/g, " ");
 
-// u-* classes are the public contract. Every class the CSS defines, including
-// scoped helpers like `.u-crumbs .sep`, is what markup may use.
 const publicClasses = new Set([...allCss.matchAll(/\.(u-[a-zA-Z0-9_-]+)/g)].map((m) => m[1]));
 
 const definedClasses = new Set(
   [...allCss.matchAll(/\.([a-zA-Z_][a-zA-Z0-9_-]*)/g)].map((m) => m[1]),
 );
 
-// Both the declared contract and the markup itself: a chunk that styles itself
-// with a class nobody ships is the exact drift this artifact exists to prevent.
 const declared = components.patterns.flatMap((p) =>
   p.classes
     .map((c) => c.replace(/^\./, "").split(/[\s:>,[]/)[0])
@@ -135,15 +123,8 @@ const declared = components.patterns.flatMap((p) =>
     .map((c) => `${p.name} classes → .${c}`),
 );
 
-// Read double-quoted, single-quoted, and bare HTML attributes. Otherwise markup
-// could dodge the guard just by changing its quoting.
 const classAttr = /class\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g;
 
-// Markup is what an agent copies, so every pattern owes one, including the
-// class-less policy entries, which owe the idiom they permit (`icons` shows the
-// inline-SVG shape it restricts agents to). The contract claims full coverage in
-// `$markupCoverage`; this is what makes the claim fail loudly instead of quietly.
-// Enforced in the build, not only in tests: the build produces what agents read.
 const contractless = components.patterns.filter((p) => !p.markup);
 
 if (contractless.length > 0) {
@@ -169,9 +150,6 @@ if (undefinedClasses.length > 0) {
 
 const slug = (name: string): string => name.replaceAll("+", "-").replaceAll(/[^a-z0-9-]/gi, "-");
 
-// Absolute so a chunk previews correctly wherever it is opened: served from the
-// guide, opened from dist/patterns/, or saved anywhere else. In a real project,
-// import the package instead of linking this URL.
 const patternPage = (p: Pattern): string => `<!doctype html>
 <html lang="en">
 <head>
@@ -217,9 +195,6 @@ fs.writeFileSync(
   )}\n`,
 );
 
-// The lint ships as real JS. Node refuses to strip types for anything under
-// node_modules, so a consumer running `design-check` from the installed package
-// cannot execute TypeScript source however new their runtime is.
 const lintOut = path.join(root, "dist/lint");
 
 fs.rmSync(lintOut, { recursive: true, force: true });
@@ -234,10 +209,6 @@ await esbuild.build({
   packages: "external",
 });
 
-// esbuild emits no declarations, and the ./lint export is a public API. This
-// is hand-maintained; test/lint-consumer.test.ts compiles public calls against
-// the built export because signature assignability alone misses dropped
-// optional parameters. Update the declaration and consumer calls together.
 fs.writeFileSync(
   path.join(lintOut, "index.d.ts"),
   `export type Severity = "error" | "warn";
@@ -277,9 +248,6 @@ export declare const summarise: (violations: Violation[]) => string;
 `,
 );
 
-// `CDN` is emitted from its runtime value, which carries no comments. A key
-// deprecated in the source would ship as an ordinary supported property, so
-// its `@deprecated` JSDoc is lifted from the source text by key name.
 const deprecated = new Map(
   [
     ...fs

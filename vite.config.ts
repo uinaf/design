@@ -68,7 +68,6 @@ export default defineConfig({
       "typescript/no-unsafe-call": "off",
       "typescript/no-unsafe-type-assertion": "off",
       "typescript/require-array-sort-compare": "off",
-      "uinaf/no-comments": "off",
       "unicorn/consistent-function-scoping": "off",
     },
   },

@@ -44,7 +44,6 @@ export type CheckOptions = {
  *  waives nothing, so a typo fails closed: the rule stays live and reports. */
 export type RuleException = { path: string; rules: Array<string> };
 
-// JSX object styles are judged by the same CSS rules as everything else.
 setJsxStyleChecker((property, value, classes) => {
   const selector =
     classes
@@ -56,21 +55,11 @@ setJsxStyleChecker((property, value, classes) => {
   return checkCss(`${selector}{${property}:${value}}`, "jsx").map((v) => ({ ...v, line: 1 }));
 });
 
-/**
- * The `u-` classes the stylesheet actually defines, read from the same CSS the
- * consumer imports. Derived, never hand-listed: a second copy of the namespace
- * would drift, and a drifted list reports live classes as undefined.
- *
- * Two layouts, because this module runs from both: `src/lint/` beside the CSS
- * source, and `dist/lint/` beside the built pair.
- */
 const STYLESHEETS = [
   ["../tokens.css", "../components.css"],
   ["../css/tokens.css", "../css/components.css"],
 ];
 
-/** `.u-name` selectors, with comments and quoted values removed first:
- *  `url(cdn.uinaf.dev/…/u-thing.css)` is not a selector anyone ships. */
 const utilityClasses = (css: string): Array<string> =>
   [
     ...css
@@ -91,8 +80,6 @@ const packageClasses = ((): Array<string> => {
     return utilityClasses(files.map((file) => fs.readFileSync(file, "utf8")).join("\n"));
   }
 
-  // Silence rather than a throw: `checkMarkup` is a public export, and a
-  // missing stylesheet must not stop the other twenty rules from running.
   return [];
 })();
 
@@ -101,14 +88,10 @@ setShippedClasses(packageClasses);
 export const collectFiles = (
   roots: Array<string>,
   ignore: Array<string> = [],
-  /** Segments above this are not the project's; a repo living under a directory
-   *  called `dist` must not have every file skipped. */
   relativeTo: string = process.cwd(),
 ): Array<string> => {
   const found: Array<string> = [];
   const ignored = (file: string): boolean => ignore.some((pattern) => file.includes(pattern));
-  // statSync follows symlinks, so a directory linking to an ancestor would
-  // recurse forever. Real paths are visited at most once.
   const seen = new Set<string>();
 
   const walk = (target: string): void => {
@@ -128,12 +111,6 @@ export const collectFiles = (
 
     if (stat.isFile()) {
       const ext = path.extname(target).toLowerCase();
-      // Skipped directories apply to explicit file arguments too. A caller
-      // passing a glob or a `git ls-files` result should never end up linting
-      // its own dependencies.
-      // Inside the project, only segments below its root count. A repo living
-      // under a directory called `dist` must not have every file suppressed.
-      // Outside it, fall back to the whole path and stay conservative.
       const within = path.relative(relativeTo, target);
       const judged = within && !within.startsWith("..") ? within : target;
 
@@ -173,17 +150,6 @@ export const collectFiles = (
   return found.sort();
 };
 
-/**
- * `<!-- design-check-disable-next-line rule -->` or the CSS comment form.
- * Documentation that demonstrates an anti-pattern has to be able to say so;
- * without an escape hatch the only option is excluding whole files, which
- * silently drops every other rule too. The voice card's "don't" column carries
- * an emoji on purpose, and `no-emoji` is an error.
- *
- * The rule name is required. A blanket form muted every rule on the line, which
- * turns one declared exception into an undeclared hole, and the next violation
- * on that line would pass silently.
- */
 const DISABLE_NEXT_LINE =
   /(?:<!--|\/\*)\s{0,8}design-check-disable-next-line\s{1,8}([a-z][a-z-]*)\s{0,8}(?:-->|\*\/)/g;
 
@@ -229,18 +195,8 @@ export const changedFiles = (base = "origin/main"): Array<string> => {
     throw new Error("--changed needs a git repository");
   }
 
-  // Every subsequent command runs from the repository root. Git reports paths
-  // relative to the current directory, so running from a subdirectory would
-  // return paths that resolve nowhere and report a clean tree.
-  // Enumeration must not swallow failures. A `base...HEAD` diff fails outright
-  // when the two have no merge base (shallow clone, unrelated histories), and
-  // treating that as "no files changed" reports a clean tree.
-  // NUL-delimited: git quotes and escapes paths containing non-ASCII or unusual
-  // characters in its default output, which would mangle the filename.
   const git = (args: Array<string>): Array<string> => {
     try {
-      // -z goes before revisions: git does not reliably parse options after a
-      // rev or pathspec, and a trailing -z can be taken as a pathspec instead.
       return execFileSync("git", ["-C", repoRoot, args[0], "-z", ...args.slice(1)], {
         encoding: "utf8",
         stdio: ["ignore", "pipe", "pipe"],
@@ -265,8 +221,6 @@ export const changedFiles = (base = "origin/main"): Array<string> => {
     hasBase = false;
   }
 
-  // Failing open here would drop every committed change and report a clean
-  // tree, which is the one thing this check must never do.
   if (!hasBase) {
     throw new Error(
       `--changed cannot resolve base ref \`${base}\`. Fetch it, or pass --base <ref> (e.g. --base main).`,
@@ -316,7 +270,6 @@ export const checkFile = (file: string): Array<Violation> => {
     return applySuppressions(source, checkCss(source, file));
   }
 
-  // Markup files can carry <style> blocks; both rule sets apply.
   const violations = checkMarkup(source, file);
 
   for (const block of source.matchAll(/<style[^>]{0,500}>([\s\S]{0,100000}?)<\/style\s{0,8}>/g)) {
@@ -327,13 +280,7 @@ export const checkFile = (file: string): Array<Violation> => {
     }
   }
 
-  // Inline style attributes, which is where raw values most often appear. The
-  // declarations are wrapped in a selector so the CSS rules see normal input;
-  // the surrounding element's classes carry through so context-sensitive rules
-  // (pill radius on a dot, uppercase on a label) still judge correctly.
   for (const tag of source.matchAll(/<[a-z][a-z0-9-]{0,40}\s[^>]{0,2000}>/gi)) {
-    // Attributes are read independently: requiring class before style would
-    // check `<i style="…" class="u-dot">` with no selector at all.
     const declarations = /\sstyle\s{0,8}=\s{0,8}["']([^"']*)["']/i.exec(tag[0])?.[1]?.trim();
 
     if (!declarations) {
@@ -359,8 +306,6 @@ export const checkFile = (file: string): Array<Violation> => {
 
 export const check = (options: CheckOptions = {}): Array<Violation> => {
   const roots = options.paths?.length ? options.paths : [process.cwd()];
-  // A typo must not read as a clean run. Silently scanning nothing is how a
-  // quality gate gets disabled without anyone noticing.
   const missing = roots.filter((root) => !fs.existsSync(root));
 
   if (missing.length > 0) {
@@ -376,13 +321,6 @@ export const check = (options: CheckOptions = {}): Array<Violation> => {
 
   const files = collectFiles(roots, options.ignore ?? [], options.relativeTo);
 
-  // A project may extend the namespace: `.u-row` overridden, `.u-hero` added.
-  // `unknown-class` judges against the union, so a class the project defines
-  // itself counts as defined and only a dangling reference is left over.
-  //
-  // Scanned from the project root, not from `files`: under `--changed` the file
-  // list is one branch's edits, and the stylesheet that defines `.u-hero` is
-  // almost never among them.
   const searched = options.relativeTo
     ? collectFiles([options.relativeTo], options.ignore ?? [], options.relativeTo)
     : files;
