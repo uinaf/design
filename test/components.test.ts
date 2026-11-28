@@ -148,9 +148,9 @@ describe("class extraction", () => {
       readFileSync(resolve(root, "src/components.css"), "utf8");
 
     const stripped = raw
-      .replace(/\/\*[\s\S]*?\*\//g, " ")
-      .replace(/url\([^)]*\)/g, " ")
-      .replace(/"[^"]*"|'[^']*'/g, " ");
+      .replaceAll(/\/\*[\s\S]*?\*\//g, " ")
+      .replaceAll(/url\([^)]*\)/g, " ")
+      .replaceAll(/"[^"]*"|'[^']*'/g, " ");
 
     const defined = new Set(
       [...stripped.matchAll(/\.([a-zA-Z_][a-zA-Z0-9_-]*)/g)].map((m) => m[1]),

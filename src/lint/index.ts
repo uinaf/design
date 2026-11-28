@@ -74,9 +74,9 @@ const STYLESHEETS = [
 const utilityClasses = (css: string): Array<string> =>
   [
     ...css
-      .replace(/\/\*[\s\S]*?\*\//g, " ")
-      .replace(/url\([^)]*\)/g, " ")
-      .replace(/"[^"]*"|'[^']*'/g, " ")
+      .replaceAll(/\/\*[\s\S]*?\*\//g, " ")
+      .replaceAll(/url\([^)]*\)/g, " ")
+      .replaceAll(/"[^"]*"|'[^']*'/g, " ")
       .matchAll(/\.(u-[a-zA-Z0-9_-]+)/g),
   ].map((match) => match[1]);
 

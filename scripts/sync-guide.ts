@@ -107,7 +107,7 @@ const rewritePreviewHtml = (filePath: string): CardMeta => {
   let html = fs.readFileSync(filePath, "utf8");
   const meta = parseCard(html, path.basename(filePath));
 
-  html = html.replace(/href="[^"]*tokens\.css[^"]*"/g, 'href="/tokens.css"');
+  html = html.replaceAll(/href="[^"]*tokens\.css[^"]*"/g, 'href="/tokens.css"');
 
   if (!html.includes('id="guide-chrome"')) {
     html = html.replace(/<\/head>/i, `${guideChrome}</head>`);
@@ -170,7 +170,7 @@ for (const file of fs.readdirSync(pagesDest).sort()) {
     target,
     html
       .replace(/^\s*<!--\s*@page[\s\S]*?-->\s*$\n?/m, "")
-      .replace(/href="[^"]*tokens\.css[^"]*"/g, 'href="/tokens.css"'),
+      .replaceAll(/href="[^"]*tokens\.css[^"]*"/g, 'href="/tokens.css"'),
   );
   pages.push({ slug: file.replace(/\.html$/, ""), name: m[1], description: m[2] });
 }
@@ -235,7 +235,7 @@ for (const file of fs.readdirSync(templatesDest).sort()) {
 
   let published = html
     .replace(/^\s*<!--\s*@template[\s\S]*?-->\s*$\n?/m, "")
-    .replace(/href="[^"]*tokens\.css[^"]*"/g, 'href="/tokens.css"');
+    .replaceAll(/href="[^"]*tokens\.css[^"]*"/g, 'href="/tokens.css"');
 
   // The artboard is the first element in the body and states its own size, so
   // the fit factor is read off the markup rather than declared twice.

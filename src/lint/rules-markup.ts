@@ -134,7 +134,7 @@ let shippedClasses: ReadonlySet<string> = new Set();
  * separator rather than a word: `u-btn-primary` → `u-btn--primary`.
  */
 let byShape: ReadonlyMap<string, string> = new Map();
-const shape = (token: string): string => token.replace(/-{2,}/g, "-");
+const shape = (token: string): string => token.replaceAll(/-{2,}/g, "-");
 
 export const setShippedClasses = (classes: Iterable<string>): void => {
   shippedClasses = new Set(classes);
@@ -247,12 +247,12 @@ export const checkMarkup = (source: string, file: string): Array<Violation> => {
   // Bodies are bounded: an unterminated `<!--` would otherwise make each start
   // position scan to end of file, which is quadratic on a crafted input.
   const renderable = source
-    .replace(/<!--[\s\S]{0,4000}?-->/g, blank)
-    .replace(/\/\*[\s\S]{0,4000}?\*\//g, blank)
-    .replace(/(^|\n)[^\S\n]{0,80}\/\/[^\n]{0,2000}/g, blank)
+    .replaceAll(/<!--[\s\S]{0,4000}?-->/g, blank)
+    .replaceAll(/\/\*[\s\S]{0,4000}?\*\//g, blank)
+    .replaceAll(/(^|\n)[^\S\n]{0,80}\/\/[^\n]{0,2000}/g, blank)
     // `</script >` is a valid end tag; a bare `</script>` match can be evaded.
-    .replace(/<script\b[\s\S]{0,20000}?<\/script\s{0,8}>/gi, blank)
-    .replace(/<style\b[\s\S]{0,20000}?<\/style\s{0,8}>/gi, blank);
+    .replaceAll(/<script\b[\s\S]{0,20000}?<\/script\s{0,8}>/gi, blank)
+    .replaceAll(/<style\b[\s\S]{0,20000}?<\/style\s{0,8}>/gi, blank);
 
   for (const match of renderable.matchAll(EMOJI)) {
     add(
@@ -412,16 +412,16 @@ export const checkMarkup = (source: string, file: string): Array<Violation> => {
         continue;
       }
 
-      const key = rawKey.trim().replace(/["']/g, "");
+      const key = rawKey.trim().replaceAll(/["']/g, "");
       const rawText = rest.join(":").trim();
       const quoted = /^["']/.test(rawText);
-      const raw = rawText.replace(/^["']|["']$/g, "");
+      const raw = rawText.replaceAll(/^["']|["']$/g, "");
 
       if (!key || !raw) {
         continue;
       }
 
-      const property = key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      const property = key.replaceAll(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
       // React reads a bare number on a length property as pixels, so
       // `{ padding: 7, borderRadius: 20 }` is 7px and 20px.

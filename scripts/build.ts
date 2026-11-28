@@ -114,9 +114,9 @@ const componentsCss = fs.readFileSync(path.join(root, "src/components.css"), "ut
 // otherwise contributes `uinaf`, `dev`, and `css` as if they were selectors,
 // which would let a markup class by those names slip past the drift guard.
 const allCss = `${css}${componentsCss}`
-  .replace(/\/\*[\s\S]*?\*\//g, " ")
-  .replace(/url\([^)]*\)/g, " ")
-  .replace(/"[^"]*"|'[^']*'/g, " ");
+  .replaceAll(/\/\*[\s\S]*?\*\//g, " ")
+  .replaceAll(/url\([^)]*\)/g, " ")
+  .replaceAll(/"[^"]*"|'[^']*'/g, " ");
 
 // u-* classes are the public contract. Every class the CSS defines, including
 // scoped helpers like `.u-crumbs .sep`, is what markup may use.
@@ -167,7 +167,7 @@ if (undefinedClasses.length > 0) {
   );
 }
 
-const slug = (name: string): string => name.replace(/\+/g, "-").replace(/[^a-z0-9-]/gi, "-");
+const slug = (name: string): string => name.replaceAll("+", "-").replaceAll(/[^a-z0-9-]/gi, "-");
 
 // Absolute so a chunk previews correctly wherever it is opened: served from the
 // guide, opened from dist/patterns/, or saved anywhere else. In a real project,

@@ -150,7 +150,7 @@ const COLOR_TOKEN =
  * and `background-image: url(red-arrow.svg)` must not read as violations.
  */
 const withoutLiterals = (value: string): string =>
-  value.replace(/"[^"]*"|'[^']*'/g, " ").replace(/url\([^)]*\)/gi, " ");
+  value.replaceAll(/"[^"]*"|'[^']*'/g, " ").replaceAll(/url\([^)]*\)/gi, " ");
 
 /**
  * `color-mix()` composes colours it is given, so it is exactly as raw as its
@@ -170,7 +170,7 @@ const disallowedColors = (rawValue: string, property: string): Array<string> => 
   // Lifted out before the token strip, and judged by its arguments: the strip is
   // what leaves `color-mix(in srgb, var(--x) 40%, transparent)` an empty shell
   // that then reads as a raw colour of its own.
-  const value = withoutLiterals(rawValue).replace(COMPOSED_COLOR, (_call, body: string) => {
+  const value = withoutLiterals(rawValue).replaceAll(COMPOSED_COLOR, (_call, body: string) => {
     offending.push(...disallowedColors(body, property));
 
     return " ";

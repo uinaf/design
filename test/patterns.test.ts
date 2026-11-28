@@ -45,7 +45,7 @@ describe("pattern markup", () => {
   // as something else. Strip them before matching.
   const hasHardcodedOwnedValue = (markup: string): boolean =>
     attributeValues(markup, "style")
-      .map((style) => style.replace(/\/\*[\s\S]*?\*\//g, " "))
+      .map((style) => style.replaceAll(/\/\*[\s\S]*?\*\//g, " "))
       .some((style) =>
         [...style.matchAll(OWNED)].some((d) => !/^var\(--[a-z0-9-]+\)$/i.test(d[2].trim())),
       );

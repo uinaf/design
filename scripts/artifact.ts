@@ -70,7 +70,7 @@ const vars: Array<readonly [string, string]> = [];
 
 rootRule.walkDecls((decl) => {
   if (decl.prop.startsWith("--")) {
-    vars.push([decl.prop.slice(2), decl.value.replace(/\s+/g, " ").trim()]);
+    vars.push([decl.prop.slice(2), decl.value.replaceAll(/\s+/g, " ").trim()]);
   }
 });
 
@@ -198,7 +198,7 @@ const sentence = (s: string): string => {
 };
 
 const escapeAttr = (s: string): string =>
-  s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  s.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
 
 for (const p of patterns) {
   const { component, group, height } = notes.cards[p.name];
@@ -251,7 +251,7 @@ for (const p of patterns) {
 
 // ---- whole screens and uinaf.dev surfaces as page cards
 const pascal = (slug: string): string =>
-  slug.replace(/(^|[-_])([a-z0-9])/g, (_, __, c: string) => c.toUpperCase());
+  slug.replaceAll(/(^|[-_])([a-z0-9])/g, (_, __, c: string) => c.toUpperCase());
 
 for (const [dir, marker, prefix] of [
   ["pages", "page", "Page"],

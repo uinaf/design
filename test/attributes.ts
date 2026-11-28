@@ -29,7 +29,8 @@ const OPENING_TAG = /<[a-zA-Z][^"'>]*(?:(?:"[^"]*"|'[^']*')[^"'>]*)*>/g;
 
 // Callers pass literals today. `attributeValues` is exported and generic, so a
 // name carrying regex metacharacters would silently change what the gates match.
-const escapeForRegExp = (source: string): string => source.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const escapeForRegExp = (source: string): string =>
+  source.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export const attributeValues = (markup: string, name: string): Array<string> => {
   // Commented-out markup is not a demonstration. This is the realistic case,
@@ -38,7 +39,7 @@ export const attributeValues = (markup: string, name: string): Array<string> => 
   // coverage gates green while the example is gone.
   // `(?:-->|$)`: an unterminated comment runs to the end, which is what a
   // browser does with it too. Forgetting the terminator is an ordinary slip.
-  const live = markup.replace(/<!--[\s\S]*?(?:-->|$)/g, " ");
+  const live = markup.replaceAll(/<!--[\s\S]*?(?:-->|$)/g, " ");
 
   const pattern = new RegExp(
     `(?<=\\s)${escapeForRegExp(name)}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'\`=<>]+))`,
