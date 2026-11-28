@@ -68,5 +68,6 @@ export default defineConfig({
       "typescript/require-array-sort-compare": "off",
       "unicorn/consistent-function-scoping": "off",
     },
+    overrides: [{ files: ["src/cdn.ts"], rules: { "uinaf/no-comments": "off" } }],
   },
 });

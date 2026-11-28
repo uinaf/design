@@ -1,3 +1,8 @@
+/**
+ * A group of urls, nested to any depth. Every leaf must be a url string. A
+ * number or a null leaf is a compile error here rather than an entry `cdnUrls`
+ * drops on the floor.
+ */
 type UrlTree = { readonly [key: string]: string | UrlTree };
 
 /** Licensed fonts and shared brand media on cdn.uinaf.dev (not shipped in the npm tarball). */
@@ -16,8 +21,10 @@ export const CDN = {
     teamOgWebp: "https://cdn.uinaf.dev/images/webp/uinaf-team-1024w.webp",
     team: "https://cdn.uinaf.dev/images/uinaf-team.png",
   },
+  /** Rendered share cards. Repo cards and README banners render live at uinaf.dev/og/repo/[repo].png and uinaf.dev/og/banner/[repo].png. */
   exports: {
     ogCard: "https://cdn.uinaf.dev/images/exports/og-card.png",
+    /** @deprecated The post card template is retired; kept so `@uinaf/design/cdn` stays compatible. */
     ogCardPost: "https://cdn.uinaf.dev/images/exports/og-card-post.png",
   },
   favicons: {
