@@ -85,12 +85,14 @@ export const setJsxStyleChecker = (
 
 let shippedClasses: ReadonlySet<string> = new Set();
 
-let byShape: ReadonlyMap<string, string> = new Map();
-const shape = (token: string): string => token.replaceAll(/-{2,}/g, "-");
+let shippedByCollapsedName: ReadonlyMap<string, string> = new Map();
+const collapseHyphens = (token: string): string => token.replaceAll(/-{2,}/g, "-");
 
 export const setShippedClasses = (classes: Iterable<string>): void => {
   shippedClasses = new Set(classes);
-  byShape = new Map([...shippedClasses].map((name) => [shape(name), name]));
+  shippedByCollapsedName = new Map(
+    [...shippedClasses].map((name) => [collapseHyphens(name), name]),
+  );
 };
 
 export const checkMarkup = (source: string, file: string): Array<Violation> => {
@@ -216,7 +218,7 @@ export const checkMarkup = (source: string, file: string): Array<Violation> => {
       }
 
       if (shippedClasses.size > 0 && UTILITY_TOKEN.test(token) && !shippedClasses.has(token)) {
-        const meant = byShape.get(shape(token));
+        const meant = shippedByCollapsedName.get(collapseHyphens(token));
         add(
           match.index ?? 0,
           "unknown-class",
