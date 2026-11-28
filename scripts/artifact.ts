@@ -56,11 +56,14 @@ const sheet = postcss.parse(read("src/tokens.css"), { from: "src/tokens.css" });
 const rootRule = sheet.nodes.find(
   (n): n is postcss.Rule => n.type === "rule" && n.selector === ":root",
 );
-if (!rootRule) throw new Error("src/tokens.css: no :root block");
+if (!rootRule) {
+  throw new Error("src/tokens.css: no :root block");
+}
 const vars: Array<readonly [string, string]> = [];
 rootRule.walkDecls((decl) => {
-  if (decl.prop.startsWith("--"))
+  if (decl.prop.startsWith("--")) {
     vars.push([decl.prop.slice(2), decl.value.replace(/\s+/g, " ").trim()]);
+  }
 });
 const value = Object.fromEntries(vars);
 
@@ -87,11 +90,17 @@ const owned = new Set<string>();
 const missing: string[] = [];
 for (const [name, v] of vars) {
   const family = families.find(([, pattern]) => pattern.test(name))?.[0];
-  if (!family) continue;
+  if (!family) {
+    continue;
+  }
   owned.add(name);
-  if (family === "type") continue;
+  if (family === "type") {
+    continue;
+  }
   const usage = notes.usage[name];
-  if (!usage) missing.push(name);
+  if (!usage) {
+    missing.push(name);
+  }
   (lists[family] ??= []).push({
     name,
     value: family === "color" ? colorValue(v) : v,
@@ -124,7 +133,9 @@ write("tokens.json", `${JSON.stringify(tokens, null, 2)}\n`);
 
 // ---- bundle.css: the CSS source minus imports and the :root values tokens.json now owns
 rootRule.walkDecls((decl) => {
-  if (owned.has(decl.prop.slice(2))) decl.remove();
+  if (owned.has(decl.prop.slice(2))) {
+    decl.remove();
+  }
 });
 sheet.walkAtRules("import", (rule) => {
   rule.remove();
@@ -166,9 +177,12 @@ const escapeAttr = (s: string): string =>
 for (const p of patterns) {
   const { component, group, height } = notes.cards[p.name];
   let markup = p.markup;
-  for (const [cdn, blob] of Object.entries(notes.images)) markup = markup.replaceAll(cdn, blob);
-  if (markup.includes("cdn.uinaf.dev"))
+  for (const [cdn, blob] of Object.entries(notes.images)) {
+    markup = markup.replaceAll(cdn, blob);
+  }
+  if (markup.includes("cdn.uinaf.dev")) {
     throw new Error(`${p.name}: a cdn.uinaf.dev URL has no entry in notes.images`);
+  }
 
   // Hidden-until-toggled patterns render open so the card shows something.
   const shown = markup
@@ -189,10 +203,15 @@ for (const p of patterns) {
   );
 
   const lines = [`# ${component}`, "", sentence(p.use), ""];
-  if (p.classes.length > 0)
+  if (p.classes.length > 0) {
     lines.push(`Classes: ${p.classes.map((c) => `\`${c}\``).join(" ")}`, "");
-  if (p.rules?.length) lines.push("## Rules", "", ...p.rules.map((r) => `- ${r}`), "");
-  if (p.never?.length) lines.push("## Never", "", ...p.never.map((r) => `- ${r}`), "");
+  }
+  if (p.rules?.length) {
+    lines.push("## Rules", "", ...p.rules.map((r) => `- ${r}`), "");
+  }
+  if (p.never?.length) {
+    lines.push("## Never", "", ...p.never.map((r) => `- ${r}`), "");
+  }
   lines.push("## Markup", "", "```html", markup, "```", "");
   write(`components/${component}/README.md`, lines.join("\n"));
 }
@@ -206,20 +225,27 @@ for (const [dir, marker, prefix] of [
   ["templates", "template", "Template"],
 ] as const) {
   for (const file of fs.readdirSync(path.join(root, dir)).sort()) {
-    if (!file.endsWith(".html")) continue;
+    if (!file.endsWith(".html")) {
+      continue;
+    }
     const slug = file.replace(/\.html$/, "");
     const html = read(`${dir}/${file}`);
     const m = new RegExp(`@${marker}\\s+name="([^"]+)"\\s+description="([^"]*)"`).exec(html);
-    if (!m) throw new Error(`${dir}/${file} has no @${marker} marker`);
+    if (!m) {
+      throw new Error(`${dir}/${file} has no @${marker} marker`);
+    }
     const [, name, description] = m;
 
     // The frame preloads tokens.css and bundle.css, so the source's own link goes.
     let body = html
       .replace(new RegExp(`^\\s*<!--\\s*@${marker}[\\s\\S]*?-->\\s*$\\n?`, "m"), "")
       .replace(/^\s*<link rel="stylesheet" href="[^"]*tokens\.css" ?\/?>\s*$\n?/m, "");
-    for (const [cdn, blob] of Object.entries(notes.images)) body = body.replaceAll(cdn, blob);
-    if (body.includes("cdn.uinaf.dev"))
+    for (const [cdn, blob] of Object.entries(notes.images)) {
+      body = body.replaceAll(cdn, blob);
+    }
+    if (body.includes("cdn.uinaf.dev")) {
       throw new Error(`${dir}/${file}: a cdn.uinaf.dev URL has no entry in notes.images`);
+    }
 
     // An export artboard states its own canvas; anything else lays out at desktop width.
     const canvas = /width:\s*(\d+)px;\s*height:\s*(\d+)px/.exec(body);
@@ -243,8 +269,11 @@ const files: string[] = [];
 const walk = (dir: string): void => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) walk(full);
-    else files.push(path.relative(out, full));
+    if (entry.isDirectory()) {
+      walk(full);
+    } else {
+      files.push(path.relative(out, full));
+    }
   }
 };
 walk(project);

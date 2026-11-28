@@ -11,7 +11,9 @@ export const splitTopLevel = (value: string, separator = ","): string[] => {
   for (const char of value) {
     if (quote) {
       current += char;
-      if (char === quote) quote = undefined;
+      if (char === quote) {
+        quote = undefined;
+      }
       continue;
     }
     if (char === '"' || char === "'") {
@@ -19,8 +21,12 @@ export const splitTopLevel = (value: string, separator = ","): string[] => {
       current += char;
       continue;
     }
-    if (char === "(") depth += 1;
-    if (char === ")") depth = Math.max(0, depth - 1);
+    if (char === "(") {
+      depth += 1;
+    }
+    if (char === ")") {
+      depth = Math.max(0, depth - 1);
+    }
     if (char === separator && depth === 0) {
       parts.push(current);
       current = "";

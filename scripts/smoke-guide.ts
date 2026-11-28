@@ -39,7 +39,9 @@ const get = (path: string, accept?: string): Promise<Response> =>
 
 const json = async <T>(path: string): Promise<T> => {
   const response = await get(path);
-  if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+  if (!response.ok) {
+    throw new Error(`${path}: HTTP ${response.status}`);
+  }
   return (await response.json()) as T;
 };
 

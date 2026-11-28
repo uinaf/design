@@ -73,10 +73,14 @@ const withoutTokenReferences = (value: string): string => {
     let depth = 0;
     let j = i;
     for (; j < value.length; j += 1) {
-      if (value[j] === "(") depth += 1;
+      if (value[j] === "(") {
+        depth += 1;
+      }
       if (value[j] === ")") {
         depth -= 1;
-        if (depth === 0) break;
+        if (depth === 0) {
+          break;
+        }
       }
     }
     out += " ";
@@ -161,9 +165,13 @@ const disallowedColors = (rawValue: string, property: string): string[] => {
   for (const match of withoutTokenReferences(value).matchAll(COLOR_TOKEN)) {
     const color = match[0].trim();
     const lower = color.toLowerCase();
-    if (ALLOWED_RAW_COLORS.has(lower)) continue;
+    if (ALLOWED_RAW_COLORS.has(lower)) {
+      continue;
+    }
     if (/^[a-z]+$/i.test(lower)) {
-      if (acceptsColor && NAMED_COLORS.has(lower)) offending.push(color);
+      if (acceptsColor && NAMED_COLORS.has(lower)) {
+        offending.push(color);
+      }
       continue;
     }
     offending.push(color);
@@ -243,7 +251,9 @@ export const checkCss = (css: string, file: string): Violation[] => {
         : value.split(SPACED_PROPERTY_SPLIT);
       for (const part of parts) {
         const px = /^(\d+(?:\.\d+)?)px$/.exec(part);
-        if (!px) continue;
+        if (!px) {
+          continue;
+        }
         const size = Number.parseFloat(px[1]);
         if (size === 9999 || size >= 999) {
           if (!looksOneDimensional(selector)) {
@@ -322,12 +332,18 @@ export const checkCss = (css: string, file: string): Violation[] => {
       // must still flag the 7px sitting beside the token.
       for (const part of withoutTokenReferences(value).split(SPACED_PROPERTY_SPLIT)) {
         const px = /^(-?\d+(?:\.\d+)?)px$/.exec(part);
-        if (!px) continue;
+        if (!px) {
+          continue;
+        }
         const size = Math.abs(Number.parseFloat(px[1]));
-        if (size <= 1) continue; // a hairline nudge is position, not spacing
+        if (size <= 1) {
+          continue;
+        } // a hairline nudge is position, not spacing
         const micro = size < MICRO_CEILING;
         const steps = micro ? MICRO_STEPS : LAYOUT_STEPS;
-        if (steps.includes(size)) continue;
+        if (steps.includes(size)) {
+          continue;
+        }
         const nearest = nearestStep(size, steps);
         add(
           decl,

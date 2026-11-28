@@ -17,7 +17,9 @@ fs.copyFileSync(path.join(root, "src/components.css"), path.join(root, "dist/css
 // build on a property that does not exist.
 const vars: Array<readonly [string, string]> = [];
 postcss.parse(css, { from: "src/tokens.css" }).walkDecls((decl) => {
-  if (decl.prop.startsWith("--")) vars.push([decl.prop.slice(2), decl.value.trim()] as const);
+  if (decl.prop.startsWith("--")) {
+    vars.push([decl.prop.slice(2), decl.value.trim()] as const);
+  }
 });
 const obj = Object.fromEntries(vars);
 
@@ -258,8 +260,12 @@ const deprecated = new Map(
 
 const literalType = (value: unknown, indent = 0): string => {
   const pad = "  ".repeat(indent);
-  if (typeof value === "string") return JSON.stringify(value);
-  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  if (typeof value === "string") {
+    return JSON.stringify(value);
+  }
+  if (typeof value === "number" || typeof value === "boolean") {
+    return String(value);
+  }
   if (value !== null && typeof value === "object" && !Array.isArray(value)) {
     const entries = Object.entries(value as Record<string, unknown>)
       .map(([k, v]) => {

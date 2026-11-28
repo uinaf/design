@@ -22,7 +22,9 @@ const classOccurrences = (source: string, wanted: string): number[] => {
   const hits: number[] = [];
   for (const match of source.matchAll(CLASS_ATTR)) {
     const value = match[1] ?? match[2] ?? match[3] ?? match[4] ?? "";
-    if (value.split(/\s+/).includes(wanted)) hits.push(match.index ?? 0);
+    if (value.split(/\s+/).includes(wanted)) {
+      hits.push(match.index ?? 0);
+    }
   }
   return hits;
 };
@@ -61,10 +63,16 @@ const UTILITY_TOKEN = /^u-[a-z0-9-]+$/;
  * of a consumer's markup, so that input is not ours to trust.
  */
 export const modifierBase = (token: string): string | undefined => {
-  if (!UTILITY_TOKEN.test(token)) return undefined;
+  if (!UTILITY_TOKEN.test(token)) {
+    return undefined;
+  }
   for (let index = token.length - 3; index >= 3; index -= 1) {
-    if (token[index] !== "-" || token[index + 1] !== "-") continue;
-    if (token[index - 1] !== "-") return token.slice(0, index);
+    if (token[index] !== "-" || token[index + 1] !== "-") {
+      continue;
+    }
+    if (token[index - 1] !== "-") {
+      return token.slice(0, index);
+    }
   }
   return undefined;
 };
@@ -151,7 +159,9 @@ export const checkMarkup = (source: string, file: string): Violation[] => {
     /<header\b[^>]{0,2000}\bu-topbar\b[^>]{0,2000}>([\s\S]{0,20000}?)<\/header\s{0,8}>/gi,
   )) {
     const rows = classOccurrences(header[1], "u-topbar-row");
-    if (rows.length <= 1) continue;
+    if (rows.length <= 1) {
+      continue;
+    }
     const base = (header.index ?? 0) + header[0].indexOf(header[1]);
     for (const offset of rows.slice(1)) {
       add(
@@ -259,7 +269,9 @@ export const checkMarkup = (source: string, file: string): Violation[] => {
         continue;
       }
       const base = modifierBase(token);
-      if (!base || tokens.includes(base)) continue;
+      if (!base || tokens.includes(base)) {
+        continue;
+      }
       // Warn, not error: this rule ships in the tarball, and a new error would
       // turn every consumer's build red the moment they upgrade. The ratchet
       // makes it blocking here, where the baseline is zero.
@@ -295,7 +307,9 @@ export const checkMarkup = (source: string, file: string): Violation[] => {
     const width = property("width");
     const height = property("height");
     const stroke = property("stroke-width");
-    if (width === undefined && stroke === undefined) continue;
+    if (width === undefined && stroke === undefined) {
+      continue;
+    }
     const expected = width === undefined ? undefined : ICON_RAMP.get(width);
     // Warn for the same reason as modifier-base: the rule ships in the tarball.
     if (width !== undefined && expected === undefined) {
@@ -350,12 +364,16 @@ export const checkMarkup = (source: string, file: string): Violation[] => {
     )?.[1];
     for (const pair of splitTopLevel(body)) {
       const [rawKey, ...rest] = pair.split(":");
-      if (rest.length === 0) continue;
+      if (rest.length === 0) {
+        continue;
+      }
       const key = rawKey.trim().replace(/["']/g, "");
       const rawText = rest.join(":").trim();
       const quoted = /^["']/.test(rawText);
       const raw = rawText.replace(/^["']|["']$/g, "");
-      if (!key || !raw) continue;
+      if (!key || !raw) {
+        continue;
+      }
       const property = key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       // React reads a bare number on a length property as pixels, so
       // `{ padding: 7, borderRadius: 20 }` is 7px and 20px.
@@ -391,7 +409,9 @@ export const checkMarkup = (source: string, file: string): Violation[] => {
     const attributes = match[1] ?? "";
     // Anchored on whitespace or the tag name, not \b: a word boundary also
     // matches inside `data-type=`, which would let a bare button pass.
-    if (/(?:^|\s)type\s{0,8}=/i.test(attributes)) continue;
+    if (/(?:^|\s)type\s{0,8}=/i.test(attributes)) {
+      continue;
+    }
     add(
       match.index ?? 0,
       "button-type",

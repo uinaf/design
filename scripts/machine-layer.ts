@@ -61,7 +61,9 @@ const relatedPatterns = (classes: string[]): Pattern[] =>
 
 const patternLinks = (heading: string, classes: string[]): string => {
   const related = relatedPatterns(classes);
-  if (related.length === 0) return "";
+  if (related.length === 0) {
+    return "";
+  }
   const items = related.map((p) => `- [${p.name}](/patterns/${p.slug}.md) — ${p.use}`).join("\n");
   return `\n**${heading}**\n${items}\n`;
 };
@@ -69,11 +71,15 @@ const patternLinks = (heading: string, classes: string[]): string => {
 // Generated output is gitignored, so a renamed or deleted pattern would leave
 // an orphan twin that every deploy keeps uploading. Clear before writing.
 for (const name of fs.readdirSync(path.join(guide, "patterns"))) {
-  if (name.endsWith(".md")) fs.rmSync(path.join(guide, "patterns", name));
+  if (name.endsWith(".md")) {
+    fs.rmSync(path.join(guide, "patterns", name));
+  }
 }
 fs.rmSync(path.join(guide, ".well-known"), { recursive: true, force: true });
 for (const name of fs.readdirSync(path.join(guide, "preview"))) {
-  if (name.endsWith(".md")) fs.rmSync(path.join(guide, "preview", name));
+  if (name.endsWith(".md")) {
+    fs.rmSync(path.join(guide, "preview", name));
+  }
 }
 
 // One markdown twin per pattern. This is the token-cheap form of a chunk: an
@@ -124,7 +130,9 @@ const pages = JSON.parse(fs.readFileSync(path.join(guide, "pages.json"), "utf8")
 }>;
 
 for (const name of fs.readdirSync(path.join(guide, "pages"))) {
-  if (name.endsWith(".md")) fs.rmSync(path.join(guide, "pages", name));
+  if (name.endsWith(".md")) {
+    fs.rmSync(path.join(guide, "pages", name));
+  }
 }
 
 for (const page of pages) {
@@ -161,7 +169,9 @@ const templates = JSON.parse(fs.readFileSync(path.join(guide, "templates.json"),
 }>;
 
 for (const name of fs.readdirSync(path.join(guide, "templates"))) {
-  if (name.endsWith(".md")) fs.rmSync(path.join(guide, "templates", name));
+  if (name.endsWith(".md")) {
+    fs.rmSync(path.join(guide, "templates", name));
+  }
 }
 
 for (const template of templates) {

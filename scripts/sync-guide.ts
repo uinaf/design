@@ -39,7 +39,9 @@ fs.cpSync(previewSrc, previewDest, { recursive: true });
 // so the defect survives review.
 const parseCard = (html: string, file: string): CardMeta => {
   const m = html.match(/@dsCard\s+group="([^"]+)"\s+name="([^"]+)"(?:\s+subtitle="([^"]*)")?/);
-  if (!m) throw new Error(`preview/${file} has no @dsCard group="…" name="…" marker`);
+  if (!m) {
+    throw new Error(`preview/${file} has no @dsCard group="…" name="…" marker`);
+  }
   return { group: m[1], name: m[2], subtitle: m[3] ?? "" };
 };
 
@@ -109,7 +111,9 @@ const rewritePreviewHtml = (filePath: string): CardMeta => {
 
 const catalog: PreviewEntry[] = [];
 for (const name of fs.readdirSync(previewDest).sort()) {
-  if (!name.endsWith(".html")) continue;
+  if (!name.endsWith(".html")) {
+    continue;
+  }
   const meta = rewritePreviewHtml(path.join(previewDest, name));
   catalog.push({
     slug: name.replace(/\.html$/, ""),
@@ -132,11 +136,15 @@ fs.cpSync(pagesSrc, pagesDest, { recursive: true });
 
 const pages: Array<{ slug: string; name: string; description: string }> = [];
 for (const file of fs.readdirSync(pagesDest).sort()) {
-  if (!file.endsWith(".html")) continue;
+  if (!file.endsWith(".html")) {
+    continue;
+  }
   const target = path.join(pagesDest, file);
   const html = fs.readFileSync(target, "utf8");
   const m = /@page\s+name="([^"]+)"\s+description="([^"]*)"/.exec(html);
-  if (!m) throw new Error(`pages/${file} has no @page marker`);
+  if (!m) {
+    throw new Error(`pages/${file} has no @page marker`);
+  }
   fs.writeFileSync(
     target,
     html
@@ -186,11 +194,15 @@ fs.cpSync(templatesSrc, templatesDest, { recursive: true });
 
 const templates: TemplateEntry[] = [];
 for (const file of fs.readdirSync(templatesDest).sort()) {
-  if (!file.endsWith(".html")) continue;
+  if (!file.endsWith(".html")) {
+    continue;
+  }
   const target = path.join(templatesDest, file);
   const html = fs.readFileSync(target, "utf8");
   const m = /@template\s+name="([^"]+)"\s+description="([^"]*)"/.exec(html);
-  if (!m) throw new Error(`templates/${file} has no @template marker`);
+  if (!m) {
+    throw new Error(`templates/${file} has no @template marker`);
+  }
   const slug = file.replace(/\.html$/, "");
 
   let published = html
@@ -202,8 +214,9 @@ for (const file of fs.readdirSync(templatesDest).sort()) {
   let canvas: TemplateEntry["canvas"];
   if (slug.startsWith("export-")) {
     const size = /width:\s*(\d+)px;\s*height:\s*(\d+)px/.exec(published);
-    if (!size)
+    if (!size) {
       throw new Error(`templates/${file} is an export artboard with no width:…px;height:…px`);
+    }
     canvas = { width: Number(size[1]), height: Number(size[2]) };
     published = published.replace(/<\/head>/i, `${exportFit(canvas.width)}</head>`);
   }

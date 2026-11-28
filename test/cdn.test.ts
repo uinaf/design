@@ -11,7 +11,9 @@ const authoredFiles = (): string[] => {
   const files = ["guide/index.html"];
   for (const dir of ["preview", "pages", "templates"]) {
     for (const file of fs.readdirSync(path.join(root, dir)).sort()) {
-      if (file.endsWith(".html")) files.push(`${dir}/${file}`);
+      if (file.endsWith(".html")) {
+        files.push(`${dir}/${file}`);
+      }
     }
   }
   return files;

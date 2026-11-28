@@ -79,7 +79,9 @@ const utilityClasses = (css: string): string[] =>
 const packageClasses = ((): string[] => {
   for (const pair of STYLESHEETS) {
     const files = pair.map((relative) => path.join(import.meta.dirname, relative));
-    if (!files.every((file) => fs.existsSync(file))) continue;
+    if (!files.every((file) => fs.existsSync(file))) {
+      continue;
+    }
     return utilityClasses(files.map((file) => fs.readFileSync(file, "utf8")).join("\n"));
   }
   // Silence rather than a throw: `checkMarkup` is a public export, and a
@@ -103,9 +105,13 @@ export const collectFiles = (
 
   const walk = (target: string): void => {
     const stat = fs.statSync(target, { throwIfNoEntry: false });
-    if (!stat) return;
+    if (!stat) {
+      return;
+    }
     const real = fs.realpathSync.native(target);
-    if (seen.has(real)) return;
+    if (seen.has(real)) {
+      return;
+    }
     seen.add(real);
     if (stat.isFile()) {
       const ext = path.extname(target).toLowerCase();
@@ -130,12 +136,20 @@ export const collectFiles = (
       }
       return;
     }
-    if (!stat.isDirectory()) return;
-    if (SKIP_DIRECTORIES.has(path.basename(target))) return;
-    for (const entry of fs.readdirSync(target)) walk(path.join(target, entry));
+    if (!stat.isDirectory()) {
+      return;
+    }
+    if (SKIP_DIRECTORIES.has(path.basename(target))) {
+      return;
+    }
+    for (const entry of fs.readdirSync(target)) {
+      walk(path.join(target, entry));
+    }
   };
 
-  for (const root of roots) walk(root);
+  for (const root of roots) {
+    walk(root);
+  }
   return found.sort();
 };
 
@@ -161,7 +175,9 @@ const suppressions = (source: string): Array<{ line: number; rule: string }> =>
 
 const applySuppressions = (source: string, violations: Violation[]): Violation[] => {
   const rules = suppressions(source);
-  if (rules.length === 0) return violations;
+  if (rules.length === 0) {
+    return violations;
+  }
   return violations.filter(
     (violation) => !rules.some((s) => s.line === violation.line && s.rule === violation.rule),
   );
@@ -264,7 +280,9 @@ export const gitRoot = (): string | undefined => {
 export const checkFile = (file: string): Violation[] => {
   const source = fs.readFileSync(file, "utf8");
   const ext = path.extname(file).toLowerCase();
-  if (CSS_EXTENSIONS.has(ext)) return applySuppressions(source, checkCss(source, file));
+  if (CSS_EXTENSIONS.has(ext)) {
+    return applySuppressions(source, checkCss(source, file));
+  }
   // Markup files can carry <style> blocks; both rule sets apply.
   const violations = checkMarkup(source, file);
   for (const block of source.matchAll(/<style[^>]{0,500}>([\s\S]{0,100000}?)<\/style\s{0,8}>/g)) {
@@ -281,7 +299,9 @@ export const checkFile = (file: string): Violation[] => {
     // Attributes are read independently: requiring class before style would
     // check `<i style="…" class="u-dot">` with no selector at all.
     const declarations = /\sstyle\s{0,8}=\s{0,8}["']([^"']*)["']/i.exec(tag[0])?.[1]?.trim();
-    if (!declarations) continue;
+    if (!declarations) {
+      continue;
+    }
     const classes = /\s(?:class|className)\s*=\s*["'{]([^"'}]*)["'}]/i.exec(tag[0])?.[1];
     const line = source.slice(0, tag.index ?? 0).split("\n").length;
     const selector = (classes ?? "")
@@ -362,8 +382,12 @@ export const compareRatchet = (
   for (const rule of rules) {
     const was = baseline[rule] ?? 0;
     const now = current[rule] ?? 0;
-    if (now > was) risen.push({ rule, was, now });
-    if (now < was) improved.push({ rule, was, now });
+    if (now > was) {
+      risen.push({ rule, was, now });
+    }
+    if (now < was) {
+      improved.push({ rule, was, now });
+    }
   }
   return { passed: risen.length === 0, risen, improved };
 };

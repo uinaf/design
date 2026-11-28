@@ -18,7 +18,9 @@ const parseAccept = (header: string): MediaRange[] =>
       const [type = "", subtype = ""] = media.trim().toLowerCase().split("/");
       // Parameter names are case-insensitive: `;Q=0` rejects just as `;q=0` does.
       const qParam = params.map((p) => p.trim().toLowerCase()).find((p) => p.startsWith("q="));
-      if (!qParam) return { type, subtype, q: 1 };
+      if (!qParam) {
+        return { type, subtype, q: 1 };
+      }
       // RFC 9110 qvalue grammar. parseFloat alone accepts "1abc" as 1, which
       // would let a malformed weight win a negotiation outright.
       const raw = qParam.slice(2);
@@ -58,10 +60,14 @@ const matchFor = (
  */
 export const wantsMarkdown = (request: Request): boolean => {
   const header = request.headers.get("accept");
-  if (!header) return false;
+  if (!header) {
+    return false;
+  }
   const ranges = parseAccept(header);
   const markdown = matchFor(ranges, "text", "markdown");
-  if (markdown.q === 0) return false;
+  if (markdown.q === 0) {
+    return false;
+  }
   const html = matchFor(ranges, "text", "html");
   return markdown.q > html.q || (markdown.q === html.q && markdown.specificity > html.specificity);
 };
@@ -82,7 +88,9 @@ const varyOnAccept = (response: Response): Response => {
     .split(",")
     .map((p) => p.trim())
     .filter(Boolean);
-  if (!parts.some((p) => p.toLowerCase() === "accept")) parts.push("Accept");
+  if (!parts.some((p) => p.toLowerCase() === "accept")) {
+    parts.push("Accept");
+  }
   varied.headers.set("vary", parts.join(", "));
   return varied;
 };
@@ -105,7 +113,9 @@ export default {
     if (negotiable && wantsMarkdown(request)) {
       const base = isDirectory ? `${pathname}index` : pathname.replace(/\.html$/, "");
       const twin = await fetchAsset(env, request, url, `${base}.md`);
-      if (ok(twin)) return varyOnAccept(twin);
+      if (ok(twin)) {
+        return varyOnAccept(twin);
+      }
     }
 
     if (isDirectory) {
@@ -114,13 +124,17 @@ export default {
     }
 
     const direct = await fetchAsset(env, request, url, pathname);
-    if (ok(direct)) return negotiable ? varyOnAccept(direct) : direct;
+    if (ok(direct)) {
+      return negotiable ? varyOnAccept(direct) : direct;
+    }
 
     // Extensionless → the .html asset, so /patterns/topbar and
     // /patterns/topbar.html both resolve without a redirect.
     if (!hasExtension) {
       const asHtml = await fetchAsset(env, request, url, `${pathname}.html`);
-      if (ok(asHtml)) return varyOnAccept(asHtml);
+      if (ok(asHtml)) {
+        return varyOnAccept(asHtml);
+      }
     }
 
     return direct;

@@ -75,12 +75,15 @@ for (const mode of [
       );
       commit(remote);
     }
-    if (mode === "source-edit") fs.writeFileSync(path.join(cwd, "source.txt"), "unverified\n");
-    if (mode === "manifest-edit")
+    if (mode === "source-edit") {
+      fs.writeFileSync(path.join(cwd, "source.txt"), "unverified\n");
+    }
+    if (mode === "manifest-edit") {
       fs.writeFileSync(
         path.join(cwd, "package.json"),
         JSON.stringify({ name: "other", version: "1.0.1" }),
       );
+    }
     const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (url, options) => {
       assert.equal(url, "https://api.github.com/graphql");
       assert.equal(typeof options?.body, "string");
@@ -95,12 +98,15 @@ for (const mode of [
       assert.deepEqual(input.fileChanges.additions, [
         { path: "package.json", contents: Buffer.from(content).toString("base64") },
       ]);
-      if (mode === "http-error") return new Response("denied", { status: 403 });
-      if (mode === "advanced-before")
+      if (mode === "http-error") {
+        return new Response("denied", { status: 403 });
+      }
+      if (mode === "advanced-before") {
         return Response.json({
           data: null,
           errors: [{ message: "expectedHeadOid does not match branch head" }],
         });
+      }
       if (mode === "wrong-parent") {
         fs.writeFileSync(path.join(remote, "source.txt"), "raced\n");
         commit(remote);
@@ -121,7 +127,9 @@ for (const mode of [
         assert.equal(git(cwd, "show", "-s", "--format=%P", "HEAD"), expected);
         assert.equal(fs.readFileSync(path.join(cwd, "source.txt"), "utf8"), "verified source\n");
         assert.equal(fs.readFileSync(path.join(cwd, "package.json"), "utf8"), content);
-        if (mode === "advanced-after") assert.notEqual(git(remote, "rev-parse", "HEAD"), created);
+        if (mode === "advanced-after") {
+          assert.notEqual(git(remote, "rev-parse", "HEAD"), created);
+        }
       } else {
         await assert.rejects(
           prepare({}, context),
@@ -129,10 +137,12 @@ for (const mode of [
         );
         assert.equal(context.nextRelease.gitHead, expected);
         assert.equal(git(cwd, "rev-parse", "HEAD"), expected);
-        if (mode === "advanced-before")
+        if (mode === "advanced-before") {
           assert.match(fs.readFileSync(path.join(remote, "package.json"), "utf8"), /newDependency/);
-        if (mode === "source-edit" || mode === "manifest-edit")
+        }
+        if (mode === "source-edit" || mode === "manifest-edit") {
           assert.equal(fetchMock.mock.calls.length, 0);
+        }
       }
       assert.equal(git(remote, "tag", "--list"), "");
     } finally {

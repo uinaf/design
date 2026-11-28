@@ -69,7 +69,9 @@ if (unknown.length > 0) {
 }
 
 const ignore = argv.reduce<string[]>((acc, arg, index) => {
-  if (arg === "--ignore" && argv[index + 1]) acc.push(argv[index + 1]);
+  if (arg === "--ignore" && argv[index + 1]) {
+    acc.push(argv[index + 1]);
+  }
   return acc;
 }, []);
 
@@ -78,7 +80,9 @@ const ignore = argv.reduce<string[]>((acc, arg, index) => {
 // exists to avoid.
 const except = argv.reduce<RuleException[]>((acc, arg, index) => {
   const spec = arg === "--except" ? argv[index + 1] : undefined;
-  if (!spec) return acc;
+  if (!spec) {
+    return acc;
+  }
   const split = spec.lastIndexOf(":");
   const rules =
     split === -1
@@ -99,7 +103,9 @@ const except = argv.reduce<RuleException[]>((acc, arg, index) => {
 }, []);
 
 const paths = argv.filter((arg, index) => {
-  if (arg.startsWith("--")) return false;
+  if (arg.startsWith("--")) {
+    return false;
+  }
   const previous = argv[index - 1];
   return previous !== "--ignore" && previous !== "--except" && previous !== "--base";
 });
@@ -200,7 +206,9 @@ if (flag("json")) {
   process.exit(hasErrors(violations) ? 1 : 0);
 }
 
-for (const violation of violations) console.log(formatViolation(violation));
+for (const violation of violations) {
+  console.log(formatViolation(violation));
+}
 
 if (violations.length === 0) {
   console.log("design:check clean");

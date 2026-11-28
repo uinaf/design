@@ -64,7 +64,9 @@ describe("components.json", () => {
       new Set(attributeValues(markup, "class").flatMap((v) => v.split(/\s+/).filter(Boolean)));
     const mismatched = components.patterns
       .filter((p) => {
-        if (p.classes.length === 0) return false;
+        if (p.classes.length === 0) {
+          return false;
+        }
         const used = classTokens(p.markup);
         return !p.classes.some((c) => used.has(c.replace(/^\./, "")));
       })
