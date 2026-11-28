@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { z } from "zod";
 
 const root = resolve(import.meta.dirname, "..");
 
@@ -26,8 +27,11 @@ describe("tokens.css", () => {
 
 describe("package boundary", () => {
   it("does not ship fonts/ in package files", () => {
-    const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
+    const pkg = z
+      .object({ files: z.array(z.string()) })
+      .parse(JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")));
+
     expect(pkg.files).not.toContain("fonts");
-    expect(pkg.files.every((f: string) => !f.includes("font"))).toBe(true);
+    expect(pkg.files.every((f) => !f.includes("font"))).toBe(true);
   });
 });

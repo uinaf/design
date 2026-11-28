@@ -61,7 +61,6 @@ export default defineConfig({
       "no-console": "off",
       "quality/no-known-value-widening": "off",
       "quality/no-unsafe-dictionary-type": "off",
-      "typescript/no-unsafe-call": "off",
       "typescript/no-unsafe-type-assertion": "off",
       "unicorn/consistent-function-scoping": "off",
     },
