@@ -1,8 +1,3 @@
-/**
- * A group of urls, nested to any depth. Every leaf must be a url string. A
- * number or a null leaf is a compile error here rather than an entry `cdnUrls`
- * drops on the floor.
- */
 type UrlTree = { readonly [key: string]: string | UrlTree };
 
 /** Licensed fonts and shared brand media on cdn.uinaf.dev (not shipped in the npm tarball). */

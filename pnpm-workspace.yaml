@@ -5,6 +5,7 @@ packages:
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - "@uinaf/oxlint-config"
+  - "@uinaf/oxlint-plugin-no-comments"
 
 overrides:
   vite@*: "catalog:"

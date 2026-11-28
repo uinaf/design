@@ -62,9 +62,6 @@ export default defineConfig({
       "typescript/no-unsafe-type-assertion": "off",
       "unicorn/consistent-function-scoping": "off",
     },
-    overrides: [
-      { files: ["src/cdn.ts"], rules: { "uinaf/no-comments": "off" } },
-      { files: ["scripts/**", "src/lint/cli.ts"], rules: { "no-console": "off" } },
-    ],
+    overrides: [{ files: ["scripts/**", "src/lint/cli.ts"], rules: { "no-console": "off" } }],
   },
 });
