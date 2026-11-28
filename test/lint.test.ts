@@ -5,9 +5,9 @@ import { checkCss, checkMarkup, compareRatchet, countByRule } from "../src/lint/
 import { modifierBase } from "../src/lint/rules-markup";
 
 const root = path.resolve(import.meta.dirname, "..");
-const rules = (violations: Array<{ rule: string }>): string[] => violations.map((v) => v.rule);
+const rules = (violations: Array<{ rule: string }>): Array<string> => violations.map((v) => v.rule);
 
-const definedUtilityClasses = (...files: string[]): Set<string> =>
+const definedUtilityClasses = (...files: Array<string>): Set<string> =>
   new Set(
     [
       ...files
@@ -16,6 +16,7 @@ const definedUtilityClasses = (...files: string[]): Set<string> =>
         .matchAll(/\.(u-[a-zA-Z0-9_-]+)/g),
     ].map((m) => m[1] ?? ""),
   );
+
 const css = (source: string) => checkCss(source, "test.css");
 const markup = (source: string) => checkMarkup(source, "test.html");
 
@@ -97,9 +98,6 @@ describe("spacing-grid", () => {
     expect(rules(css("a{padding:1px;gap:2px}"))).not.toContain("spacing-grid");
   });
 
-  // The two regimes. A flat `% 4` test flagged every one of the micro half-steps,
-  // which is how 38 of 76 reported violations turned out to be the design system
-  // being deliberate and the rule being too crude.
   it("accepts the micro half-steps under 16px", () => {
     for (const size of [2, 6, 10, 14]) {
       expect(rules(css(`a{gap:${size}px}`)), `${size}px`).not.toContain("spacing-grid");
@@ -120,11 +118,9 @@ describe("spacing-grid", () => {
     expect(css("a{padding:22px}")[0].fix).toContain("var(--sp-5), the 20px step");
   });
   it("names a real token, fraction and all", () => {
-    // The name is derived from the value, so a new step cannot arrive unnamed.
     expect(css("a{gap:7px}")[0].fix).toContain("var(--sp-1-5)");
   });
   it("never judges width, height, or control geometry", () => {
-    // An 18px switch and a 26px button are geometry, not spacing.
     expect(rules(css("a{width:18px;height:26px;max-width:40ch}"))).not.toContain("spacing-grid");
   });
   it("accepts a spacing token outright", () => {
@@ -183,11 +179,12 @@ describe("shared-gutter", () => {
 });
 
 describe("design-check-disable-next-line precision", () => {
-  const check = async (body: string): Promise<string[]> => {
+  const check = async (body: string): Promise<Array<string>> => {
     const { checkFile } = await import("../src/lint/index");
     const { tmpdir } = await import("node:os");
     const file = path.join(fs.mkdtempSync(path.join(tmpdir(), "design-suppress-")), "page.html");
     fs.writeFileSync(file, body);
+
     return checkFile(file).map((v) => v.rule);
   };
 
@@ -211,16 +208,13 @@ describe("design-check-disable-next-line precision", () => {
 });
 
 describe("rules watch classes that actually ship", () => {
-  // one-accent-per-view watched `.u-btn-accent` for one commit after the handoff
-  // renamed it to `.u-btn--accent`. An error-level rule guarding the single most
-  // distinctive brand constraint could not fire, and its own test passed because
-  // the test had drifted with it. A rule keyed to a class the CSS never defines is
-  // silent, not strict.
   it("references no class the CSS does not define", () => {
     const defined = definedUtilityClasses("src/tokens.css", "src/components.css");
+
     const ruleSource = ["src/lint/rules-markup.ts", "src/lint/rules-css.ts"]
       .map((f) => fs.readFileSync(path.join(root, f), "utf8"))
       .join("\n");
+
     const referenced = new Set([...ruleSource.matchAll(/"(u-[a-zA-Z0-9-]+)"/g)].map((m) => m[1]));
     expect(referenced.size).toBeGreaterThan(0);
     expect([...referenced].filter((c) => !defined.has(c)).sort()).toEqual([]);
@@ -229,7 +223,6 @@ describe("rules watch classes that actually ship", () => {
 
 describe("no-emoji", () => {
   it("passes on the system's own iconography", () => {
-    // ✓ ✗ ↗ → · are dingbats the design system uses as icons, not emoji.
     expect(rules(markup("<p>done ✓ failed ✗ open ↗ next → dot ·</p>"))).not.toContain("no-emoji");
   });
   it("fails on real emoji", () => {
@@ -260,7 +253,6 @@ describe("button-type", () => {
   it("warns on a bare button, which defaults to submit", () => {
     const found = markup('<button class="u-btn">save</button>');
     expect(rules(found)).toContain("button-type");
-    // A new rule must not turn every consumer's build red on upgrade.
     expect(found.find((v) => v.rule === "button-type")?.severity).toBe("warn");
   });
   it("accepts JSX and attribute spacing", () => {
@@ -272,8 +264,6 @@ describe("button-type", () => {
     );
   });
   it("does not mistake another attribute ending in type", () => {
-    // A word boundary matches inside `data-type=` too, which would let a bare
-    // button pass. Both spellings must still report.
     expect(rules(markup('<button data-mimetype="x" class="u-btn">go</button>'))).toContain(
       "button-type",
     );
@@ -301,7 +291,6 @@ describe("modifier-base", () => {
     const found = markup('<button type="button" class="u-btn--primary">go</button>');
     expect(rules(found)).toContain("modifier-base");
     expect(found.find((v) => v.rule === "modifier-base")?.message).toContain("u-btn");
-    // A new rule must not turn every consumer's build red on upgrade.
     expect(found.find((v) => v.rule === "modifier-base")?.severity).toBe("warn");
   });
   it("takes the longest base, so a compound name is not truncated", () => {
@@ -313,42 +302,25 @@ describe("modifier-base", () => {
     expect(rules(markup('<pre class="u-pre u-code-bleed">x</pre>'))).not.toContain("modifier-base");
   });
   it("splits on the last separator a real base can precede", () => {
-    // `u-btn---b` is `u-btn` plus the modifier `-b`: the middle hyphen cannot
-    // end a base, so the separator is the pair before it.
-    //
-    // Asserted on the split itself, not through the markup pass: `u-btn---b`
-    // is a class nothing defines, so `unknown-class` owns that token and
-    // modifier-base never sees it.
     expect(modifierBase("u-btn---b")).toBe("u-btn");
   });
   it("stays linear on a token built to make a split search backtrack", () => {
-    // Regression: the rule reads class names out of a consumer's markup, so a
-    // polynomial split search here is theirs to trigger, not ours.
-    // The trailing `!` is what makes a split search exhaustive: every `--` gets
-    // tried before the token can be rejected.
-    const token = `u-${"0--".repeat(20000)}!`;
+    const token = `u-${"0--".repeat(20_000)}!`;
     const started = process.hrtime.bigint();
     rules(markup(`<div class="${token}"></div>`));
     const ms = Number(process.hrtime.bigint() - started) / 1e6;
     expect(ms).toBeLessThan(250);
   });
 
-  // This rule shipped with a two-entry exemption list, because two standalone
-  // utilities were named `u-link--plain` and `u-code--bleed`. The spelling
-  // claimed a dependency neither had. The names went back to one hyphen and the
-  // list went away. What keeps it away is the naming convention itself, so hold
-  // the CSS to it: every `--` class owes a base, or the exemptions come back.
-  //
-  // Split with the rule's own function, not a second `lastIndexOf("--")` one.
-  // They disagree on `u-btn---b`: the rule reads `u-btn`, while `lastIndexOf` reads
-  // `u-btn-`. A hand-rolled split here would hold the CSS to a convention
-  // the shipped rule does not enforce.
   it("has a base in the CSS for every -- class the CSS defines", () => {
     const defined = definedUtilityClasses("src/tokens.css", "src/components.css");
+
     const baseless = [...defined].filter((c) => {
       const base = modifierBase(c);
+
       return base !== undefined && !defined.has(base);
     });
+
     expect(baseless.sort()).toEqual([]);
   });
 });
@@ -361,9 +333,6 @@ describe("unknown-class", () => {
     expect(violation?.message).toContain("u-btn-primary");
   });
 
-  // The rename that earned this rule: `.u-btn-primary` became
-  // `.u-btn--primary`, and the old name matched nothing without failing, so a
-  // styled button rendered as bare inline text through two green builds.
   it("names the class the author meant when a separator moved", () => {
     const found = markup('<a class="u-btn u-btn-primary" href="#">go</a>');
     expect(found.find((v) => v.rule === "unknown-class")?.fix).toContain("u-btn--primary");
@@ -376,8 +345,6 @@ describe("unknown-class", () => {
     expect(rules(markup('<pre class="u-pre u-code-bleed">x</pre>'))).not.toContain("unknown-class");
   });
 
-  // Consumers own every other namespace. A Tailwind or app-local class is not
-  // this package's to judge, and judging it would make the check unusable.
   it("judges only the u- namespace", () => {
     expect(
       rules(markup('<div class="mt-10 flex sm:grid-cols-3 card__title"></div>')),
@@ -395,8 +362,6 @@ describe("unknown-class", () => {
     expect(found.filter((v) => v.rule === "unknown-class")).toHaveLength(2);
   });
 
-  // The list is derived from the CSS the consumer imports. A hand-kept copy
-  // would drift, and a drifted copy reports live classes as undefined.
   it("accepts every u- class the stylesheet defines", () => {
     const defined = [...definedUtilityClasses("src/tokens.css", "src/components.css")];
     const source = defined.map((c) => `<div class="${c}"></div>`).join("");
@@ -414,8 +379,6 @@ describe("icon-size-ramp", () => {
   });
 
   it("says nothing about an svg carrying neither a size nor a stroke", () => {
-    // Sparklines, charts, and icons sized by a class. Reading the 16-grid
-    // viewBox as a 16px render would flag every one of them.
     expect(ramp('<svg class="u-spark" viewBox="0 0 100 28"></svg>')).toEqual([]);
     expect(ramp('<svg class="icon" viewBox="0 0 16 16"></svg>')).toEqual([]);
   });
@@ -424,7 +387,6 @@ describe("icon-size-ramp", () => {
     const [violation] = ramp('<svg width="20" height="20" stroke-width="1.5"></svg>');
     expect(violation.message).toContain("1.5");
     expect(violation.fix).toContain("1.25");
-    // Same reason as modifier-base: the rule ships in the tarball.
     expect(violation.severity).toBe("warn");
   });
 
@@ -509,7 +471,6 @@ describe("countByRule", () => {
 
 describe("no-icon-fonts precision", () => {
   it("does not flag ordinary classes that merely start with those letters", () => {
-    // A false positive in a check that gates "done" is worse than a miss.
     expect(rules(markup('<div class="bi-weekly"></div>'))).not.toContain("no-icon-fonts");
     expect(rules(markup('<div class="u-panel-grid"></div>'))).not.toContain("no-icon-fonts");
   });
@@ -535,14 +496,12 @@ describe("suppression comments", () => {
     );
     const found = checkFile(file).map((v) => v.rule);
     expect(found).not.toContain("no-emoji");
-    // Suppressing one rule must not silence the rest of the file.
     expect(found).toContain("no-icon-fonts");
   });
 });
 
 describe("shared-gutter precision", () => {
   it("is not satisfied by the shell class appearing on another topbar row", () => {
-    // Two stacked rows both carrying the shell class must not count as content.
     const page = `<header class="u-topbar"><div class="u-shell-base u-topbar-row"></div><div class="u-shell-base u-topbar-row"></div></header><main class="u-shell-wide">x</main>`;
     expect(rules(markup(page))).toContain("shared-gutter");
   });
@@ -569,7 +528,6 @@ describe("inline style attributes", () => {
     const { tmpdir } = await import("node:os");
     const dir = mkdtempSync(join(tmpdir(), "design-inline2-"));
     const file = join(dir, "dot.html");
-    // A pill radius is legitimate on a dot and must not fire here.
     writeFileSync(file, `<i class="u-dot" style="border-radius:9999px"></i>\n`);
     expect(checkFile(file).map((v) => v.rule)).not.toContain("radius-ceiling");
   });
@@ -724,7 +682,6 @@ describe("modern color functions", () => {
 describe("missing scan roots", () => {
   it("throw rather than reading as a clean run", async () => {
     const { check: runCheck } = await import("../src/lint/index");
-    // A typo must not silently disable the gate.
     expect(() => runCheck({ paths: ["definitely-not-a-real-path"] })).toThrow(/no such path/);
   });
 });
@@ -756,6 +713,7 @@ describe("class matching is attribute-anchored", () => {
   it("does not treat data-class or subclass as a class attribute", () => {
     const markupSource =
       '<div data-class="u-btn--accent"></div><div data-class="u-btn--accent"></div>';
+
     expect(rules(markup(markupSource))).not.toContain("one-accent-per-view");
   });
 });
@@ -769,7 +727,6 @@ describe("file collection survives symlink cycles", () => {
     const dir = mkdtempSync(join(tmpdir(), "design-cycle-"));
     mkdirSync(join(dir, "a"));
     writeFileSync(join(dir, "a", "page.html"), "<p>x</p>");
-    // A directory linking back to its ancestor would otherwise recurse forever.
     symlinkSync(dir, join(dir, "a", "loop"));
     const files = collectFiles([dir]);
     expect(files.filter((f) => f.endsWith("page.html")).length).toBe(1);
@@ -785,6 +742,7 @@ describe("React numeric style values", () => {
     const dir = mkdtempSync(join(tmpdir(), "design-num-"));
     const file = join(dir, "C.tsx");
     writeFileSync(file, source);
+
     return checkFile(file).map((v) => v.rule);
   };
 
@@ -792,6 +750,7 @@ describe("React numeric style values", () => {
     const found = await jsx(
       `export const C = () => <div style={{ padding: 7, borderRadius: 20 }} />;`,
     );
+
     expect(found).toContain("spacing-grid");
     expect(found).toContain("radius-ceiling");
   });
@@ -820,7 +779,6 @@ describe("spacing-grid is not disabled by a sibling token", () => {
 
 describe("named colours only on colour properties", () => {
   it("does not flag identifiers that happen to be colour names", () => {
-    // grid-area: red is a named grid area, not a colour.
     expect(rules(css("a{grid-area:red}"))).not.toContain("no-raw-color");
     expect(rules(css("a{animation-name:blue}"))).not.toContain("no-raw-color");
   });
@@ -884,6 +842,7 @@ describe("JSX object styles keep selector context", () => {
     const dir = mkdtempSync(join(tmpdir(), "design-ctx-"));
     const file = join(dir, "C.tsx");
     writeFileSync(file, source);
+
     return checkFile(file).map((v) => v.rule);
   };
 
@@ -908,20 +867,17 @@ describe("script and style stripping is not evadable", () => {
 
 describe("pathological input does not hang the check", () => {
   it("completes on adversarial repetition", () => {
-    // CodeQL flagged polynomial backtracking on these shapes; the quantifiers
-    // are bounded so a crafted file cannot stall a CI run.
     const start = Date.now();
-    checkMarkup(`${'class="'.repeat(20000)}`, "t.html");
-    checkMarkup(`${"<!--".repeat(20000)}`, "t.html");
-    checkMarkup(`${"<a ".repeat(20000)}`, "t.html");
-    checkMarkup(`${"class={{".repeat(20000)}`, "t.html");
+    checkMarkup(`${'class="'.repeat(20_000)}`, "t.html");
+    checkMarkup(`${"<!--".repeat(20_000)}`, "t.html");
+    checkMarkup(`${"<a ".repeat(20_000)}`, "t.html");
+    checkMarkup(`${"class={{".repeat(20_000)}`, "t.html");
     expect(Date.now() - start).toBeLessThan(3000);
   });
 });
 
 describe("token references with unusual whitespace", () => {
   it("are still recognised", () => {
-    // `var(   --fg)` is valid CSS; a fixed-window check would miss it.
     expect(rules(css("a{color:var(   --fg)}"))).not.toContain("no-raw-color");
     expect(rules(css("a{padding:var(  --sp-2  )}"))).not.toContain("spacing-grid");
   });
@@ -954,24 +910,22 @@ describe("skipped directories apply to explicit paths", () => {
     const own = join(dir, "src", "page.html");
     writeFileSync(dep, "<p>x</p>");
     writeFileSync(own, "<p>y</p>");
-    // A `git ls-files` result in a repo with a broken .gitignore looks like this.
     const files = collectFiles([dep, own]);
     expect(files).toEqual([own]);
   });
 });
 
 describe("changedFiles", () => {
-  // Builds its own repo: depending on this checkout's refs made the test pass
-  // vacuously when it returned nothing, and fail in CI where origin/main is
-  // absent from a shallow clone.
   const repo = async () => {
     const { execFileSync } = await import("node:child_process");
     const { mkdtempSync, mkdirSync, writeFileSync } = await import("node:fs");
     const { join } = await import("node:path");
     const { tmpdir } = await import("node:os");
     const dir = mkdtempSync(join(tmpdir(), "design-changed-"));
-    const git = (...args: string[]) =>
+
+    const git = (...args: Array<string>) =>
       execFileSync("git", ["-C", dir, ...args], { stdio: "ignore" });
+
     git("init", "-q");
     git("checkout", "-q", "-b", "feature");
     git("config", "user.email", "t@example.com");
@@ -982,6 +936,7 @@ describe("changedFiles", () => {
     git("add", "-A");
     git("commit", "-q", "-m", "init");
     git("update-ref", "refs/remotes/origin/main", "HEAD");
+
     return { dir, git, join };
   };
 
@@ -991,10 +946,10 @@ describe("changedFiles", () => {
     const { dir, git, join } = await repo();
     const cwd = process.cwd();
     process.chdir(dir);
+
     try {
       expect(changedFiles()).toEqual([]);
 
-      // committed after the base: only the `base...HEAD` diff sees this one.
       writeFileSync(join(dir, "src", "committed.css"), ".a{color:red}");
       git("add", "-A");
       git("commit", "-q", "-m", "second");
@@ -1004,7 +959,7 @@ describe("changedFiles", () => {
       writeFileSync(join(dir, "src", "page.html"), "<p>edited</p>");
       expect(
         changedFiles()
-          .map((f) => f.split("/").pop())
+          .map((f) => path.basename(f))
           .sort(),
       ).toEqual(["committed.css", "new.tsx", "page.html"]);
     } finally {
@@ -1017,9 +972,8 @@ describe("changedFiles", () => {
     const { writeFileSync, realpathSync } = await import("node:fs");
     const { dir, join } = await repo();
     const cwd = process.cwd();
-    // Git reports paths relative to cwd; resolving those against the repo root
-    // from a subdirectory silently dropped every one of them.
     process.chdir(join(dir, "src"));
+
     try {
       writeFileSync(join(dir, "src", "new.tsx"), "<p>y</p>");
       expect(changedFiles()).toEqual([join(realpathSync(dir), "src", "new.tsx")]);
@@ -1034,6 +988,7 @@ describe("changedFiles", () => {
     const { dir, join } = await repo();
     const cwd = process.cwd();
     process.chdir(dir);
+
     try {
       writeFileSync(join(dir, "notes.md"), "prose");
       expect(changedFiles()).toEqual([]);
@@ -1046,8 +1001,6 @@ describe("changedFiles", () => {
 describe("--changed fails closed", () => {
   it("refuses an unresolvable base rather than reporting a clean tree", async () => {
     const { changedFiles } = await import("../src/lint/index");
-    // Silently dropping committed changes here would report clean and exit 0,
-    // which is the one thing a gate must never do.
     expect(() => changedFiles("definitely-not-a-ref")).toThrow(/cannot resolve base ref/);
   });
 });
@@ -1058,7 +1011,6 @@ describe("skip names are judged inside the project only", () => {
     const { mkdtempSync, mkdirSync, writeFileSync } = await import("node:fs");
     const { join } = await import("node:path");
     const { tmpdir } = await import("node:os");
-    // /…/dist/myrepo/src/page.html has `dist` as an ancestor, not the project's.
     const base = mkdtempSync(join(tmpdir(), "design-anc-"));
     const repo = join(base, "dist", "myrepo");
     mkdirSync(join(repo, "src"), { recursive: true });
@@ -1067,14 +1019,14 @@ describe("skip names are judged inside the project only", () => {
     const dep = join(repo, "node_modules", "pkg", "index.html");
     writeFileSync(own, "<p>x</p>");
     writeFileSync(dep, "<p>y</p>");
-    // Judged against the repo root: `dist` above it is irrelevant, but
-    // node_modules inside it is still skipped.
     expect(collectFiles([own, dep], [], repo)).toEqual([own]);
   });
 });
 
 describe("--except waives named rules without excluding the file", () => {
-  const artboard = async (except?: Array<{ path: string; rules: string[] }>): Promise<string[]> => {
+  const artboard = async (
+    except?: Array<{ path: string; rules: Array<string> }>,
+  ): Promise<Array<string>> => {
     const { check } = await import("../src/lint/index");
     const { tmpdir } = await import("node:os");
     const dir = path.join(fs.mkdtempSync(path.join(tmpdir(), "design-except-")), "templates");
@@ -1089,7 +1041,8 @@ describe("--except waives named rules without excluding the file", () => {
         "</div>",
       ].join("\n"),
     );
-    return check({ paths: [dir], ...(except ? { except } : {}) }).map((v) => v.rule);
+
+    return check(except ? { paths: [dir], except } : { paths: [dir] }).map((v) => v.rule);
   };
 
   const CANVAS = [{ path: "templates/export-", rules: ["type-scale-only", "spacing-grid"] }];

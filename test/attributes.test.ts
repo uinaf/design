@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { attributeValues } from "./attributes.ts";
 
-// Three gates read markup through this helper, so a hole here is a hole in all
-// three at once. Each case below is a form a naive /name="([^"]*)"/ gets wrong.
 describe("attributeValues", () => {
   it("reads all three quoting forms", () => {
     expect(attributeValues('<i style="a:1">', "style")).toEqual(["a:1"]);
@@ -20,9 +18,6 @@ describe("attributeValues", () => {
   });
 
   it("does not count a framework binding as a copyable attribute", () => {
-    // `:class` and friends are a different attribute. Treating one as a
-    // demonstration would satisfy a coverage gate with markup that shows the
-    // consumer nothing.
     expect(attributeValues('<i :class="u-btn">', "class")).toEqual([]);
     expect(attributeValues('<i x:class="u-btn">', "class")).toEqual([]);
     expect(attributeValues('<i .class="u-btn">', "class")).toEqual([]);
@@ -36,24 +31,17 @@ describe("attributeValues", () => {
   });
 
   it("treats an unterminated comment as running to the end", () => {
-    // A browser does the same with a missing `-->`, and forgetting it while
-    // commenting out an example is an ordinary slip.
     expect(attributeValues('<i class="u-tag"></i><!-- <b class="u-btn">', "class")).toEqual([
       "u-tag",
     ]);
   });
 
   it("does not read an attribute that is only prose or sample text", () => {
-    // Pattern markup documents itself. A `<pre>` sample or a data attribute
-    // carrying markup as a string is not something a consumer can copy, and
-    // counting one would satisfy a coverage gate with nothing behind it.
     expect(attributeValues('<pre>copy class="u-btn"</pre>', "class")).toEqual([]);
     expect(attributeValues(`<i data-example='class="u-btn"'>`, "class")).toEqual([]);
   });
 
   it("does not let a > inside a quoted value truncate the tag", () => {
-    // The reason the tag scanner tracks quotes: a plain <[^>]*> would end the
-    // tag at the first >, drop the class, and fail open on real markup.
     expect(attributeValues('<i title="a > b" class="u-btn">', "class")).toEqual(["u-btn"]);
   });
 

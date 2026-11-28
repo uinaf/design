@@ -4,8 +4,6 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 
-// TypeScript 7 ships no JavaScript compiler API, so the consumer program is
-// checked by the native `tsc` it ships instead of an in-memory host.
 const tsc = join(
   dirname(createRequire(import.meta.url).resolve("typescript/package.json")),
   "bin/tsc",
@@ -13,7 +11,6 @@ const tsc = join(
 
 it("exposes scoped lint options through the built package export", () => {
   const root = resolve(import.meta.dirname, "..");
-  // Inside the package so `@uinaf/design/lint` resolves through its own exports.
   const dir = mkdtempSync(join(import.meta.dirname, ".lint-consumer-"));
   const file = join(dir, "lint-consumer.mts");
   writeFileSync(
@@ -27,6 +24,7 @@ check({ relativeTo: process.cwd() });
 const files: string[] = collectFiles(['src'], [], process.cwd());
 `,
   );
+
   try {
     const result = spawnSync(
       process.execPath,
@@ -50,6 +48,7 @@ const files: string[] = collectFiles(['src'], [], process.cwd());
       ],
       { cwd: root, encoding: "utf8" },
     );
+
     expect({ status: result.status, output: result.stdout + result.stderr }).toEqual({
       status: 0,
       output: "",

@@ -1,28 +1,21 @@
 import fs from "node:fs";
 import path from "node:path";
 
-/**
- * Generates the agent-facing half of design.uinaf.dev: a markdown twin for every
- * page and the llms.txt index. Everything here is a build
- * output. The Worker serves files and never authors content, so the docs,
- * tokens, and pattern contract cannot drift apart.
- */
-
 const root = path.resolve(import.meta.dirname, "..");
 const guide = path.join(root, "guide");
 
 type Pattern = {
   name: string;
   slug: string;
-  classes: string[];
+  classes: Array<string>;
   use: string;
   markup: string;
-  rules?: string[];
-  never?: string[];
+  rules?: Array<string>;
+  never?: Array<string>;
 };
 
 const components = JSON.parse(fs.readFileSync(path.join(root, "dist/components.json"), "utf8")) as {
-  patterns: Pattern[];
+  patterns: Array<Pattern>;
 };
 
 const previews = JSON.parse(fs.readFileSync(path.join(guide, "previews.json"), "utf8")) as Array<{
@@ -38,13 +31,10 @@ const write = (relative: string, body: string): void => {
   fs.writeFileSync(target, body);
 };
 
-const bullets = (heading: string, items?: string[]): string =>
+const bullets = (heading: string, items?: Array<string>): string =>
   items?.length ? `\n**${heading}**\n${items.map((r) => `- ${r}`).join("\n")}\n` : "";
 
-// The "Classes used" line of every twin. Single-quoted values are equally valid
-// HTML, so a double-quote-only read would print an empty list for a file the
-// browser styles fine, while the twin is the only form an agent fetches.
-const uClasses = (html: string): string[] =>
+const uClasses = (html: string): Array<string> =>
   [
     ...new Set(
       [...html.matchAll(/class\s*=\s*(?:"([^"]*)"|'([^']*)')/g)]
@@ -53,35 +43,40 @@ const uClasses = (html: string): string[] =>
     ),
   ].sort();
 
-const classList = (classes: string[]): string =>
+const classList = (classes: Array<string>): string =>
   classes.length ? classes.map((c) => `.${c}`).join(", ") : "none";
 
-const relatedPatterns = (classes: string[]): Pattern[] =>
+const relatedPatterns = (classes: Array<string>): Array<Pattern> =>
   components.patterns.filter((p) => p.classes.some((c) => classes.includes(c.replace(/^\./, ""))));
 
-const patternLinks = (heading: string, classes: string[]): string => {
+const patternLinks = (heading: string, classes: Array<string>): string => {
   const related = relatedPatterns(classes);
-  if (related.length === 0) return "";
+
+  if (related.length === 0) {
+    return "";
+  }
+
   const items = related.map((p) => `- [${p.name}](/patterns/${p.slug}.md) — ${p.use}`).join("\n");
+
   return `\n**${heading}**\n${items}\n`;
 };
 
-// Generated output is gitignored, so a renamed or deleted pattern would leave
-// an orphan twin that every deploy keeps uploading. Clear before writing.
 for (const name of fs.readdirSync(path.join(guide, "patterns"))) {
-  if (name.endsWith(".md")) fs.rmSync(path.join(guide, "patterns", name));
-}
-fs.rmSync(path.join(guide, ".well-known"), { recursive: true, force: true });
-for (const name of fs.readdirSync(path.join(guide, "preview"))) {
-  if (name.endsWith(".md")) fs.rmSync(path.join(guide, "preview", name));
+  if (name.endsWith(".md")) {
+    fs.rmSync(path.join(guide, "patterns", name));
+  }
 }
 
-// One markdown twin per pattern. This is the token-cheap form of a chunk: an
-// agent gets the contract and the markup without parsing a full HTML document.
+fs.rmSync(path.join(guide, ".well-known"), { recursive: true, force: true });
+
+for (const name of fs.readdirSync(path.join(guide, "preview"))) {
+  if (name.endsWith(".md")) {
+    fs.rmSync(path.join(guide, "preview", name));
+  }
+}
+
 for (const p of components.patterns) {
   const markup = `\n\`\`\`html\n${p.markup}\n\`\`\`\n`;
-  // A policy entry names no classes. `icons` restricts an idiom rather than
-  // shipping one. An empty "Classes —" line reads as a build bug, so say it.
   const classes = p.classes.length > 0 ? p.classes.join(", ") : "none. this entry is policy";
   write(
     `patterns/${p.slug}.md`,
@@ -96,8 +91,6 @@ Import \`@uinaf/design/css\`, then copy the markup. Full contract: /components.j
   );
 }
 
-// Preview cards are negotiated too, so each needs a twin. The useful markdown
-// form of a visual demo is what it demonstrates, not a prose retelling of it.
 for (const card of previews) {
   const html = fs.readFileSync(path.join(guide, "preview", `${card.slug}.html`), "utf8");
   const classes = uClasses(html);
@@ -114,9 +107,6 @@ ${patternLinks("Related patterns", classes)}`,
   );
 }
 
-// Reference pages: whole screens an agent can start from instead of assembling
-// one out of patterns. The markdown twin carries the page's full markup, so a
-// single fetch is enough to build the screen.
 const pages = JSON.parse(fs.readFileSync(path.join(guide, "pages.json"), "utf8")) as Array<{
   slug: string;
   name: string;
@@ -124,7 +114,9 @@ const pages = JSON.parse(fs.readFileSync(path.join(guide, "pages.json"), "utf8")
 }>;
 
 for (const name of fs.readdirSync(path.join(guide, "pages"))) {
-  if (name.endsWith(".md")) fs.rmSync(path.join(guide, "pages", name));
+  if (name.endsWith(".md")) {
+    fs.rmSync(path.join(guide, "pages", name));
+  }
 }
 
 for (const page of pages) {
@@ -150,9 +142,6 @@ classes above; take any custom value from /tokens.json.
   );
 }
 
-// Templates: whole uinaf.dev surfaces and the export artboards. Same twin shape
-// as a page, plus the canvas size. An artboard is a file to render, not a page
-// to adapt, and an agent that cannot see that will paste 2560px into a layout.
 const templates = JSON.parse(fs.readFileSync(path.join(guide, "templates.json"), "utf8")) as Array<{
   slug: string;
   name: string;
@@ -161,7 +150,9 @@ const templates = JSON.parse(fs.readFileSync(path.join(guide, "templates.json"),
 }>;
 
 for (const name of fs.readdirSync(path.join(guide, "templates"))) {
-  if (name.endsWith(".md")) fs.rmSync(path.join(guide, "templates", name));
+  if (name.endsWith(".md")) {
+    fs.rmSync(path.join(guide, "templates", name));
+  }
 }
 
 for (const template of templates) {
@@ -191,7 +182,6 @@ classes above; take any custom value from /tokens.json.
   );
 }
 
-// Reference docs served as-is; they are already markdown.
 for (const [source, name] of [
   ["DESIGN.md", "design"],
   ["README.md", "readme"],
@@ -285,18 +275,16 @@ ${components.patterns.map((p) => `- [${p.name}](https://design.uinaf.dev/pattern
 `,
 );
 
-// Deploy identity. A deploy ships the Worker and its assets as one version, so
-// an asset that changes with every build proves the new Worker is live.
-// components.json is not, because a Worker-only change leaves it byte-identical
-// and the post-deploy smoke would then pass against the deployment it replaced.
 write(".well-known/build", `${process.env.GITHUB_SHA ?? "dev"}\n`);
 
 const twins = fs.readdirSync(path.join(guide, "patterns")).filter((f) => f.endsWith(".md")).length;
 const cards = fs.readdirSync(path.join(guide, "preview")).filter((f) => f.endsWith(".md")).length;
 const pageTwins = fs.readdirSync(path.join(guide, "pages")).filter((f) => f.endsWith(".md")).length;
+
 const templateTwins = fs
   .readdirSync(path.join(guide, "templates"))
   .filter((f) => f.endsWith(".md")).length;
+
 console.log(
   `machine layer: ${twins} pattern twins, ${cards} preview twins, ${pageTwins} page twins, ${templateTwins} template twins, llms.txt, index.md`,
 );
