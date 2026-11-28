@@ -5,9 +5,9 @@ import { checkCss, checkMarkup, compareRatchet, countByRule } from "../src/lint/
 import { modifierBase } from "../src/lint/rules-markup";
 
 const root = path.resolve(import.meta.dirname, "..");
-const rules = (violations: Array<{ rule: string }>): string[] => violations.map((v) => v.rule);
+const rules = (violations: Array<{ rule: string }>): Array<string> => violations.map((v) => v.rule);
 
-const definedUtilityClasses = (...files: string[]): Set<string> =>
+const definedUtilityClasses = (...files: Array<string>): Set<string> =>
   new Set(
     [
       ...files
@@ -184,7 +184,7 @@ describe("shared-gutter", () => {
 });
 
 describe("design-check-disable-next-line precision", () => {
-  const check = async (body: string): Promise<string[]> => {
+  const check = async (body: string): Promise<Array<string>> => {
     const { checkFile } = await import("../src/lint/index");
     const { tmpdir } = await import("node:os");
     const file = path.join(fs.mkdtempSync(path.join(tmpdir(), "design-suppress-")), "page.html");
@@ -982,7 +982,7 @@ describe("changedFiles", () => {
     const { tmpdir } = await import("node:os");
     const dir = mkdtempSync(join(tmpdir(), "design-changed-"));
 
-    const git = (...args: string[]) =>
+    const git = (...args: Array<string>) =>
       execFileSync("git", ["-C", dir, ...args], { stdio: "ignore" });
 
     git("init", "-q");
@@ -1091,7 +1091,9 @@ describe("skip names are judged inside the project only", () => {
 });
 
 describe("--except waives named rules without excluding the file", () => {
-  const artboard = async (except?: Array<{ path: string; rules: string[] }>): Promise<string[]> => {
+  const artboard = async (
+    except?: Array<{ path: string; rules: Array<string> }>,
+  ): Promise<Array<string>> => {
     const { check } = await import("../src/lint/index");
     const { tmpdir } = await import("node:os");
     const dir = path.join(fs.mkdtempSync(path.join(tmpdir(), "design-except-")), "templates");

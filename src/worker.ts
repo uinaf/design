@@ -10,7 +10,7 @@
 
 type MediaRange = { type: string; subtype: string; q: number };
 
-const parseAccept = (header: string): MediaRange[] =>
+const parseAccept = (header: string): Array<MediaRange> =>
   header
     .split(",")
     .map((part) => {
@@ -38,7 +38,7 @@ const parseAccept = (header: string): MediaRange[] =>
  * best q within a specificity tier wins rather than the first one seen.
  */
 const matchFor = (
-  ranges: MediaRange[],
+  ranges: Array<MediaRange>,
   type: string,
   subtype: string,
 ): { q: number; specificity: number } => {

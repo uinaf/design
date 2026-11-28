@@ -14,15 +14,15 @@ const guide = path.join(root, "guide");
 type Pattern = {
   name: string;
   slug: string;
-  classes: string[];
+  classes: Array<string>;
   use: string;
   markup: string;
-  rules?: string[];
-  never?: string[];
+  rules?: Array<string>;
+  never?: Array<string>;
 };
 
 const components = JSON.parse(fs.readFileSync(path.join(root, "dist/components.json"), "utf8")) as {
-  patterns: Pattern[];
+  patterns: Array<Pattern>;
 };
 
 const previews = JSON.parse(fs.readFileSync(path.join(guide, "previews.json"), "utf8")) as Array<{
@@ -38,13 +38,13 @@ const write = (relative: string, body: string): void => {
   fs.writeFileSync(target, body);
 };
 
-const bullets = (heading: string, items?: string[]): string =>
+const bullets = (heading: string, items?: Array<string>): string =>
   items?.length ? `\n**${heading}**\n${items.map((r) => `- ${r}`).join("\n")}\n` : "";
 
 // The "Classes used" line of every twin. Single-quoted values are equally valid
 // HTML, so a double-quote-only read would print an empty list for a file the
 // browser styles fine, while the twin is the only form an agent fetches.
-const uClasses = (html: string): string[] =>
+const uClasses = (html: string): Array<string> =>
   [
     ...new Set(
       [...html.matchAll(/class\s*=\s*(?:"([^"]*)"|'([^']*)')/g)]
@@ -53,13 +53,13 @@ const uClasses = (html: string): string[] =>
     ),
   ].sort();
 
-const classList = (classes: string[]): string =>
+const classList = (classes: Array<string>): string =>
   classes.length ? classes.map((c) => `.${c}`).join(", ") : "none";
 
-const relatedPatterns = (classes: string[]): Pattern[] =>
+const relatedPatterns = (classes: Array<string>): Array<Pattern> =>
   components.patterns.filter((p) => p.classes.some((c) => classes.includes(c.replace(/^\./, ""))));
 
-const patternLinks = (heading: string, classes: string[]): string => {
+const patternLinks = (heading: string, classes: Array<string>): string => {
   const related = relatedPatterns(classes);
 
   if (related.length === 0) {

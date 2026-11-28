@@ -44,7 +44,7 @@ const MICRO_STEPS = [2, 4, 6, 8, 10, 12, 14];
 const MICRO_CEILING = 16;
 
 /** Ties round down because denser is on-brand. Ascending steps plus a strict `<` gives that. */
-const nearestStep = (size: number, steps: readonly number[]): number =>
+const nearestStep = (size: number, steps: ReadonlyArray<number>): number =>
   steps.reduce((best, step) => (Math.abs(step - size) < Math.abs(best - size) ? step : best));
 
 /**
@@ -163,9 +163,9 @@ const withoutLiterals = (value: string): string =>
 const COMPOSED_COLOR = /\bcolor-mix\s*\(((?:[^()]|\([^()]*\))*)\)/gi;
 
 /** Each colour is judged on its own: `border: 1px solid #000` is allowed. */
-const disallowedColors = (rawValue: string, property: string): string[] => {
+const disallowedColors = (rawValue: string, property: string): Array<string> => {
   const acceptsColor = COLOR_PROPERTY.test(property);
-  const offending: string[] = [];
+  const offending: Array<string> = [];
 
   // Lifted out before the token strip, and judged by its arguments: the strip is
   // what leaves `color-mix(in srgb, var(--x) 40%, transparent)` an empty shell
@@ -208,8 +208,8 @@ const ONE_DIMENSIONAL_SEGMENT = /(^|[-_])(dot|pill|bar|spark|tick|avatar)s?([-_]
 const looksOneDimensional = (selector: string): boolean =>
   [...selector.matchAll(/\.([a-zA-Z0-9_-]+)/g)].some((m) => ONE_DIMENSIONAL_SEGMENT.test(m[1]));
 
-export const checkCss = (css: string, file: string): Violation[] => {
-  const violations: Violation[] = [];
+export const checkCss = (css: string, file: string): Array<Violation> => {
+  const violations: Array<Violation> = [];
   let root: postcss.Root;
 
   try {

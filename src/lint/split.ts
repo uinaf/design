@@ -3,8 +3,8 @@
  * do this correctly once values nest. `linear-gradient(var(--fg), var(--bg))`
  * is one value, not two.
  */
-export const splitTopLevel = (value: string, separator = ","): string[] => {
-  const parts: string[] = [];
+export const splitTopLevel = (value: string, separator = ","): Array<string> => {
+  const parts: Array<string> = [];
   let depth = 0;
   let quote: string | undefined;
   let current = "";

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vite-plus/test";
 const root = path.resolve(import.meta.dirname, "..");
 const surfaceDirs = ["preview", "pages", "templates"];
 
-const htmlFiles = (): string[] =>
+const htmlFiles = (): Array<string> =>
   surfaceDirs.flatMap((dir) =>
     fs
       .readdirSync(path.join(root, dir))
@@ -15,7 +15,7 @@ const htmlFiles = (): string[] =>
   );
 
 /** Every `src=` / `href=` in an authored surface that names a path instead of a url. */
-const localRefs = (): { file: string; ref: string }[] =>
+const localRefs = (): Array<{ file: string; ref: string }> =>
   htmlFiles().flatMap((file) =>
     [
       ...fs
@@ -25,7 +25,7 @@ const localRefs = (): { file: string; ref: string }[] =>
   );
 
 const shipped = new Set<string>(
-  JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).files as string[],
+  JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).files as Array<string>,
 );
 
 describe("authored surfaces", () => {

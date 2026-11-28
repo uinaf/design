@@ -72,7 +72,7 @@ if (unknown.length > 0) {
   process.exit(1);
 }
 
-const ignore = argv.reduce<string[]>((acc, arg, index) => {
+const ignore = argv.reduce<Array<string>>((acc, arg, index) => {
   if (arg === "--ignore" && argv[index + 1]) {
     acc.push(argv[index + 1]);
   }
@@ -83,7 +83,7 @@ const ignore = argv.reduce<string[]>((acc, arg, index) => {
 // `<part>:<rule>,<rule>`. A missing rule list is a usage mistake, not a blanket
 // waiver: silently dropping every rule on the path is exactly what --except
 // exists to avoid.
-const except = argv.reduce<RuleException[]>((acc, arg, index) => {
+const except = argv.reduce<Array<RuleException>>((acc, arg, index) => {
   const spec = arg === "--except" ? argv[index + 1] : undefined;
 
   if (!spec) {
@@ -126,7 +126,7 @@ const paths = argv.filter((arg, index) => {
 let changedRoot: string | undefined;
 
 if (flag("changed")) {
-  let touched: string[];
+  let touched: Array<string>;
 
   try {
     touched = changedFiles(value("base") ?? "origin/main");

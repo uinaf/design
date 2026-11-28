@@ -53,8 +53,8 @@ type Slugged = { slug: string };
 
 // Slugs come from the served indexes, never a list written here: a renamed page
 // or template has to fail this smoke rather than leave a stale literal passing.
-const pages = await json<Slugged[]>("/pages.json");
-const templates = await json<Slugged[]>("/templates.json");
+const pages = await json<Array<Slugged>>("/pages.json");
+const templates = await json<Array<Slugged>>("/templates.json");
 
 check("pages.json lists the six reference screens", pages.length === 6, `${pages.length} page(s)`);
 
@@ -93,7 +93,7 @@ for (const { slug } of templates) {
   await served(`/templates/${slug}.md`, "text/markdown");
 }
 
-const { patterns } = await json<{ patterns: Slugged[] }>("/components.json");
+const { patterns } = await json<{ patterns: Array<Slugged> }>("/components.json");
 
 check("components.json lists patterns", patterns.length > 0, `${patterns.length} pattern(s)`);
 

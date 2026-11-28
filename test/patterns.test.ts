@@ -9,7 +9,7 @@ type Pattern = { name: string; markup?: string };
 
 const patterns = (
   JSON.parse(readFileSync(resolve(root, "src/components.json"), "utf8")) as {
-    patterns: Pattern[];
+    patterns: Array<Pattern>;
   }
 ).patterns.filter((p): p is Required<Pattern> => Boolean(p.markup));
 

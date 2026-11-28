@@ -31,7 +31,7 @@ const OPENING_TAG = /<[a-zA-Z][^"'>]*(?:(?:"[^"]*"|'[^']*')[^"'>]*)*>/g;
 // name carrying regex metacharacters would silently change what the gates match.
 const escapeForRegExp = (source: string): string => source.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-export const attributeValues = (markup: string, name: string): string[] => {
+export const attributeValues = (markup: string, name: string): Array<string> => {
   // Commented-out markup is not a demonstration. This is the realistic case,
   // not an exotic one: pattern markup carries explanatory `<!-- … -->` lines,
   // so an author commenting out an example block would otherwise keep the

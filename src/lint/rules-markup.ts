@@ -18,8 +18,8 @@ const lineOf = (source: string, index: number): number => source.slice(0, index)
 const CLASS_ATTR =
   /(?<![\w-])(?:class|className)\s{0,8}=\s{0,8}(?:"([^"]*)"|'([^']*)'|\{\s{0,8}"([^"]*)"\s{0,8}\}|\{\s{0,8}'([^']*)'\s{0,8}\})/g;
 
-const classOccurrences = (source: string, wanted: string): number[] => {
-  const hits: number[] = [];
+const classOccurrences = (source: string, wanted: string): Array<number> => {
+  const hits: Array<number> = [];
 
   for (const match of source.matchAll(CLASS_ATTR)) {
     const value = match[1] ?? match[2] ?? match[3] ?? match[4] ?? "";
@@ -107,10 +107,14 @@ const UNITLESS_PROPERTIES = new Set([
 ]);
 
 /** Injected by the runner so JSX object styles reuse the real CSS rules. */
-let jsxStyleRules: (property: string, value: string, classes: string) => Violation[] = () => [];
+let jsxStyleRules: (
+  property: string,
+  value: string,
+  classes: string,
+) => Array<Violation> = () => [];
 
 export const setJsxStyleChecker = (
-  checker: (property: string, value: string, classes: string) => Violation[],
+  checker: (property: string, value: string, classes: string) => Array<Violation>,
 ): void => {
   jsxStyleRules = checker;
 };
@@ -137,8 +141,8 @@ export const setShippedClasses = (classes: Iterable<string>): void => {
   byShape = new Map([...shippedClasses].map((name) => [shape(name), name]));
 };
 
-export const checkMarkup = (source: string, file: string): Violation[] => {
-  const violations: Violation[] = [];
+export const checkMarkup = (source: string, file: string): Array<Violation> => {
+  const violations: Array<Violation> = [];
 
   const add = (
     index: number,

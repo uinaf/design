@@ -49,7 +49,7 @@ const groups: Record<string, Record<string, string>> = Object.fromEntries(
   groupRules.map(([name]) => [name, {}]),
 );
 
-const ungrouped: string[] = [];
+const ungrouped: Array<string> = [];
 
 for (const [name, value] of vars) {
   const rule = groupRules.find(([, pattern]) => pattern.test(name));
@@ -97,15 +97,15 @@ fs.writeFileSync(
 
 type Pattern = {
   name: string;
-  classes: string[];
+  classes: Array<string>;
   use: string;
   markup: string;
-  rules?: string[];
-  never?: string[];
+  rules?: Array<string>;
+  never?: Array<string>;
 };
 
 const components = JSON.parse(fs.readFileSync(path.join(root, "src/components.json"), "utf8")) as {
-  patterns: Pattern[];
+  patterns: Array<Pattern>;
 };
 
 const componentsCss = fs.readFileSync(path.join(root, "src/components.css"), "utf8");

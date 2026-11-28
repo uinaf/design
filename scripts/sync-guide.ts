@@ -122,7 +122,7 @@ const rewritePreviewHtml = (filePath: string): CardMeta => {
   return meta;
 };
 
-const catalog: PreviewEntry[] = [];
+const catalog: Array<PreviewEntry> = [];
 
 for (const name of fs.readdirSync(previewDest).sort()) {
   if (!name.endsWith(".html")) {
@@ -216,7 +216,7 @@ fs.rmSync(templatesDest, { recursive: true, force: true });
 
 fs.cpSync(templatesSrc, templatesDest, { recursive: true });
 
-const templates: TemplateEntry[] = [];
+const templates: Array<TemplateEntry> = [];
 
 for (const file of fs.readdirSync(templatesDest).sort()) {
   if (!file.endsWith(".html")) {

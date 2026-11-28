@@ -110,7 +110,7 @@ if (fs.existsSync(path.join(root, "fonts"))) {
 }
 
 type PackageJson = {
-  files?: string[];
+  files?: Array<string>;
 };
 
 const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")) as PackageJson;

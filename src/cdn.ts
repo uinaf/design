@@ -48,9 +48,9 @@ export const CDN = {
  * Repo-internal: `dist/cdn.js` is emitted as a serialized `CDN` literal, so the
  * published `./cdn` export carries the object and nothing else.
  */
-export const cdnUrls = (): string[] => walk(CDN);
+export const cdnUrls = (): Array<string> => walk(CDN);
 
-const walk = (value: string | UrlTree): string[] =>
+const walk = (value: string | UrlTree): Array<string> =>
   typeof value === "string"
     ? value === CDN.origin
       ? []

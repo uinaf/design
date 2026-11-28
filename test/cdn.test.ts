@@ -7,7 +7,7 @@ const root = path.resolve(import.meta.dirname, "..");
 
 // `guide/index.html` is hand-authored, not synced, so it is the one published
 // surface that can name a url no build step ever sees.
-const authoredFiles = (): string[] => {
+const authoredFiles = (): Array<string> => {
   const files = ["guide/index.html"];
 
   for (const dir of ["preview", "pages", "templates"]) {
@@ -21,7 +21,7 @@ const authoredFiles = (): string[] => {
   return files;
 };
 
-const authored = (): { file: string; url: string }[] =>
+const authored = (): Array<{ file: string; url: string }> =>
   authoredFiles().flatMap((file) =>
     [
       ...fs

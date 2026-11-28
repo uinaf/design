@@ -28,22 +28,22 @@ type Card = { component: string; group: string; height: number };
 type Notes = {
   images: Record<string, string>;
   usage: Record<string, string>;
-  typeGroups: Array<{ name: string; family: string; styles: TypeStyle[] }>;
+  typeGroups: Array<{ name: string; family: string; styles: Array<TypeStyle> }>;
   cards: Record<string, Card>;
 };
 
 type Pattern = {
   name: string;
-  classes: string[];
+  classes: Array<string>;
   use: string;
   markup: string;
-  rules?: string[];
-  never?: string[];
+  rules?: Array<string>;
+  never?: Array<string>;
 };
 
 const read = (rel: string): string => fs.readFileSync(path.join(root, rel), "utf8");
 const notes = JSON.parse(read("artifact/notes.json")) as Notes;
-const { patterns } = JSON.parse(read("src/components.json")) as { patterns: Pattern[] };
+const { patterns } = JSON.parse(read("src/components.json")) as { patterns: Array<Pattern> };
 
 const write = (rel: string, text: string): void => {
   const file = path.join(project, rel);
@@ -96,7 +96,7 @@ const colorValue = (v: string): string => v.replace(/^var\(--([a-z0-9-]+)\)$/, "
 
 const lists: Record<string, Array<{ name: string; value: string; usage: string }>> = {};
 const owned = new Set<string>();
-const missing: string[] = [];
+const missing: Array<string> = [];
 
 for (const [name, v] of vars) {
   const family = families.find(([, pattern]) => pattern.test(name))?.[0];
@@ -303,7 +303,7 @@ for (const [dir, marker, prefix] of [
 }
 
 // ---- the publish list: every project path, relative to artifact/out
-const files: string[] = [];
+const files: Array<string> = [];
 
 const walk = (dir: string): void => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

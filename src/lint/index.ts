@@ -28,21 +28,21 @@ const SKIP_DIRECTORIES = new Set([
 
 export type CheckOptions = {
   /** Files or directories to scan; defaults to the working directory. */
-  paths?: string[];
-  ignore?: string[];
+  paths?: Array<string>;
+  ignore?: Array<string>;
   /**
    * Named rules that do not apply to a class of file. Unlike `ignore`, the file
    * is still linted by every other rule. An export artboard obeys no viewport
    * rule, but it still may not carry an emoji or a raw hex.
    */
-  except?: RuleException[];
+  except?: Array<RuleException>;
   /** Root that skip-directory names are judged against. */
   relativeTo?: string;
 };
 
 /** Rules waived for paths containing `path`. A rule name that matches nothing
  *  waives nothing, so a typo fails closed: the rule stays live and reports. */
-export type RuleException = { path: string; rules: string[] };
+export type RuleException = { path: string; rules: Array<string> };
 
 // JSX object styles are judged by the same CSS rules as everything else.
 setJsxStyleChecker((property, value, classes) => {
@@ -71,7 +71,7 @@ const STYLESHEETS = [
 
 /** `.u-name` selectors, with comments and quoted values removed first:
  *  `url(cdn.uinaf.dev/…/u-thing.css)` is not a selector anyone ships. */
-const utilityClasses = (css: string): string[] =>
+const utilityClasses = (css: string): Array<string> =>
   [
     ...css
       .replace(/\/\*[\s\S]*?\*\//g, " ")
@@ -80,7 +80,7 @@ const utilityClasses = (css: string): string[] =>
       .matchAll(/\.(u-[a-zA-Z0-9_-]+)/g),
   ].map((match) => match[1]);
 
-const packageClasses = ((): string[] => {
+const packageClasses = ((): Array<string> => {
   for (const pair of STYLESHEETS) {
     const files = pair.map((relative) => path.join(import.meta.dirname, relative));
 
@@ -99,13 +99,13 @@ const packageClasses = ((): string[] => {
 setShippedClasses(packageClasses);
 
 export const collectFiles = (
-  roots: string[],
-  ignore: string[] = [],
+  roots: Array<string>,
+  ignore: Array<string> = [],
   /** Segments above this are not the project's; a repo living under a directory
    *  called `dist` must not have every file skipped. */
   relativeTo: string = process.cwd(),
-): string[] => {
-  const found: string[] = [];
+): Array<string> => {
+  const found: Array<string> = [];
   const ignored = (file: string): boolean => ignore.some((pattern) => file.includes(pattern));
   // statSync follows symlinks, so a directory linking to an ancestor would
   // recurse forever. Real paths are visited at most once.
@@ -193,7 +193,7 @@ const suppressions = (source: string): Array<{ line: number; rule: string }> =>
     rule: match[1] ?? "",
   }));
 
-const applySuppressions = (source: string, violations: Violation[]): Violation[] => {
+const applySuppressions = (source: string, violations: Array<Violation>): Array<Violation> => {
   const rules = suppressions(source);
 
   if (rules.length === 0) {
@@ -214,8 +214,8 @@ const applySuppressions = (source: string, violations: Violation[]): Violation[]
  * Enumerated through git argv rather than a shell pipeline, so a filename with
  * a space in it survives.
  */
-export const changedFiles = (base = "origin/main"): string[] => {
-  const run = (args: string[]): string[] => {
+export const changedFiles = (base = "origin/main"): Array<string> => {
+  const run = (args: Array<string>): Array<string> => {
     try {
       return execFileSync("git", args, { encoding: "utf8" }).split("\n").filter(Boolean);
     } catch {
@@ -237,7 +237,7 @@ export const changedFiles = (base = "origin/main"): string[] => {
   // treating that as "no files changed" reports a clean tree.
   // NUL-delimited: git quotes and escapes paths containing non-ASCII or unusual
   // characters in its default output, which would mangle the filename.
-  const git = (args: string[]): string[] => {
+  const git = (args: Array<string>): Array<string> => {
     try {
       // -z goes before revisions: git does not reliably parse options after a
       // rev or pathspec, and a trailing -z can be taken as a pathspec instead.
@@ -308,7 +308,7 @@ export const gitRoot = (): string | undefined => {
   }
 };
 
-export const checkFile = (file: string): Violation[] => {
+export const checkFile = (file: string): Array<Violation> => {
   const source = fs.readFileSync(file, "utf8");
   const ext = path.extname(file).toLowerCase();
 
@@ -357,7 +357,7 @@ export const checkFile = (file: string): Violation[] => {
   return applySuppressions(source, violations);
 };
 
-export const check = (options: CheckOptions = {}): Violation[] => {
+export const check = (options: CheckOptions = {}): Array<Violation> => {
   const roots = options.paths?.length ? options.paths : [process.cwd()];
   // A typo must not read as a clean run. Silently scanning nothing is how a
   // quality gate gets disabled without anyone noticing.
@@ -401,7 +401,7 @@ export const check = (options: CheckOptions = {}): Violation[] => {
   }
 };
 
-export const countByRule = (violations: Violation[]): Record<string, number> => {
+export const countByRule = (violations: Array<Violation>): Record<string, number> => {
   const counts: Record<string, number> = {};
 
   for (const violation of violations) {
@@ -449,10 +449,10 @@ export const compareRatchet = (
 export const formatViolation = (violation: Violation): string =>
   `${violation.file}:${violation.line}  ${violation.severity === "error" ? "error" : "warn "}  ${violation.rule}\n    ${violation.message}\n    → ${violation.fix}`;
 
-export const hasErrors = (violations: Violation[]): boolean =>
+export const hasErrors = (violations: Array<Violation>): boolean =>
   violations.some((v) => v.severity === "error");
 
-export const summarise = (violations: Violation[]): string => {
+export const summarise = (violations: Array<Violation>): string => {
   const errors = violations.filter((v) => v.severity === "error").length;
   const warnings = violations.length - errors;
   const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? "" : "s"}`;

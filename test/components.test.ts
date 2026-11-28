@@ -7,13 +7,13 @@ const root = resolve(import.meta.dirname, "..");
 
 type Pattern = {
   name: string;
-  classes: string[];
+  classes: Array<string>;
   use: string;
   markup: string;
 };
 
 const components = JSON.parse(readFileSync(resolve(root, "src/components.json"), "utf8")) as {
-  patterns: Pattern[];
+  patterns: Array<Pattern>;
 };
 
 const css =
@@ -22,7 +22,7 @@ const css =
 
 const definedClasses = new Set([...css.matchAll(/\.(u-[a-zA-Z0-9_-]+)/g)].map((m) => m[1]));
 
-const referenced = (p: Pattern): string[] =>
+const referenced = (p: Pattern): Array<string> =>
   p.classes.map((c) => c.replace(/^\./, "").split(/[\s:>,[]/)[0]).filter((c) => c.startsWith("u-"));
 
 describe("components.json", () => {
@@ -89,7 +89,7 @@ describe("components.json", () => {
  * code path could fail. These two gates give every class a reader.
  */
 describe("every class is demonstrated", () => {
-  const classTokens = (html: string): string[] =>
+  const classTokens = (html: string): Array<string> =>
     attributeValues(html, "class").flatMap((v) => v.split(/\s+/).filter(Boolean));
 
   const markupCorpus = components.patterns.map((p) => p.markup);
