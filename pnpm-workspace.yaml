@@ -6,6 +6,8 @@ minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - "@putdotio/*"
   - "@uinaf/*"
+  # Renovate security update: @hono/node-server@2.1.11
+  - "@hono/node-server@2.1.11"
 
 overrides:
   vite@*: "catalog:"
@@ -33,6 +35,3 @@ peerDependencyRules:
   allowedVersions:
     vite: "*"
     "capnp-es>typescript": "7"
-minimumReleaseAgeExclude:
-  # Renovate security update: @hono/node-server@2.1.11
-  - "@hono/node-server@2.1.11"
