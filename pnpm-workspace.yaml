@@ -1,11 +1,11 @@
 packages:
   - "."
 
-# Explicit, so a too-young version fails the install; only our lint packages are exempt, by name.
+# Explicit, so a too-young version fails the install; only our own @uinaf and @putdotio scopes are exempt.
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
-  - "@uinaf/oxlint-config"
-  - "@uinaf/oxlint-plugin-no-comments"
+  - "@putdotio/*"
+  - "@uinaf/*"
 
 overrides:
   vite@*: "catalog:"
