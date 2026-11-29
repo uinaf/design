@@ -39,3 +39,4 @@ worker-configuration.d.ts
 artifact/out/
 .worktrees/
 .claude/worktrees/
+.claude/worktrees/
