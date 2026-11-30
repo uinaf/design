@@ -79,6 +79,6 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: uinaf/.github/.github/workflows/release-npm.yml@615b98ab3e72d622ccd3eca691977c95b98f6e13 # v4.0.0
+    uses: uinaf/.github/.github/workflows/release-npm.yml@4869bfbde9711108105b6c4f26551d5860b0858e # v4.0.1
     secrets:
       UINAF_CI_APP_PRIVATE_KEY: ${{ secrets.UINAF_CI_APP_PRIVATE_KEY }}
