@@ -35,3 +35,4 @@ peerDependencyRules:
   allowedVersions:
     vite: "*"
     "capnp-es>typescript": "7"
+    "@cloudflare/unenv-preset>unenv": "2.0.0-rc.25"
