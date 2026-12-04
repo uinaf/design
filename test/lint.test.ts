@@ -1003,6 +1003,33 @@ describe("--changed fails closed", () => {
     const { changedFiles } = await import("../src/lint/index");
     expect(() => changedFiles("definitely-not-a-ref")).toThrow(/cannot resolve base ref/);
   });
+
+  it("preserves cause and stderr when run outside a git repository", async () => {
+    const { changedFiles } = await import("../src/lint/index");
+    const { mkdtempSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const { tmpdir } = await import("node:os");
+    const dir = mkdtempSync(join(tmpdir(), "design-nogit-"));
+    const cwd = process.cwd();
+    process.chdir(dir);
+
+    try {
+      let caught: unknown;
+
+      try {
+        changedFiles();
+      } catch (error) {
+        caught = error;
+      }
+
+      expect(caught).toBeInstanceOf(Error);
+      expect((caught as Error).message).toContain("--changed needs a git repository");
+      expect((caught as Error).message).toContain("not a git repository");
+      expect((caught as Error).cause).toBeDefined();
+    } finally {
+      process.chdir(cwd);
+    }
+  });
 });
 
 describe("skip names are judged inside the project only", () => {

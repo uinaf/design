@@ -4,10 +4,10 @@ import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..");
 
-const fail = (message: string): never => {
+function fail(message: string): never {
   console.error(message);
   process.exit(1);
-};
+}
 
 if (!fs.existsSync(path.join(root, "dist/css/tokens.css"))) {
   fail("dist/ is missing. Run `pnpm run build` first. check.ts gates the build output.");
@@ -87,7 +87,7 @@ for (const name of REFERENCE_PAGES) {
   const source = path.join(root, "pages", `${name}.html`);
 
   if (!fs.existsSync(source)) {
-    fail(`pages/${name}.html is missing. get_page and the skill both name it.`);
+    fail(`pages/${name}.html is missing. scripts/smoke-guide.ts and pages.json both name it.`);
   }
 
   if (!/@page\s+name="[^"]+"\s+description="[^"]*"/.test(fs.readFileSync(source, "utf8"))) {
@@ -148,7 +148,7 @@ const parseFrontmatter = (source: string): SkillFrontmatter => {
   }
 };
 
-const meta = parseFrontmatter(frontmatter as string);
+const meta = parseFrontmatter(frontmatter);
 
 if (meta.name !== "uinaf-design") {
   fail(`SKILL.md declares name \`${String(meta.name)}\`, expected \`uinaf-design\``);
@@ -191,6 +191,59 @@ for (const key of ["display_name", "short_description", "default_prompt"] as con
 
 if (openaiConfig.policy?.allow_implicit_invocation !== false) {
   fail("agents/openai.yaml must set policy.allow_implicit_invocation: false");
+}
+
+const publishSkillPath = path.join(root, ".agents/skills/design-artifact-publish/SKILL.md");
+
+if (!fs.existsSync(publishSkillPath)) {
+  fail(".agents/skills/design-artifact-publish/SKILL.md is missing");
+}
+
+const publishSkill = fs.readFileSync(publishSkillPath, "utf8");
+const publishFrontmatter = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/.exec(publishSkill)?.[1];
+
+if (!publishFrontmatter) {
+  fail(".agents/skills/design-artifact-publish/SKILL.md has no frontmatter");
+}
+
+const publishMeta = parseFrontmatter(publishFrontmatter);
+
+if (publishMeta.name !== "design-artifact-publish") {
+  fail(
+    `design-artifact-publish SKILL.md declares name \`${String(publishMeta.name)}\`, expected \`design-artifact-publish\``,
+  );
+}
+
+if (typeof publishMeta.description !== "string" || publishMeta.description.trim().length < 40) {
+  fail("design-artifact-publish SKILL.md needs a substantive `description` string");
+}
+
+if (!publishSkill.includes("pnpm run verify")) {
+  fail("design-artifact-publish SKILL.md must require `pnpm run verify` before publishing");
+}
+
+const TRACKER_URL =
+  /\bgithub\.com\/(?:(?:orgs|users)\/[^/\s"'<>)]+\/projects\b|[^/\s"'<>)]+\/[^/\s"'<>)]+\/(?:projects|issues|pull|milestones|discussions)\b)/i;
+
+const publicSurfaceFiles = [
+  "README.md",
+  "DESIGN.md",
+  "guide/index.html",
+  ...["pages", "preview", "templates"].flatMap((dir) =>
+    fs
+      .readdirSync(path.join(root, dir))
+      .filter((file) => file.endsWith(".html"))
+      .sort()
+      .map((file) => path.join(dir, file)),
+  ),
+];
+
+for (const rel of publicSurfaceFiles) {
+  const match = TRACKER_URL.exec(fs.readFileSync(path.join(root, rel), "utf8"));
+
+  if (match) {
+    fail(`${rel} contains a tracker or GitHub Project URL: ${match[0]}`);
+  }
 }
 
 console.log("check ok");

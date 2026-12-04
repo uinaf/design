@@ -181,15 +181,19 @@ const applySuppressions = (source: string, violations: Array<Violation>): Array<
  * a space in it survives.
  */
 export const changedFiles = (base = "origin/main"): Array<string> => {
-  const run = (args: Array<string>): Array<string> => {
-    try {
-      return execFileSync("git", args, { encoding: "utf8" }).split("\n").filter(Boolean);
-    } catch {
-      return [];
-    }
-  };
+  let repoRoot: string;
 
-  const [repoRoot] = run(["rev-parse", "--show-toplevel"]);
+  try {
+    repoRoot = execFileSync("git", ["rev-parse", "--show-toplevel"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
+  } catch (error) {
+    const stderr = String((error as { stderr?: Buffer | string }).stderr ?? "").trim();
+    throw new Error(`--changed needs a git repository${stderr ? `: ${stderr}` : ""}`, {
+      cause: error,
+    });
+  }
 
   if (!repoRoot) {
     throw new Error("--changed needs a git repository");
