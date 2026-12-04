@@ -1,7 +1,3 @@
-/* uinaf: components.css · patterns beyond the primitives.
-   Auto-imported by tokens.css: consumers still import one file. */
-
-/* ---------- viz: charts. series 1 = the accent, 2+ = slime. ---------- */
 .u-spark {
   display: block;
   width: 100%;
@@ -37,7 +33,7 @@
 }
 .u-bars i[data-hot] {
   background: var(--viz-1);
-} /* the current period: one per chart */
+}
 .u-axis {
   display: flex;
   justify-content: space-between;
@@ -107,7 +103,6 @@
   vertical-align: 1px;
 }
 
-/* ---------- feedback: modal, toast, notice, progress ---------- */
 .u-overlay {
   position: fixed;
   inset: 0;
@@ -206,9 +201,8 @@
 }
 .u-progress i[data-live] {
   background: var(--accent);
-} /* the segment currently running */
+}
 
-/* ---------- chrome: tabs, segmented, crumbs, menu ---------- */
 .u-tabs {
   display: flex;
   gap: var(--sp-6);
@@ -330,7 +324,6 @@
   margin: 4px 0;
 }
 
-/* ---------- data: toolbar, pagination, empty ---------- */
 .u-toolbar {
   display: flex;
   align-items: center;
@@ -400,7 +393,6 @@
   max-width: 40ch;
 }
 
-/* ---------- code: diff, terminal, log ---------- */
 .u-diff {
   font-size: var(--text-sm);
   line-height: var(--leading-base);
@@ -506,7 +498,6 @@
   color: var(--fg-muted);
 }
 
-/* ---------- choice controls: checkbox, radio, switch (square-edged) ---------- */
 .u-check {
   display: inline-flex;
   align-items: center;
@@ -612,7 +603,6 @@
   pointer-events: none;
 }
 
-/* ---------- skeleton: loading placeholders, quiet shimmer ---------- */
 .u-skeleton {
   position: relative;
   overflow: hidden;
@@ -652,7 +642,6 @@
   width: 60%;
 }
 
-/* ---------- tooltip: data-tip attr, hover/focus reveal ---------- */
 .u-tip {
   position: relative;
 }
@@ -682,7 +671,6 @@
   transform: translateX(-50%) translateY(0);
 }
 
-/* ---------- banner: one-line announcement above the topbar ---------- */
 .u-banner {
   display: flex;
   align-items: baseline;
@@ -695,7 +683,6 @@
   color: var(--fg-muted);
 }
 
-/* ---------- footer: 3-col site footer ---------- */
 .u-footer {
   border-top: 1px solid var(--border);
 }
@@ -727,7 +714,6 @@
   }
 }
 
-/* ---------- timeline: left spine, meta + line ---------- */
 .u-timeline {
   display: flex;
   flex-direction: column;
@@ -746,7 +732,6 @@
   color: var(--accent);
 }
 
-/* ---------- definition rows: what/where/since ledger ---------- */
 .u-def {
   display: grid;
   grid-template-columns: 120px 1fr;
@@ -770,7 +755,6 @@
   margin: 0;
 }
 
-/* ---------- version chip ---------- */
 .u-version {
   display: inline-flex;
   align-items: center;
@@ -784,14 +768,13 @@
   white-space: nowrap;
 }
 
-/* ---------- icon button: squares .u-btn. tooltip + aria-label carry the word ---------- */
 .u-btn.u-btn--icon {
   aspect-ratio: 1;
   width: auto;
   padding: 0;
   justify-content: center;
 }
-/* ---------- index: ruled row. one link per row, hairline above ---------- */
+
 .u-row {
   display: block;
   border-top: 1px solid var(--border);
@@ -827,7 +810,6 @@
   color: var(--fg-muted);
 }
 
-/* ---------- install: tab row joined to one command line, copy on the right ---------- */
 .u-install {
   display: flex;
   flex-direction: column;
@@ -925,7 +907,6 @@
   border-color: var(--ok);
 }
 
-/* ---------- lists: dash bullets for short feature lists ---------- */
 .u-bullets {
   margin: 0;
   padding: 0;
@@ -945,13 +926,11 @@
   user-select: none;
 }
 
-/* ---------- prose box: the one bordered prose region, dashed ---------- */
 .u-prose-box {
   border: 1px dashed var(--border);
   padding: var(--sp-5) var(--sp-6);
 }
 
-/* ---------- pill: a pressable filter chip. aria-pressed carries state ---------- */
 .u-pill {
   display: inline-flex;
   align-items: center;
