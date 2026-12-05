@@ -20,7 +20,7 @@
       "name": "breadcrumbs",
       "classes": [".u-crumbs"],
       "use": "path with / separators",
-      "markup": "<nav class=\"u-crumbs\"><a href=\"#\">uinaf/skillcheck</a><span class=\"sep\">/</span><span aria-current=\"page\">runs</span></nav>",
+      "markup": "<nav class=\"u-crumbs\"><a href=\"#\">uinaf/agent-plugin-stuff</a><span class=\"sep\">/</span><span aria-current=\"page\">runs</span></nav>",
       "rules": ["current page brightest"]
     },
     {
@@ -193,7 +193,7 @@
       "classes": [".u-log"],
       "use": "faint timestamps, leveled rows",
       "rules": ["the level word takes the color. never the message"],
-      "markup": "<pre class=\"u-log\" style=\"max-width:680px\"><span class=\"row\"><span class=\"t\">14:02:11.402</span><span class=\"lv\">info</span><span class=\"msg\">sandbox warm · pool=3 t=210ms</span></span>\n<span class=\"row\"><span class=\"t\">14:02:11.688</span><span class=\"lv\">info</span><span class=\"msg\">clone uinaf/skillcheck#512 @ 9c41f2e</span></span>\n<span class=\"row\" data-warn><span class=\"t\">14:02:14.010</span><span class=\"lv\">warn</span><span class=\"msg\">github rate remaining=41 · backing off 2s</span></span>\n<span class=\"row\"><span class=\"t\">14:02:19.334</span><span class=\"lv\">info</span><span class=\"msg\">build ok · 3.2s</span></span>\n<span class=\"row\" data-err><span class=\"t\">14:02:24.902</span><span class=\"lv\">error</span><span class=\"msg\">test FAIL webhook_dedupe_test.go:88 · retry scheduled</span></span></pre>"
+      "markup": "<pre class=\"u-log\" style=\"max-width:680px\"><span class=\"row\"><span class=\"t\">14:02:11.402</span><span class=\"lv\">info</span><span class=\"msg\">sandbox warm · pool=3 t=210ms</span></span>\n<span class=\"row\"><span class=\"t\">14:02:11.688</span><span class=\"lv\">info</span><span class=\"msg\">clone uinaf/agent-plugin-stuff#512 @ 9c41f2e</span></span>\n<span class=\"row\" data-warn><span class=\"t\">14:02:14.010</span><span class=\"lv\">warn</span><span class=\"msg\">github rate remaining=41 · backing off 2s</span></span>\n<span class=\"row\"><span class=\"t\">14:02:19.334</span><span class=\"lv\">info</span><span class=\"msg\">build ok · 3.2s</span></span>\n<span class=\"row\" data-err><span class=\"t\">14:02:24.902</span><span class=\"lv\">error</span><span class=\"msg\">test FAIL webhook_dedupe_test.go:88 · retry scheduled</span></span></pre>"
     },
     {
       "name": "menu",
@@ -380,7 +380,7 @@
       "name": "timeline",
       "classes": [".u-timeline", ".u-timeline-row"],
       "use": "time-ordered events for a run log, audit trail, or changelog",
-      "markup": "<div class=\"u-timeline\">\n<div class=\"u-timeline-row\" data-live><span class=\"u-meta\">now</span><span>cloning uinaf/skillcheck</span></div>\n<div class=\"u-timeline-row\"><span class=\"u-meta\">12m</span><span>review posted · 7 findings</span></div>\n</div>",
+      "markup": "<div class=\"u-timeline\">\n<div class=\"u-timeline-row\" data-live><span class=\"u-meta\">now</span><span>cloning uinaf/agent-plugin-stuff</span></div>\n<div class=\"u-timeline-row\"><span class=\"u-meta\">12m</span><span>review posted · 7 findings</span></div>\n</div>",
       "rules": [
         "a single hairline spine on the left, timestamps in a fixed 72px column",
         "data-live turns the timestamp accent. at most one row"
@@ -399,7 +399,7 @@
       "classes": [".u-toolbar"],
       "use": "above tables: search + filter + right-aligned count",
       "rules": ["at most two filters. a third means the table needs a redesign"],
-      "markup": "<div class=\"u-toolbar\">\n<input class=\"u-input\" type=\"search\" placeholder=\"search runs…\">\n<select class=\"u-select\"><option>all repos</option><option>uinaf/skillcheck</option><option>uinaf/slopwake</option></select>\n<span class=\"count\">128 runs</span>\n</div>"
+      "markup": "<div class=\"u-toolbar\">\n<input class=\"u-input\" type=\"search\" placeholder=\"search runs…\">\n<select class=\"u-select\"><option>all repos</option><option>uinaf/agent-plugin-stuff</option><option>uinaf/slopwake</option></select>\n<span class=\"count\">128 runs</span>\n</div>"
     },
     {
       "name": "tooltip",
