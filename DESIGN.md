@@ -11,7 +11,7 @@
 
 - Short, dry copy. No marketing tone, emoji, exclamation marks, or em dashes in prose.
 - **Brand register: lowercase.** All uinaf UI, sites, OG cards, commits, PR titles, and CLI output stay lowercase. Abbreviations keep conventional caps (PR, AI, API, CLI, URL, OG, SHA, macOS); micro-labels stay uppercase.
-- **Docs register: sentence case.** Repo docs (`README.md`, `CONTRIBUTING.md`, `docs/`) and release notes use conventional caps. Studio and product names stay lowercase everywhere (`uinaf`, `ffss`, `skillcheck`).
+- **Docs register: sentence case.** Repo docs (`README.md`, `CONTRIBUTING.md`, `docs/`) and release notes use conventional caps. Studio and product names stay lowercase everywhere (`uinaf`, `ffss`, `agent-plugin-stuff`).
 - **Repository H1:** The first README heading is `# uinaf/<repo>` in lowercase; remaining headings and prose use the docs register.
 
 ## Surfaces, color, and type

@@ -3,7 +3,7 @@
 ## Voice
 
 - Short, direct, a little dry. Describes, never sells. No emoji, no exclamation marks, no em dashes in prose.
-- Lowercase in product UI, commits and CLI output; sentence case in docs. Names stay lowercase everywhere: uinaf, ffss, skillcheck.
+- Lowercase in product UI, commits and CLI output; sentence case in docs. Names stay lowercase everywhere: uinaf, ffss, agent-plugin-stuff.
 
 ## Rules
 
