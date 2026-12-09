@@ -13,7 +13,7 @@ pnpm run artifact                # builds the design system artifact into artifa
 
 - `AGENTS.md` and `CONTRIBUTING.md` need `pnpm exec vp fmt --check`.
 - Everything else needs `pnpm run verify`, including `DESIGN.md` and `README.md` (the guide serves both) and `skills/` (`scripts/check.ts` validates it).
-- Use `vp` for lint, format, and test. In a fresh checkout, run `pnpm run types:worker` before `vp check`.
+- Use `vp` for lint, format, and test. Iterate on unit tests with `pnpm exec vp test run --since-last-run`, then finish with `pnpm run verify`. In a fresh checkout, run `pnpm run types:worker` before `vp check`.
 - Smokes in one checkout share `guide/`; run parallel smokes from separate worktrees.
 - Preview with `pnpm run smoke` or `pnpm run dev`. `pnpm run deploy` publishes the working tree to production without `verify`.
 
