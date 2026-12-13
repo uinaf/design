@@ -1,53 +1,190 @@
 <!doctype html>
-<!-- @template name="uinaf.dev homepage" description="Studio homepage: centered poster hero, four featured repos, compact list of three more, work-with-us band, three-column footer." -->
+<!-- @template name="uinaf.dev homepage" description="Studio homepage with a centered illustration, contact link and three selected projects." -->
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>uinaf — uinaf.dev homepage</title>
 <link rel="stylesheet" href="../dist/css/tokens.css">
-<style>body{margin:0;background:var(--bg)}@keyframes ue{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){[style*="animation"]{animation:none !important}}</style>
+<style>
+  body, .intro p {margin:0}
+  body {background:var(--bg)}
+
+  .studio {
+    width: min(872px, 100% - 40px);
+    margin-inline: auto;
+    --paper: #efece0;
+    --ink: #bcb9ae;
+    color: var(--ink);
+  }
+  .studio .u-topbar-row {
+    height: 62px;
+    border-bottom: 1px solid var(--border);
+  }
+  .studio .u-topbar-mark {
+    font-size: 16px;
+    color: var(--paper);
+  }
+  .studio .u-topbar-nav a {
+    color: var(--ink);
+    font-size: 13px;
+  }
+  .studio .u-topbar-nav a:hover {
+    color: var(--paper);
+  }
+  .intro {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 40px 0 40px;
+  }
+  .intro img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .intro .u-ticks {
+    width: min(100%, 312px);
+  }
+  .intro h1 {
+    font-size: 40px;
+    line-height: 46px;
+    font-weight: 400;
+    letter-spacing: -0.04em;
+    color: var(--paper);
+    margin: 32px 0 20px;
+  }
+  .intro p {
+    text-wrap: balance;
+    font-size: 16px;
+    line-height: 25px;
+    letter-spacing: -0.01em;
+  }
+  .intro .u-btn {
+    margin-top: 32px;
+    height: 40px;
+    padding-inline: 16px;
+  }
+  .intro .u-btn:not(:hover) {
+    background: var(--paper);
+    border-color: var(--paper);
+  }
+  .selection {
+    border-top: 1px solid var(--border-hover);
+    padding-bottom: 48px;
+    font-size: 13px;
+    line-height: 20px;
+  }
+  .selection header,
+  .selection strong {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .selection header {
+    height: 54px;
+  }
+  .selection h2 {
+    font: inherit;
+    margin: 0;
+  }
+  .selection a {
+    text-decoration: none;
+  }
+  .selection header a {
+    color: var(--accent);
+  }
+  .selection header a:hover {
+    text-decoration: underline;
+  }
+  .picks {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+  }
+  .picks a {
+    text-wrap: balance;
+    border-top: 1px solid var(--border);
+    padding: 14px 0;
+    color: var(--fg-muted);
+    transition: border-color var(--duration-fast);
+  }
+  .picks strong {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--paper);
+    margin-bottom: 10px;
+  }
+  .picks strong span {
+    font-size: 16px;
+    color: var(--fg-muted);
+  }
+  .picks a:is(:hover, :focus-visible) {
+    border-color: var(--border-hover);
+  }
+  .picks a:is(:hover, :focus-visible) span {
+    color: var(--accent);
+  }
+  @media (max-width: 767px) {
+    .intro {
+      padding: 28px 0 40px;
+    }
+    .intro .u-ticks {
+      width: min(100%, 262px);
+    }
+    .intro h1 {
+      font-size: 24px;
+      line-height: 1.23;
+      margin: 28px 0 20px;
+    }
+    .intro p {
+      font-size: 14px;
+      line-height: 22px;
+    }
+    .intro p span {
+      display: none;
+    }
+    .intro .u-btn {
+      margin-top: 28px;
+    }
+    .picks {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .picks strong {
+      margin-bottom: 4px;
+    }
+  }
+  @media (max-width: 329px) {
+    .intro h1 {
+      font-size: 20px;
+    }
+  }
+</style>
 </head>
 <body class="uinaf">
-<div class="uinaf" style="min-height:100vh;display:flex;flex-direction:column">
-<header class="u-topbar"><div class="u-shell-base u-topbar-row">
-<a href="https://uinaf.dev/" class="u-topbar-mark"><img src="https://cdn.uinaf.dev/images/uinaf-computer.png" alt=""><span>uinaf</span></a>
+<header class="studio"><div class="u-topbar-row">
+<a href="https://uinaf.dev/" class="u-topbar-mark"><img src="https://cdn.uinaf.dev/images/webp/uinaf-computer-240w.webp" alt=""><span>uinaf</span></a>
 <nav class="u-topbar-nav"><a href="https://uinaf.dev/projects">projects</a><a href="https://github.com/uinaf">gh&nbsp;↗</a></nav>
 </div></header>
-<section><div class="u-shell-base" style="display:flex;flex-direction:column;align-items:center;text-align:center;padding-block:var(--sp-18);animation:ue 220ms cubic-bezier(0.22,1,0.36,1) both">
-<span class="u-ticks" style="display:block;width:202px"><img src="https://cdn.uinaf.dev/images/uinaf-team.png" alt="uinaf — two robed skeletons at a melting crt" style="display:block;width:200px;height:200px;border:1px solid var(--neutral-900)"></span>
-<span class="u-label u-label--accent" style="margin-top:var(--sp-9)">we bet you've seen us before</span>
-<h1 class="u-display" style="margin-top:var(--sp-4);max-width:24ch">software for anything with a screen.</h1>
-<p style="margin-top:var(--sp-4);max-width:52ch;font-size:16px;color:var(--fg-muted)">terminals, browsers, phones, TVs, set-top boxes. lately, the tooling that keeps AI-written code honest. nearly all of it open source.</p>
-<a class="u-btn u-btn--primary u-btn--lg" href="#work" style="margin-top:var(--sp-8)">work with us</a>
-<span class="u-meta" style="margin-top:var(--sp-6)">you may know us from <a class="u-link-plain" href="https://put.io/about">put.io</a> and <a class="u-link-plain" href="https://www.openclaw.org/people">openclaw</a></span>
-</div></section>
-<section style="border-top:1px solid var(--border)"><div class="u-shell-base" style="padding-block:var(--sp-14);animation:ue 220ms cubic-bezier(0.22,1,0.36,1) 90ms both">
-<div style="display:flex;flex-direction:column;gap:var(--sp-3)">
-<span style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:var(--sp-1) var(--sp-6)"><span class="u-label">start here</span><span class="u-meta">four we think everyone can use</span></span>
-<div class="u-panel-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
-<a class="u-link-plain" href="https://uinaf.dev/projects/dotfiles" style="display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-6) var(--sp-7)"><span style="font-size:20px;color:var(--fg-strong)">dotfiles</span><span style="font-size:13px;color:var(--fg-muted)">profile-based machine bootstrap and maintenance.</span></a>
-<a class="u-link-plain" href="https://uinaf.dev/projects/ffss" style="display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-6) var(--sp-7)"><span style="font-size:20px;color:var(--fg-strong)">ffss</span><span style="font-size:13px;color:var(--fg-muted)">the flipflopslopstack.</span></a>
-<a class="u-link-plain" href="https://uinaf.dev/projects/agent-skills" style="display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-6) var(--sp-7)"><span style="font-size:20px;color:var(--fg-strong)">agent-skills</span><span style="font-size:13px;color:var(--fg-muted)">reusable agent skills with a deterministic lint gate.</span></a>
-<a class="u-link-plain" href="https://uinaf.dev/projects/workspace-kit" style="display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-6) var(--sp-7)"><span style="font-size:20px;color:var(--fg-strong)">workspace-kit</span><span style="font-size:13px;color:var(--fg-muted)">validates and scaffolds agent workspaces.</span></a>
-</div>
-</div>
-<div style="display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-12)">
-<span style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:var(--sp-1) var(--sp-6)"><span class="u-label">also</span><a class="u-link-plain u-meta" href="https://github.com/uinaf">all repos → github.com/uinaf ↗</a></span>
-<div style="display:flex;flex-direction:column">
-<a href="https://uinaf.dev/projects/agent-plugin-stuff" class="u-link-plain" style="display:grid;grid-template-columns:150px minmax(0,1fr);gap:var(--sp-1) var(--sp-4);align-items:baseline;padding:var(--sp-4) 0;border-bottom:1px solid var(--border-soft)"><span style="color:var(--fg)">agent-plugin-stuff</span><span style="font-size:13px;color:var(--fg-muted)">lint and eval harness for agent skills.</span></a>
-<a href="https://uinaf.dev/projects/slopwake" class="u-link-plain" style="display:grid;grid-template-columns:150px minmax(0,1fr);gap:var(--sp-1) var(--sp-4);align-items:baseline;padding:var(--sp-4) 0;border-bottom:1px solid var(--border-soft)"><span style="color:var(--fg)">slopwake</span><span style="font-size:13px;color:var(--fg-muted)">keep your slopshop awake.</span></a>
-<a href="https://uinaf.dev/projects/react-json-logic" class="u-link-plain" style="display:grid;grid-template-columns:150px minmax(0,1fr);gap:var(--sp-1) var(--sp-4);align-items:baseline;padding:var(--sp-4) 0"><span style="color:var(--fg)">react-json-logic</span><span style="font-size:13px;color:var(--fg-muted)">build and evaluate JsonLogic with React components.</span></a>
-</div>
-</div>
-</div></section>
-<section id="work" style="border-top:1px solid var(--border)"><div class="u-shell-base" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--sp-4) var(--sp-8);padding-block:var(--sp-10)">
-<div><span class="u-label">work with us</span><p style="margin-top:var(--sp-2);max-width:44ch;color:var(--fg)">we take on contract work. if it has a screen, we can ship for it.</p></div>
-<a class="u-btn u-btn--accent" href="mailto:dev@uinaf.dev">dev@uinaf.dev</a>
-</div></section>
-<footer class="u-footer" style="margin-top:auto"><div class="u-shell-base u-footer-grid">
+<main class="studio">
+<div class="intro"><span class="u-ticks"><img src="https://cdn.uinaf.dev/images/webp/uinaf-team-1024w.webp" alt="two robed skeletons at a melting CRT" width="1024" height="1024" fetchpriority="high"></span>
+<h1>software for anything<br>with a screen.</h1>
+<p>terminals, browsers, phones, TVs<span>, set-top boxes</span>.<br>we build apps and the tools behind them.</p>
+<a id="work" class="u-btn u-btn--primary" href="mailto:dev@uinaf.dev">work with us</a></div>
+<section class="selection">
+<header><h2>selected projects</h2>
+<a href="https://uinaf.dev/projects" aria-label="all projects">all ↗</a></header>
+<div class="picks">
+<a href="https://uinaf.dev/projects/ffss"><strong>ffss<span aria-hidden="true">↗</span></strong>one model writes the patch. another reviews it.</a>
+<a href="https://uinaf.dev/projects/slopwake"><strong>slopwake<span aria-hidden="true">↗</span></strong>keep your Mac awake while agents work.</a>
+<a href="https://uinaf.dev/projects/agent-plugin-stuff"><strong>agent-plugin-stuff<span aria-hidden="true">↗</span></strong>lint agent skills and test their behavior.</a></div></section>
+</main>
+<footer class="u-footer" style="margin-top:auto"><div class="studio u-footer-grid">
 <address class="u-footer-col" style="font-style:normal"><span>undefined is not a function LLC</span><span>175 SW 7th Street STE 1517-1115</span><span>Miami, FL 33130</span><span>United States</span></address>
 <nav class="u-footer-col"><a href="https://uinaf.dev/projects">projects</a><a href="https://uinaf.dev/thanks">thanks</a></nav>
 <nav class="u-footer-col"><a href="mailto:dev@uinaf.dev">dev@uinaf.dev</a><a href="https://github.com/uinaf">github&nbsp;↗</a><a href="https://x.com/uinafdev">x&nbsp;↗</a></nav>
 </div></footer>
-</div>
 </body></html>
