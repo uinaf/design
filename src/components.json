@@ -323,10 +323,14 @@
     },
     {
       "name": "stat",
-      "classes": [".u-stat", ".u-stat-value", ".u-stat-note"],
-      "use": "label / value / note; lives in panels or panel grids",
-      "markup": "<div class=\"u-stat\"><span class=\"u-label\">queue</span><span class=\"u-stat-value\">7</span><span class=\"u-stat-note\">PRs waiting</span></div>",
-      "rules": ["value is 24px, the same step as page titles", "a sparkline may replace the note"]
+      "classes": [".u-stat", ".u-stat-value", ".u-stat-note", ".u-summary"],
+      "use": "use a stat for a focal number or a compact summary above a working list",
+      "markup": "<div class=\"u-stat\"><span class=\"u-label\">queue</span><span class=\"u-stat-value\">7</span><span class=\"u-stat-note\">PRs waiting</span></div>\n<dl class=\"u-summary\"><div><dt>reviews today</dt><dd>128</dd></div><div><dt>queued</dt><dd>7</dd></div></dl>",
+      "rules": [
+        "use a dl.u-summary with one div per dt/dd pair for supporting metrics",
+        "standalone stat values are 24px",
+        "a sparkline may replace the note"
+      ]
     },
     {
       "name": "switch",
