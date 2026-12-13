@@ -309,7 +309,7 @@
     {
       "name": "shell",
       "classes": [".u-shell-narrow", ".u-shell-base", ".u-shell-wide"],
-      "use": "narrow 40rem (default for prose, detail, and indexes) · base 48rem (data-dense: tables, dashboards, and the banded homepage) · wide 72rem (rare) · one product = one width",
+      "use": "narrow 40rem (default for prose, detail, and indexes) · base 48rem (data-dense: tables and dashboards) · wide 72rem (rare) · one product = one width",
       "rules": [
         "choose one width for header and main. use the narrow or wide alternative on both when needed",
         "never widen a shell to fit one element",
