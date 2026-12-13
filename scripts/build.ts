@@ -1,11 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { build } from "esbuild";
-import postcss from "postcss";
+import { css, groups, vars } from "./tokens.ts";
 import { CDN } from "../src/cdn.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
-const css = fs.readFileSync(path.join(root, "src/tokens.css"), "utf8");
 
 fs.mkdirSync(path.join(root, "dist/css"), { recursive: true });
 
@@ -13,55 +12,7 @@ fs.writeFileSync(path.join(root, "dist/css/tokens.css"), css);
 
 fs.copyFileSync(path.join(root, "src/components.css"), path.join(root, "dist/css/components.css"));
 
-const vars: Array<readonly [string, string]> = [];
-
-postcss.parse(css, { from: "src/tokens.css" }).walkDecls((decl) => {
-  if (decl.prop.startsWith("--")) {
-    vars.push([decl.prop.slice(2), decl.value.trim()] as const);
-  }
-});
-
 const obj = Object.fromEntries(vars);
-
-const groupRules: ReadonlyArray<readonly [string, RegExp]> = [
-  ["typography", /^(font|text|leading|tracking|weight)-/],
-  ["neutrals", /^neutral-/],
-  ["accent", /^accent(-|$)/],
-  ["links", /^link(-|$)/],
-  ["slime", /^slime-/],
-  ["viz", /^viz-/],
-  ["status", /^(ok|warn|error|info)$/],
-  ["spacing", /^sp-/],
-  ["radius", /^radius-/],
-  ["borders", /^hairline(-|$)/],
-  ["shadows", /^shadow-/],
-  ["motion", /^(ease|duration|stagger)-/],
-  ["layout", /^container-/],
-  ["semantic", /^(bg|fg|border|tick)(-|$)/],
-];
-
-const groups: Record<string, Record<string, string>> = Object.fromEntries(
-  groupRules.map(([name]) => [name, {}]),
-);
-
-const ungrouped: Array<string> = [];
-
-for (const [name, value] of vars) {
-  const rule = groupRules.find(([, pattern]) => pattern.test(name));
-
-  if (!rule) {
-    ungrouped.push(name);
-    continue;
-  }
-
-  groups[rule[0]][`--${name}`] = value;
-}
-
-if (ungrouped.length > 0) {
-  throw new Error(
-    `tokens.json: no group for ${ungrouped.map((n) => `--${n}`).join(", ")}. Add a rule to groupRules in scripts/build.ts`,
-  );
-}
 
 fs.writeFileSync(
   path.join(root, "dist/tokens.json"),

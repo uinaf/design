@@ -8,7 +8,6 @@ Setup, `verify`, and the smoke: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```sh
 pnpm run cdn:check               # needs network, outside verify
-pnpm run artifact                # builds the design system artifact into artifact/out/
 ```
 
 - `AGENTS.md` and `CONTRIBUTING.md` need `pnpm exec vp fmt --check`.
@@ -33,7 +32,15 @@ The commit type decides the npm release ([`.releaserc.json`](.releaserc.json)).
 - Renaming the Alchemy stack, the `Guide` id, or `name` orphans the live Worker ([`alchemy.run.ts`](alchemy.run.ts) adopts by tags).
 - Never run `alchemy nuke`: it ignores `RemovalPolicy.retain` and empties the account.
 - Change bindings, vars, and secrets only in `alchemy.run.ts`; a deploy overwrites dashboard and `wrangler secret put` changes.
-- After a merge that changes tokens, patterns, screens, or `artifact/`, republish the artifact with [design-artifact-publish](.agents/skills/design-artifact-publish/SKILL.md).
+
+## Paper
+
+Use [Paper MCP](https://paper.design/docs/mcp) for design work. Discover the `uinaf design system` file in the `uinaf` folder. Keep workspace IDs and snapshots out of git.
+
+- Put alternatives on `explorations`. Promote approved shared work to `foundations`, `patterns` or `screens`. Keep product screens in their own files.
+- After changing tokens, compare each file that uses the shared theme. Save the JSON payload (`{ "tokens": [...] }`) from `get_tokens` outside the checkout. Run `pnpm run paper:tokens <snapshot.json>` per file. Omit the path to print the expected tokens.
+- [Source CSS](src/tokens.css) owns shared values. Review differences before using `create_tokens` or `set_tokens`. Keep aliases and file-local tokens. Read back and compare again.
+- After a pattern or screen ships, update its editable reference. Compare Paper screenshots with the rendered guide at matching widths.
 
 ## Docs
 
