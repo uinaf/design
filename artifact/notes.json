@@ -375,7 +375,7 @@
     "stat": {
       "component": "Stat",
       "group": "Structure",
-      "height": 120
+      "height": 196
     },
     "switch": {
       "component": "Switch",
