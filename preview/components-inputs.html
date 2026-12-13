@@ -8,8 +8,8 @@
 </head><body class="uinaf">
 <div class="u-label">fields — label above, 32px control, quiet focus</div>
 <div class="cols">
-<label class="u-field"><span class="u-label">email</span><input class="u-input" type="email" placeholder="dev@uinaf.dev"><span class="u-help">we reply within a day. usually faster.</span></label>
-<label class="u-field"><span class="u-label">API key</span><input class="u-input" aria-invalid="true" value="uinaf_sk_…9f2"><span class="u-help u-help--error">key expired 2026-07-30. rotate it.</span></label>
+<div class="u-field"><label class="u-label" for="email">email</label><input class="u-input" type="email" placeholder="dev@uinaf.dev" id="email" aria-describedby="email-help"><span class="u-help" id="email-help">we reply within a day. usually faster.</span></div>
+<div class="u-field"><label class="u-label" for="api-key">API key</label><input class="u-input" aria-invalid="true" value="uinaf_sk_…9f2" id="api-key" aria-describedby="api-key-help"><span class="u-help u-help--error" id="api-key-help">key expired 2026-07-30. rotate it.</span></div>
 </div>
 <div class="cols">
 <label class="u-field"><span class="u-label">region</span><select class="u-select"><option>eu-central</option><option>us-east</option><option>ap-south</option></select></label>

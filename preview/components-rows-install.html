@@ -13,8 +13,8 @@
 <hr>
 <div class="u-label">install — .u-install, tabs only for alternate installers</div>
 <div class="u-install" id="inst" style="max-width:560px">
-<div class="u-snip-tabs" role="tablist"><button type="button" role="tab" class="u-snip-tab" aria-selected="true">npm</button><button type="button" role="tab" class="u-snip-tab" aria-selected="false">pnpm</button><button type="button" role="tab" class="u-snip-tab" aria-selected="false">bun</button></div>
-<div class="u-snip"><button type="button" class="u-copy" aria-label="copy command">copy</button><code class="u-snip-pane"><span class="u-prompt">$</span>npm install react-json-logic</code><code class="u-snip-pane" hidden><span class="u-prompt">$</span>pnpm add react-json-logic</code><code class="u-snip-pane" hidden><span class="u-prompt">$</span>bun add react-json-logic</code></div>
+<div class="u-snip-tabs" role="tablist" aria-label="package manager"><button type="button" role="tab" class="u-snip-tab" id="install-npm" aria-controls="cmd-npm" aria-selected="true">npm</button><button type="button" role="tab" class="u-snip-tab" id="install-pnpm" aria-controls="cmd-pnpm" aria-selected="false" tabindex="-1">pnpm</button><button type="button" role="tab" class="u-snip-tab" id="install-bun" aria-controls="cmd-bun" aria-selected="false" tabindex="-1">bun</button></div>
+<div class="u-snip"><button type="button" class="u-copy" aria-label="copy command">copy</button><code class="u-snip-pane" role="tabpanel" id="cmd-npm" aria-labelledby="install-npm" tabindex="0"><span class="u-prompt" aria-hidden="true">$</span>npm install react-json-logic</code><code class="u-snip-pane" role="tabpanel" id="cmd-pnpm" aria-labelledby="install-pnpm" tabindex="0" hidden><span class="u-prompt" aria-hidden="true">$</span>pnpm add react-json-logic</code><code class="u-snip-pane" role="tabpanel" id="cmd-bun" aria-labelledby="install-bun" tabindex="0" hidden><span class="u-prompt" aria-hidden="true">$</span>bun add react-json-logic</code></div>
 </div>
 <p class="u-meta">copy confirms in place for 1.4s. no toast.</p>
 <hr>
@@ -28,8 +28,49 @@
 <div class="row" id="pills"><button type="button" class="u-pill" aria-pressed="true">agents</button><button type="button" class="u-pill" aria-pressed="false">cli</button><button type="button" class="u-pill" aria-pressed="false">macos</button></div>
 <script>
 const r=document.getElementById('inst'),tabs=r.querySelectorAll('.u-snip-tab'),panes=r.querySelectorAll('.u-snip-pane'),cp=r.querySelector('.u-copy');
-tabs.forEach((t,i)=>t.onclick=()=>{tabs.forEach(x=>x.setAttribute('aria-selected',String(x===t)));panes.forEach((p,j)=>p.hidden=j!==i);});
-cp.onclick=async()=>{const pane=[...panes].find(p=>!p.hidden);const cmd=[...pane.childNodes].filter(n=>!n.classList?.contains('u-prompt')).map(n=>n.textContent).join('').trim();try{await navigator.clipboard.writeText(cmd)}catch{return}cp.textContent='copied';cp.dataset.copied='';setTimeout(()=>{cp.textContent='copy';delete cp.dataset.copied},1400);};
+let reset;
+function resetCopy(){
+  clearTimeout(reset);
+  cp.textContent='copy';
+  cp.removeAttribute('data-copied');
+  cp.setAttribute('aria-label','copy command');
+}
+function activate(tab){
+  resetCopy();
+  for(const item of tabs){
+    const selected=item===tab;
+    item.setAttribute('aria-selected',String(selected));
+    item.tabIndex=selected?0:-1;
+    document.getElementById(item.getAttribute('aria-controls')).hidden=!selected;
+  }
+  tab.focus();
+}
+tabs.forEach((tab,i)=>{
+  tab.onclick=()=>activate(tab);
+  tab.onkeydown=e=>{
+    const n=tabs.length;
+    const next={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[e.key];
+    if(next===undefined)return;
+    e.preventDefault();
+    activate(tabs[next]);
+  };
+});
+cp.onclick=async()=>{
+  const pane=[...panes].find(p=>!p.hidden);
+  const cmd=pane.textContent.slice(pane.querySelector('.u-prompt').textContent.length).trim();
+  resetCopy();
+  try{
+    await navigator.clipboard.writeText(cmd);
+    if(pane.hidden)return;
+    cp.textContent='copied';
+    cp.dataset.copied='';
+  }catch{
+    if(pane.hidden)return;
+    cp.textContent='failed';
+  }
+  cp.setAttribute('aria-label',cp.textContent);
+  reset=setTimeout(resetCopy,1400);
+};
 document.getElementById('pills').onclick=e=>{const b=e.target.closest('.u-pill');if(b)b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));};
 </script>
 </body></html>

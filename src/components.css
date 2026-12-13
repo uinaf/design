@@ -217,6 +217,33 @@ dialog.u-overlay:not([open]),
   background: var(--accent);
 }
 
+.u-capacity {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+.u-capacity meter {
+  appearance: none;
+  border: 0;
+  height: 4px;
+  width: 96px;
+  background: var(--neutral-800);
+}
+.u-capacity meter::-webkit-meter-bar {
+  background: var(--neutral-800);
+  border: 0;
+  border-radius: 0;
+}
+.u-capacity meter::-webkit-meter-optimum-value {
+  background: var(--fg-muted);
+}
+.u-capacity meter::-moz-meter-bar {
+  background: var(--fg-muted);
+}
+
 .u-tabs {
   display: flex;
   gap: var(--sp-6);
@@ -520,7 +547,7 @@ dialog.u-overlay:not([open]),
   white-space: pre;
 }
 .u-log .t {
-  color: var(--fg-faint);
+  color: var(--fg-subtle);
 }
 .u-log .lv {
   min-width: 5ch;
@@ -534,6 +561,27 @@ dialog.u-overlay:not([open]),
 }
 .u-log .msg {
   color: var(--fg-muted);
+}
+
+@media (max-width: 639px) {
+  .u-log {
+    padding-inline: var(--sp-2);
+  }
+  .u-log .row {
+    gap: var(--sp-2);
+  }
+  .u-log .t span {
+    display: none;
+  }
+  .u-log .msg {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  .u-log .lv,
+  .u-log .t {
+    flex: none;
+  }
 }
 
 .u-check {
@@ -893,6 +941,9 @@ dialog.u-overlay:not([open]),
 }
 .u-snip-tab + .u-snip-tab {
   border-left: 1px solid var(--border);
+}
+.u-snip-tab:focus-visible {
+  outline-offset: -2px;
 }
 .u-snip-tab:hover {
   color: var(--fg);

@@ -22,6 +22,24 @@ describe("pattern markup", () => {
     expect(bare).toEqual([]);
   });
 
+  it("resolves label, description and control references within each example", () => {
+    const references = ["for", "aria-labelledby", "aria-describedby", "aria-controls"];
+
+    for (const { name, markup } of patterns) {
+      const ids = attributeValues(markup, "id");
+      const targets = references.flatMap((key) => attributeValues(markup, key));
+
+      for (const target of targets) {
+        for (const id of target.split(/\s+/)) {
+          expect(
+            ids.filter((value) => value === id),
+            name,
+          ).toEqual([id]);
+        }
+      }
+    }
+  });
+
   const OWNED =
     /(?:^|[;\s])(color|background(?:-color|-image)?|border(?!-)|border-color|border-radius|box-shadow|font-family|font-size)\s*:\s*([^;]+)/gi;
 
