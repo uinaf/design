@@ -18,12 +18,14 @@ const components = JSON.parse(fs.readFileSync(path.join(root, "dist/components.j
   patterns: Array<Pattern>;
 };
 
-const previews = JSON.parse(fs.readFileSync(path.join(guide, "previews.json"), "utf8")) as Array<{
+export type PreviewEntry = { slug: string; group: string; name: string; subtitle: string };
+
+export type PageEntry = {
   slug: string;
-  group: string;
   name: string;
-  subtitle: string;
-}>;
+  description: string;
+  canvas?: { width: number; height: number };
+};
 
 const write = (relative: string, body: string): void => {
   const target = path.join(guide, relative);
@@ -61,26 +63,21 @@ const patternLinks = (heading: string, classes: Array<string>): string => {
   return `\n**${heading}**\n${items}\n`;
 };
 
-for (const name of fs.readdirSync(path.join(guide, "patterns"))) {
-  if (name.endsWith(".md")) {
-    fs.rmSync(path.join(guide, "patterns", name));
-  }
-}
-
-fs.rmSync(path.join(guide, ".well-known"), { recursive: true, force: true });
-
-for (const name of fs.readdirSync(path.join(guide, "preview"))) {
-  if (name.endsWith(".md")) {
-    fs.rmSync(path.join(guide, "preview", name));
-  }
-}
-
-for (const p of components.patterns) {
-  const markup = `\n\`\`\`html\n${p.markup}\n\`\`\`\n`;
-  const classes = p.classes.length > 0 ? p.classes.join(", ") : "none. this entry is policy";
-  write(
-    `patterns/${p.slug}.md`,
-    `# ${p.name}
+export function writeMachineLayer({
+  previews,
+  pages,
+  templates,
+}: {
+  previews: Array<PreviewEntry>;
+  pages: Array<PageEntry>;
+  templates: Array<PageEntry>;
+}) {
+  for (const p of components.patterns) {
+    const markup = `\n\`\`\`html\n${p.markup}\n\`\`\`\n`;
+    const classes = p.classes.length > 0 ? p.classes.join(", ") : "none. this entry is policy";
+    write(
+      `patterns/${p.slug}.md`,
+      `# ${p.name}
 
 ${p.use}
 
@@ -88,15 +85,15 @@ ${p.use}
 ${bullets("Rules", p.rules)}${bullets("Never", p.never)}${markup}
 Import \`@uinaf/design/css\`, then copy the markup. Full contract: /components.json
 `,
-  );
-}
+    );
+  }
 
-for (const card of previews) {
-  const html = fs.readFileSync(path.join(guide, "preview", `${card.slug}.html`), "utf8");
-  const classes = uClasses(html);
-  write(
-    `preview/${card.slug}.md`,
-    `# ${card.name}
+  for (const card of previews) {
+    const html = fs.readFileSync(path.join(guide, "preview", `${card.slug}.html`), "utf8");
+    const classes = uClasses(html);
+    write(
+      `preview/${card.slug}.md`,
+      `# ${card.name}
 
 ${card.group}${card.subtitle ? ` — ${card.subtitle}` : ""}
 
@@ -104,27 +101,15 @@ Rendered card: /preview/${card.slug}.html
 
 **Classes demonstrated** — ${classList(classes)}
 ${patternLinks("Related patterns", classes)}`,
-  );
-}
-
-const pages = JSON.parse(fs.readFileSync(path.join(guide, "pages.json"), "utf8")) as Array<{
-  slug: string;
-  name: string;
-  description: string;
-}>;
-
-for (const name of fs.readdirSync(path.join(guide, "pages"))) {
-  if (name.endsWith(".md")) {
-    fs.rmSync(path.join(guide, "pages", name));
+    );
   }
-}
 
-for (const page of pages) {
-  const html = fs.readFileSync(path.join(guide, "pages", `${page.slug}.html`), "utf8");
-  const classes = uClasses(html);
-  write(
-    `pages/${page.slug}.md`,
-    `# ${page.name}
+  for (const page of pages) {
+    const html = fs.readFileSync(path.join(guide, "pages", `${page.slug}.html`), "utf8");
+    const classes = uClasses(html);
+    write(
+      `pages/${page.slug}.md`,
+      `# ${page.name}
 
 ${page.description}
 
@@ -139,28 +124,15 @@ ${html.trim()}
 Copy the markup and replace the content. Import \`@uinaf/design/css\` for the
 classes above; take any custom value from /tokens.json.
 `,
-  );
-}
-
-const templates = JSON.parse(fs.readFileSync(path.join(guide, "templates.json"), "utf8")) as Array<{
-  slug: string;
-  name: string;
-  description: string;
-  canvas?: { width: number; height: number };
-}>;
-
-for (const name of fs.readdirSync(path.join(guide, "templates"))) {
-  if (name.endsWith(".md")) {
-    fs.rmSync(path.join(guide, "templates", name));
+    );
   }
-}
 
-for (const template of templates) {
-  const html = fs.readFileSync(path.join(guide, "templates", `${template.slug}.html`), "utf8");
-  const classes = uClasses(html);
-  write(
-    `templates/${template.slug}.md`,
-    `# ${template.name}
+  for (const template of templates) {
+    const html = fs.readFileSync(path.join(guide, "templates", `${template.slug}.html`), "utf8");
+    const classes = uClasses(html);
+    write(
+      `templates/${template.slug}.md`,
+      `# ${template.name}
 
 ${template.description}
 ${
@@ -179,19 +151,19 @@ ${html.trim()}
 Copy the markup and replace the content. Import \`@uinaf/design/css\` for the
 classes above; take any custom value from /tokens.json.
 `,
-  );
-}
+    );
+  }
 
-for (const [source, name] of [
-  ["DESIGN.md", "design"],
-  ["README.md", "readme"],
-] as const) {
-  write(`${name}.md`, fs.readFileSync(path.join(root, source), "utf8"));
-}
+  for (const [source, name] of [
+    ["DESIGN.md", "design"],
+    ["README.md", "readme"],
+  ] as const) {
+    write(`${name}.md`, fs.readFileSync(path.join(root, source), "utf8"));
+  }
 
-write(
-  "index.md",
-  `# uinaf design system
+  write(
+    "index.md",
+    `# uinaf design system
 
 Tokens, CSS primitives, and the pattern contract for uinaf interfaces.
 Machine-readable by design: fetch a pattern instead of writing UI from memory.
@@ -232,11 +204,11 @@ With no bundler, link \`node_modules/@uinaf/design/dist/css/tokens.css\` instead
 
 Berkeley Mono is licensed and loads from cdn.uinaf.dev. Never bundle it.
 `,
-);
+  );
 
-write(
-  "llms.txt",
-  `# uinaf design system
+  write(
+    "llms.txt",
+    `# uinaf design system
 
 > Tokens, CSS primitives, and a ${components.patterns.length}-pattern contract for building uinaf-branded interfaces. Fetch a pattern before writing any component.
 
@@ -273,19 +245,8 @@ ${components.patterns.map((p) => `- [${p.name}](https://design.uinaf.dev/pattern
 
 - [index.md](https://design.uinaf.dev/index.md): the complete guide as Markdown.
 `,
-);
+  );
 
-// SAFETY: deploy identity changes every build; components.json stays byte-identical on a Worker-only deploy.
-write(".well-known/build", `${process.env.GITHUB_SHA ?? "dev"}\n`);
-
-const twins = fs.readdirSync(path.join(guide, "patterns")).filter((f) => f.endsWith(".md")).length;
-const cards = fs.readdirSync(path.join(guide, "preview")).filter((f) => f.endsWith(".md")).length;
-const pageTwins = fs.readdirSync(path.join(guide, "pages")).filter((f) => f.endsWith(".md")).length;
-
-const templateTwins = fs
-  .readdirSync(path.join(guide, "templates"))
-  .filter((f) => f.endsWith(".md")).length;
-
-console.log(
-  `machine layer: ${twins} pattern twins, ${cards} preview twins, ${pageTwins} page twins, ${templateTwins} template twins, llms.txt, index.md`,
-);
+  // SAFETY: deploy identity changes every build; components.json stays byte-identical on a Worker-only deploy.
+  write(".well-known/build", `${process.env.GITHUB_SHA ?? "dev"}\n`);
+}

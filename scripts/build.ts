@@ -6,6 +6,14 @@ import { CDN } from "../src/cdn.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 
+fs.rmSync(path.join(root, "dist"), { recursive: true, force: true });
+
+const icons = path.join(root, "assets/icons");
+
+fs.rmSync(icons, { recursive: true, force: true });
+
+fs.cpSync(path.join(root, "system/assets/icons"), icons, { recursive: true });
+
 fs.mkdirSync(path.join(root, "dist/css"), { recursive: true });
 
 fs.writeFileSync(path.join(root, "dist/css/tokens.css"), css);
@@ -117,8 +125,6 @@ ${p.markup}
 
 const patternsDir = path.join(root, "dist/patterns");
 
-fs.rmSync(patternsDir, { recursive: true, force: true });
-
 fs.mkdirSync(patternsDir, { recursive: true });
 
 let chunks = 0;
@@ -146,8 +152,6 @@ fs.writeFileSync(
 );
 
 const lintOut = path.join(root, "dist/lint");
-
-fs.rmSync(lintOut, { recursive: true, force: true });
 
 await build({
   entryPoints: [path.join(root, "src/lint/cli.ts"), path.join(root, "src/lint/index.ts")],
