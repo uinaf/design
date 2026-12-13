@@ -470,7 +470,7 @@
     {
       "name": "row",
       "classes": [".u-row", ".u-row-head", ".u-row-title", ".u-row-arrow", ".u-row-desc"],
-      "use": "the index primitive: one ruled link per item on projects and thanks",
+      "use": "the index primitive: one ruled link per item on projects",
       "markup": "<a class=\"u-row\" href=\"/projects/slopwake\"><span class=\"u-row-head\"><span class=\"u-row-title\">slopwake</span><span class=\"u-row-arrow\" aria-hidden=\"true\">↗</span></span><span class=\"u-row-desc\">keep your slopshop awake.</span></a>",
       "rules": [
         "hairline above every row; the list closes on the next row or a trailing everything-else row",
