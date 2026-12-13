@@ -533,6 +533,7 @@ dialog.u-overlay:not([open]),
   }
 }
 .u-log {
+  font-family: var(--font-mono);
   font-size: 12px;
   line-height: var(--leading-loose);
   background: var(--neutral-925);
