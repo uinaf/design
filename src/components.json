@@ -8,7 +8,7 @@
       "use": "one-line site-wide notice pinned above the topbar for a deprecation, migration date, or status link",
       "markup": "<div class=\"u-banner\">scheduled maintenance 02:00–03:00 UTC <a href=\"#\">status ↗</a></div>",
       "rules": [
-        "a single centred line, hairline rule underneath, muted at 11px",
+        "one muted 11px line above a hairline. let the message wrap before the link",
         "sits above the topbar and scrolls away with the page"
       ],
       "never": [
@@ -71,7 +71,7 @@
         "SVG for spark/line (data, not decoration); CSS for bars/dots/stack"
       ],
       "never": ["chart junk: legends for one series, fills beyond the rare accent area, glows"],
-      "markup": "<!-- sparkline inside a stat -->\n<div class=\"u-stat\"><span class=\"u-label\">reviews / day</span><span class=\"u-stat-value\">128</span><svg class=\"u-spark\" viewBox=\"0 0 100 28\" preserveAspectRatio=\"none\"><polyline points=\"0,22 14,18 28,20 42,12 56,15 70,8 84,10 100,4\"></polyline></svg></div>\n\n<!-- bars -->\n<div class=\"u-bars\"><i style=\"height:34%\"></i><i style=\"height:52%\"></i><i style=\"height:41%\"></i><i style=\"height:66%\"></i><i data-hot style=\"height:88%\"></i></div>\n\n<!-- line chart with axis and legend -->\n<svg class=\"u-chart\" viewBox=\"0 0 200 100\" preserveAspectRatio=\"none\"><polyline points=\"0,70 40,58 80,62 120,40 160,44 200,26\"></polyline></svg>\n<div class=\"u-axis\"><span>aug 03</span><span>today</span></div>\n<div class=\"u-legend\"><span><i style=\"background:var(--viz-1)\"></i>p50</span><span><i style=\"background:var(--viz-2)\"></i>p95</span></div>\n\n<!-- uptime strip -->\n<div class=\"u-uptime\"><i></i><i></i><i></i><i data-warn></i><i></i><i data-down></i><i></i><i></i></div>\n\n<!-- stacked share bar -->\n<div class=\"u-stack\"><i style=\"width:44%;background:var(--viz-1)\"></i><i style=\"width:26%;background:var(--viz-2)\"></i><i style=\"width:18%;background:var(--viz-3)\"></i><i style=\"width:12%;background:var(--viz-4)\"></i></div>"
+      "markup": "<!-- sparkline inside a stat -->\n<div class=\"u-stat\"><span class=\"u-label\">reviews / day</span><span class=\"u-stat-value\">128</span><svg class=\"u-spark\" viewBox=\"0 0 100 28\" preserveAspectRatio=\"none\"><polyline points=\"0,22 14,18 28,20 42,12 56,15 70,8 84,10 100,4\"></polyline></svg></div>\n\n<!-- bars -->\n<div class=\"u-bars\"><i style=\"height:34%\"></i><i style=\"height:52%\"></i><i style=\"height:41%\"></i><i style=\"height:66%\"></i><i data-hot style=\"height:88%\"></i></div>\n\n<!-- line chart with axis -->\n<svg class=\"u-chart\" viewBox=\"0 0 200 100\" preserveAspectRatio=\"none\"><polyline class=\"line\" points=\"0,70 40,58 80,62 120,40 160,44 200,26\"></polyline></svg>\n<div class=\"u-axis\"><span>aug 03</span><span>today</span></div>\n\n<!-- uptime strip -->\n<div class=\"u-uptime\"><i></i><i></i><i></i><i data-warn></i><i></i><i data-down></i><i></i><i></i></div>\n\n<!-- stacked share bar -->\n<div class=\"u-stack\"><i style=\"width:44%;background:var(--viz-1)\"></i><i style=\"width:26%;background:var(--viz-2)\"></i><i style=\"width:18%;background:var(--viz-3)\"></i><i style=\"width:12%;background:var(--viz-4)\"></i></div>"
     },
     {
       "name": "choice",
@@ -202,9 +202,10 @@
       "rules": [
         "use words, not icons. words are shorter",
         "one danger item max, ruled off with <hr>",
-        "toggle via hidden attribute (css ships [hidden]{display:none})"
+        "set data-align=\"start\" near the left edge. the default anchors to the right",
+        "toggle hidden and aria-expanded together. escape closes the list and returns focus to its button"
       ],
-      "markup": "<div class=\"u-menu\"><button class=\"u-btn u-btn--sm\" id=\"menu-btn\" type=\"button\" aria-haspopup=\"menu\">···</button>\n<div class=\"u-menu-list\" id=\"menu-list\" hidden>\n<button type=\"button\">re-review</button>\n<button type=\"button\">copy link</button>\n<a href=\"#\">open PR ↗</a>\n<hr>\n<button type=\"button\" class=\"danger\">delete run</button>\n</div></div>"
+      "markup": "<div class=\"u-menu\"><button class=\"u-btn u-btn--sm\" id=\"menu-btn\" type=\"button\" aria-label=\"review actions\" aria-controls=\"menu-list\" aria-expanded=\"false\">···</button>\n<div class=\"u-menu-list\" data-align=\"start\" id=\"menu-list\" hidden>\n<button type=\"button\">re-review</button>\n<button type=\"button\">copy link</button>\n<a href=\"#\">open PR ↗</a>\n<hr>\n<button type=\"button\" class=\"danger\">delete run</button>\n</div></div>"
     },
     {
       "name": "micro-label",
@@ -223,10 +224,10 @@
       "use": "confirm destructive actions",
       "rules": [
         "title / body / primary+ghost pair. cancel is a button. no ✕",
-        "overlay click + esc close; toggle via hidden attribute",
-        "the overlay carries `hidden`, and the app toggles it. a copied modal must not cover the page on load"
+        "open with showModal() so focus starts on cancel and stays inside the dialog",
+        "call close() on cancel or overlay click. escape closes natively and focus returns to the opener"
       ],
-      "markup": "<div class=\"u-overlay\" hidden>\n<div class=\"u-modal u-ticks\">\n<h2 class=\"u-modal-title\">uninstall the github app?</h2>\n<p class=\"u-modal-body\">removes the app from all 12 repos. runs are kept 30 days, then deleted. reinstalling restores nothing.</p>\n<div class=\"u-modal-actions\"><button class=\"u-btn u-btn--ghost\" id=\"cancel\" type=\"button\">cancel</button><button class=\"u-btn u-btn--primary\" type=\"button\">uninstall</button></div>\n</div>\n</div>"
+      "markup": "<dialog class=\"u-overlay\" id=\"modal\" aria-labelledby=\"modal-title\" aria-describedby=\"modal-body\">\n<div class=\"u-modal u-ticks\">\n<h2 class=\"u-modal-title\" id=\"modal-title\">uninstall the github app?</h2>\n<p class=\"u-modal-body\" id=\"modal-body\">removes the app from all 12 repos. runs are kept 30 days, then deleted. reinstalling restores nothing.</p>\n<div class=\"u-modal-actions\"><button class=\"u-btn u-btn--ghost\" id=\"cancel\" autofocus type=\"button\">cancel</button><button class=\"u-btn u-btn--primary\" type=\"button\">uninstall</button></div>\n</div></dialog>"
     },
     {
       "name": "notice",
@@ -256,8 +257,11 @@
       "name": "panel-grid",
       "classes": [".u-panel-grid"],
       "use": "panels sharing single hairlines for stat strips, feature grids, and kanban",
-      "markup": "<div class=\"u-panel-grid\" style=\"grid-template-columns:repeat(3,1fr)\">\n<div class=\"u-stat\"><span class=\"u-label\">reviews today</span><span class=\"u-stat-value\">128</span></div>\n<div class=\"u-stat\"><span class=\"u-label\">median turnaround</span><span class=\"u-stat-value\">3m 12s</span></div>\n<div class=\"u-stat\"><span class=\"u-label\">queue</span><span class=\"u-stat-value\">7</span><span class=\"u-stat-note\">PRs waiting</span></div>\n</div>",
-      "rules": ["1px gap over border color = shared hairlines, no double borders"]
+      "markup": "<div class=\"u-panel-grid\" data-stats>\n<div class=\"u-stat\"><span class=\"u-label\">reviews today</span><span class=\"u-stat-value\">128</span></div>\n<div class=\"u-stat\"><span class=\"u-label\">median time</span><span class=\"u-stat-value\">3m 12s</span></div>\n<div class=\"u-stat\"><span class=\"u-label\">queue</span><span class=\"u-stat-value\">7</span><span class=\"u-stat-note\">PRs waiting</span></div>\n</div>",
+      "rules": [
+        "1px gap over border color = shared hairlines, no double borders",
+        "data-stats switches to compact label and value rows in narrow grids. use .u-summary for supporting numbers"
+      ]
     },
     {
       "name": "primitives",
@@ -403,16 +407,17 @@
       "classes": [".u-toolbar"],
       "use": "above tables: search + filter + right-aligned count",
       "rules": ["at most two filters. a third means the table needs a redesign"],
-      "markup": "<div class=\"u-toolbar\">\n<input class=\"u-input\" type=\"search\" placeholder=\"search runs…\">\n<select class=\"u-select\"><option>all repos</option><option>uinaf/agent-plugin-stuff</option><option>uinaf/slopwake</option></select>\n<span class=\"count\">128 runs</span>\n</div>"
+      "markup": "<div class=\"u-toolbar\">\n<input class=\"u-input\" type=\"search\" aria-label=\"search runs\" placeholder=\"search runs…\">\n<select class=\"u-select\" aria-label=\"repository\"><option>all repos</option><option>uinaf/agent-plugin-stuff</option><option>uinaf/slopwake</option></select>\n<span class=\"count\">128 runs</span>\n</div>"
     },
     {
       "name": "tooltip",
       "classes": [".u-tip"],
       "use": "a short clarification on hover or focus, from a data-tip attribute",
-      "markup": "<button type=\"button\" class=\"u-btn u-btn--sm u-tip\" data-tip=\"re-runs against the latest commit\">retry</button>",
+      "markup": "<button type=\"button\" class=\"u-btn u-btn--sm u-tip\" style=\"margin-top:var(--sp-10)\" data-align=\"start\" data-tip=\"re-runs against the latest commit\">retry</button>",
       "rules": [
         "CSS-only: put the text in data-tip, keep it to a few words",
-        "appears on focus-visible too, so it is reachable by keyboard"
+        "appears on focus-visible too, so it is reachable by keyboard",
+        "use data-align=\"start\" or \"end\" at an edge. leave room above the trigger"
       ],
       "never": ["a tooltip carrying information the user needs to complete the task"]
     },
@@ -423,12 +428,13 @@
         ".u-topbar-row",
         ".u-topbar-mark",
         ".u-topbar-nav",
-        ".u-topbar-actions"
+        ".u-topbar-actions",
+        ".u-page-heading"
       ],
       "use": "EVERY product page, dashboard, logged-in view",
-      "markup": "<header class=\"u-topbar\"><div class=\"u-shell-base u-topbar-row\"><a class=\"u-topbar-mark\" aria-label=\"home\" href=\"#\"><img src=\"https://cdn.uinaf.dev/images/webp/uinaf-computer-240w.webp\" alt=\"\"></a><nav class=\"u-topbar-nav\"><a aria-current=\"page\" href=\"#\">overview</a><a href=\"#\">reviews</a><a href=\"#\">repos</a><a href=\"#\">settings</a></nav><div class=\"u-topbar-actions\"><a class=\"u-btn u-btn--sm u-btn--primary\" href=\"#\">new review</a></div></div></header>",
+      "markup": "<header class=\"u-topbar\"><div class=\"u-shell-base u-topbar-row\"><a class=\"u-topbar-mark\" aria-label=\"home\" href=\"#\"><img src=\"https://cdn.uinaf.dev/images/webp/uinaf-computer-240w.webp\" alt=\"\"></a><nav class=\"u-topbar-nav\"><a aria-current=\"page\" href=\"#\">overview</a><a href=\"#\">reviews</a><a href=\"#\">repos</a><a href=\"#\">settings</a></nav></div></header>\n<div class=\"u-shell-base\"><div class=\"u-page-heading\"><h1>overview</h1><div class=\"u-topbar-actions\"><a class=\"u-btn u-btn--sm u-btn--primary\" href=\"#\">new review</a></div></div></div>",
       "rules": [
-        "ONE 56px row: 20px framed mark left, with the product name beside it when the surface has one, plain links right (current brightest), max one small button",
+        "one row, 56px tall on desktop and 48px on phones. mark left, plain links right, current brightest. place the action beside the page title",
         "the row and the content below share the same shell class and gutter",
         "hairline below the row",
         "without a product name the mark stands alone, labelled home",

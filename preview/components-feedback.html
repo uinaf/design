@@ -23,18 +23,17 @@
 <span class="u-progress"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><span>done</span></span>
 </div>
 <p class="u-meta">no bars, no percentages, no spinners. progress is countable or it isn't shown.</p>
-<div class="u-overlay" id="modal" hidden><div class="u-modal u-ticks">
-<h2 class="u-modal-title">uninstall the github app?</h2>
-<p class="u-modal-body">removes it from all 12 repos. reviews are kept 30 days, then deleted. reinstalling restores nothing.</p>
-<div class="u-modal-actions"><button class="u-btn u-btn--ghost" id="cancel" type="button">cancel</button><button class="u-btn u-btn--primary" type="button">uninstall</button></div>
-</div></div>
+<dialog class="u-overlay" id="modal" aria-labelledby="modal-title" aria-describedby="modal-body"><div class="u-modal u-ticks">
+<h2 class="u-modal-title" id="modal-title">uninstall the github app?</h2>
+<p class="u-modal-body" id="modal-body">removes it from all 12 repos. reviews are kept 30 days, then deleted. reinstalling restores nothing.</p>
+<div class="u-modal-actions"><button class="u-btn u-btn--ghost" id="cancel" autofocus type="button">cancel</button><button class="u-btn u-btn--primary" type="button">uninstall</button></div>
+</div></dialog>
 <div class="u-toasts" id="toasts"></div>
 <script>
 const modal=document.getElementById('modal');
-document.getElementById('open-modal').onclick=()=>modal.hidden=false;
-document.getElementById('cancel').onclick=()=>modal.hidden=true;
-modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.hidden=true});
+document.getElementById('open-modal').onclick=()=>modal.showModal();
+document.getElementById('cancel').onclick=()=>modal.close();
+modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
 document.getElementById('save').onclick=()=>{
   const t=document.createElement('div');t.className='u-toast';
   t.innerHTML='<span class="u-dot u-dot--ok"></span>saved.';
