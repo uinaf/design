@@ -1,49 +1,39 @@
 import fs from "node:fs";
 import path from "node:path";
 import { CDN } from "../src/cdn.ts";
+import { writeMachineLayer, type PageEntry, type PreviewEntry } from "./machine-layer.ts";
 
-type CardMeta = {
-  group: string;
-  name: string;
-  subtitle: string;
-};
-
-type PreviewEntry = CardMeta & {
-  slug: string;
-};
+type CardMeta = Omit<PreviewEntry, "slug">;
 
 const root = path.resolve(import.meta.dirname, "..");
+const system = path.join(root, "system");
 const guide = path.join(root, "guide");
-const previewSrc = path.join(root, "preview");
-const previewDest = path.join(guide, "preview");
 
-fs.mkdirSync(guide, { recursive: true });
+fs.rmSync(guide, { recursive: true, force: true });
 
-fs.copyFileSync(path.join(root, "dist/css/tokens.css"), path.join(guide, "tokens.css"));
+fs.mkdirSync(guide);
 
-fs.copyFileSync(path.join(root, "dist/css/components.css"), path.join(guide, "components.css"));
+fs.copyFileSync(path.join(system, "index.html"), path.join(guide, "index.html"));
 
-fs.copyFileSync(path.join(root, "dist/components.json"), path.join(guide, "components.json"));
-
-fs.copyFileSync(path.join(root, "dist/tokens.json"), path.join(guide, "tokens.json"));
+for (const file of [
+  "css/tokens.css",
+  "css/components.css",
+  "components.json",
+  "tokens.json",
+  "patterns",
+]) {
+  fs.cpSync(path.join(root, "dist", file), path.join(guide, path.basename(file)), {
+    recursive: true,
+  });
+}
 
 fs.cpSync(path.join(root, "assets/icons"), path.join(guide, "assets/icons"), { recursive: true });
-
-const patternsDest = path.join(guide, "patterns");
-
-fs.rmSync(patternsDest, { recursive: true, force: true });
-
-fs.cpSync(path.join(root, "dist/patterns"), patternsDest, { recursive: true });
-
-fs.rmSync(previewDest, { recursive: true, force: true });
-
-fs.cpSync(previewSrc, previewDest, { recursive: true });
 
 const parseCard = (html: string, file: string): CardMeta => {
   const m = html.match(/@dsCard\s+group="([^"]+)"\s+name="([^"]+)"(?:\s+subtitle="([^"]*)")?/);
 
   if (!m) {
-    throw new Error(`preview/${file} has no @dsCard group="…" name="…" marker`);
+    throw new Error(`system/preview/${file} has no @dsCard group="…" name="…" marker`);
   }
 
   return { group: m[1], name: m[2], subtitle: m[3] ?? "" };
@@ -97,74 +87,6 @@ const guideBar = (meta: CardMeta): string => {
 `;
 };
 
-const rewritePreviewHtml = (filePath: string): CardMeta => {
-  let html = fs.readFileSync(filePath, "utf8");
-  const meta = parseCard(html, path.basename(filePath));
-
-  html = html.replaceAll(/href="[^"]*tokens\.css[^"]*"/g, 'href="/tokens.css"');
-
-  if (!html.includes('id="guide-chrome"')) {
-    html = html.replace(/<\/head>/i, `${guideChrome}</head>`);
-  }
-
-  if (!html.includes('class="guide-bar"')) {
-    html = html.replace(/<body([^>]*)>/i, `<body$1>\n${guideBar(meta)}`);
-  }
-
-  fs.writeFileSync(filePath, html);
-
-  return meta;
-};
-
-const catalog: Array<PreviewEntry> = [];
-
-for (const name of fs.readdirSync(previewDest).sort()) {
-  if (!name.endsWith(".html")) {
-    continue;
-  }
-
-  const meta = rewritePreviewHtml(path.join(previewDest, name));
-  catalog.push({
-    slug: name.replace(/\.html$/, ""),
-    ...meta,
-  });
-}
-
-fs.writeFileSync(path.join(guide, "previews.json"), `${JSON.stringify(catalog, null, 2)}\n`);
-
-const pagesSrc = path.join(root, "pages");
-const pagesDest = path.join(guide, "pages");
-
-fs.rmSync(pagesDest, { recursive: true, force: true });
-
-fs.cpSync(pagesSrc, pagesDest, { recursive: true });
-
-const pages: Array<{ slug: string; name: string; description: string }> = [];
-
-for (const file of fs.readdirSync(pagesDest).sort()) {
-  if (!file.endsWith(".html")) {
-    continue;
-  }
-
-  const target = path.join(pagesDest, file);
-  const html = fs.readFileSync(target, "utf8");
-  const m = /@page\s+name="([^"]+)"\s+description="([^"]*)"/.exec(html);
-
-  if (!m) {
-    throw new Error(`pages/${file} has no @page marker`);
-  }
-
-  fs.writeFileSync(
-    target,
-    html
-      .replace(/^\s*<!--\s*@page[\s\S]*?-->\s*$\n?/m, "")
-      .replaceAll(/href="[^"]*tokens\.css[^"]*"/g, 'href="/tokens.css"'),
-  );
-  pages.push({ slug: file.replace(/\.html$/, ""), name: m[1], description: m[2] });
-}
-
-fs.writeFileSync(path.join(guide, "pages.json"), `${JSON.stringify(pages, null, 2)}\n`);
-
 const exportFit = (width: number): string => `<style id="export-fit">
   html { background: var(--bg); }
   body.uinaf { margin: 0; zoom: var(--export-fit, 1); }
@@ -180,66 +102,66 @@ const exportFit = (width: number): string => `<style id="export-fit">
 </script>
 `;
 
-type TemplateEntry = {
-  slug: string;
-  name: string;
-  description: string;
-  canvas?: { width: number; height: number };
-};
+const previews: Array<PreviewEntry> = [];
+const pages: Array<PageEntry> = [];
+const templates: Array<PageEntry> = [];
 
-const templatesSrc = path.join(root, "templates");
-const templatesDest = path.join(guide, "templates");
+for (const dir of ["preview", "pages", "templates"]) {
+  fs.mkdirSync(path.join(guide, dir));
 
-fs.rmSync(templatesDest, { recursive: true, force: true });
+  for (const file of fs.globSync("*.html", { cwd: path.join(system, dir) }).sort()) {
+    const slug = path.basename(file, ".html");
+    const source = path.join(system, dir, file);
 
-fs.cpSync(templatesSrc, templatesDest, { recursive: true });
+    let html = fs
+      .readFileSync(source, "utf8")
+      .replaceAll(/href="[^"]*tokens\.css[^"]*"/g, 'href="/tokens.css"');
 
-const templates: Array<TemplateEntry> = [];
+    if (dir === "preview") {
+      const meta = parseCard(html, file);
+      previews.push({ slug, ...meta });
+      html = html
+        .replace(/<\/head>/i, `${guideChrome}</head>`)
+        .replace(/<body([^>]*)>/i, `<body$1>\n${guideBar(meta)}`);
+    } else {
+      const marker = dir === "pages" ? "@page" : "@template";
 
-for (const file of fs.readdirSync(templatesDest).sort()) {
-  if (!file.endsWith(".html")) {
-    continue;
-  }
+      const meta = /<!--\s*(@page|@template)\s+name="([^"]+)"\s+description="([^"]*)"\s*-->/.exec(
+        html,
+      );
 
-  const target = path.join(templatesDest, file);
-  const html = fs.readFileSync(target, "utf8");
-  const m = /@template\s+name="([^"]+)"\s+description="([^"]*)"/.exec(html);
+      if (!meta || meta[1] !== marker) {
+        throw new Error(`${source} needs a ${marker} name="…" description="…" marker`);
+      }
 
-  if (!m) {
-    throw new Error(`templates/${file} has no @template marker`);
-  }
+      html = html.replace(/^\s*<!--\s*@(?:page|template)[\s\S]*?-->\s*$\n?/m, "");
+      const entry: PageEntry = { slug, name: meta[2], description: meta[3] };
 
-  const slug = file.replace(/\.html$/, "");
+      if (dir === "templates" && slug.startsWith("export-")) {
+        const size = /width:\s*(\d+)px;\s*height:\s*(\d+)px/.exec(html);
 
-  let published = html
-    .replace(/^\s*<!--\s*@template[\s\S]*?-->\s*$\n?/m, "")
-    .replaceAll(/href="[^"]*tokens\.css[^"]*"/g, 'href="/tokens.css"');
+        if (!size) {
+          throw new Error(`${source} needs an export width and height in pixels`);
+        }
 
-  let canvas: TemplateEntry["canvas"];
+        entry.canvas = { width: Number(size[1]), height: Number(size[2]) };
+        html = html.replace(/<\/head>/i, `${exportFit(entry.canvas.width)}</head>`);
+      }
 
-  if (slug.startsWith("export-")) {
-    const size = /width:\s*(\d+)px;\s*height:\s*(\d+)px/.exec(published);
-
-    if (!size) {
-      throw new Error(`templates/${file} is an export artboard with no width:…px;height:…px`);
+      const catalog = dir === "pages" ? pages : templates;
+      catalog.push(entry);
     }
 
-    canvas = { width: Number(size[1]), height: Number(size[2]) };
-    published = published.replace(/<\/head>/i, `${exportFit(canvas.width)}</head>`);
+    fs.writeFileSync(path.join(guide, dir, file), html);
   }
-
-  fs.writeFileSync(target, published);
-  const entry: TemplateEntry = { slug, name: m[1], description: m[2] };
-
-  if (canvas) {
-    entry.canvas = canvas;
-  }
-
-  templates.push(entry);
 }
 
-fs.writeFileSync(path.join(guide, "templates.json"), `${JSON.stringify(templates, null, 2)}\n`);
+for (const [name, entries] of Object.entries({ previews, pages, templates })) {
+  fs.writeFileSync(path.join(guide, `${name}.json`), `${JSON.stringify(entries, null, 2)}\n`);
+}
+
+writeMachineLayer({ previews, pages, templates });
 
 console.log(
-  `guide synced (${catalog.length} previews, ${pages.length} pages, ${templates.length} templates)`,
+  `guide synced (${previews.length} previews, ${pages.length} pages, ${templates.length} templates)`,
 );

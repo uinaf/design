@@ -57,11 +57,11 @@ for (const [name, value] of grouped) {
   }
 }
 
-const templatesDir = path.join(root, "templates");
+const templatesDir = path.join(root, "system/templates");
 const templates = fs.readdirSync(templatesDir).filter((f) => f.endsWith(".html"));
 
 if (templates.length === 0) {
-  fail("templates/ has no .html files. Templates are standalone HTML.");
+  fail("system/templates/ has no .html files. Templates are standalone HTML.");
 }
 
 for (const file of templates) {
@@ -69,7 +69,7 @@ for (const file of templates) {
 
   for (const banned of ["<x-dc", "<helmet", "ds-base.js", "support.js", "_ds_bundle"]) {
     if (source.includes(banned)) {
-      fail(`templates/${file} contains ${banned}. Templates are standalone HTML (#31).`);
+      fail(`system/templates/${file} contains ${banned}. Templates are standalone HTML (#31).`);
     }
   }
 }
@@ -84,14 +84,10 @@ const REFERENCE_PAGES = [
 ];
 
 for (const name of REFERENCE_PAGES) {
-  const source = path.join(root, "pages", `${name}.html`);
+  const source = path.join(root, "system/pages", `${name}.html`);
 
   if (!fs.existsSync(source)) {
-    fail(`pages/${name}.html is missing. scripts/smoke-guide.ts and pages.json both name it.`);
-  }
-
-  if (!/@page\s+name="[^"]+"\s+description="[^"]*"/.test(fs.readFileSync(source, "utf8"))) {
-    fail(`pages/${name}.html needs an @page name="…" description="…" marker`);
+    fail(`system/pages/${name}.html is missing.`);
   }
 }
 
@@ -199,14 +195,7 @@ const TRACKER_URL =
 const publicSurfaceFiles = [
   "README.md",
   "DESIGN.md",
-  "guide/index.html",
-  ...["pages", "preview", "templates"].flatMap((dir) =>
-    fs
-      .readdirSync(path.join(root, dir))
-      .filter((file) => file.endsWith(".html"))
-      .sort()
-      .map((file) => path.join(dir, file)),
-  ),
+  ...fs.globSync("system/**/*.html", { cwd: root }),
 ];
 
 for (const rel of publicSurfaceFiles) {

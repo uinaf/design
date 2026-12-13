@@ -31,6 +31,6 @@
 
 - Tokens: [tokens.css](https://design.uinaf.dev/tokens.css)
 - Primitives: [components.css](https://design.uinaf.dev/components.css) and [components.json](https://design.uinaf.dev/components.json)
-- Previews: [design.uinaf.dev](https://design.uinaf.dev) (and `preview/` in the repo)
+- Previews: [design.uinaf.dev](https://design.uinaf.dev) (and `system/preview/` in the repo)
 - Catalog: `https://design.uinaf.dev/llms.txt`
 - Lint: `design-check`

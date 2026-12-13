@@ -5,28 +5,16 @@ import { CDN, cdnUrls } from "../src/cdn";
 
 const root = path.resolve(import.meta.dirname, "..");
 
-const authoredFiles = (): Array<string> => {
-  const files = ["guide/index.html"];
-
-  for (const dir of ["preview", "pages", "templates"]) {
-    for (const file of fs.readdirSync(path.join(root, dir)).sort()) {
-      if (file.endsWith(".html")) {
-        files.push(`${dir}/${file}`);
-      }
-    }
-  }
-
-  return files;
-};
-
 const authored = (): Array<{ file: string; url: string }> =>
-  authoredFiles().flatMap((file) =>
-    [
-      ...fs
-        .readFileSync(path.join(root, file), "utf8")
-        .matchAll(/https:\/\/cdn\.uinaf\.dev[^"')\s]*/g),
-    ].map((m) => ({ file, url: m[0] })),
-  );
+  fs
+    .globSync("system/**/*.html", { cwd: root })
+    .flatMap((file) =>
+      [
+        ...fs
+          .readFileSync(path.join(root, file), "utf8")
+          .matchAll(/https:\/\/cdn\.uinaf\.dev[^"')\s]*/g),
+      ].map((m) => ({ file, url: m[0] })),
+    );
 
 describe("CDN", () => {
   it("points fonts at cdn.uinaf.dev", () => {

@@ -5,12 +5,12 @@ import uinaf, {
 import { defineConfig } from "vite-plus";
 
 const ignorePatterns = [
-  "preview/**",
-  "templates/**",
+  "system/preview/**",
+  "system/templates/**",
+  "system/index.html",
   "guide/**",
   "dist/**",
-  ".handoff-src/**",
-  "system/assets/**",
+  "assets/icons/**",
   "wrangler.toml",
   ".github/**",
   "pnpm-lock.yaml",

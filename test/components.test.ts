@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { readdirSync, readFileSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { attributeValues } from "./attributes.ts";
 
@@ -80,11 +80,10 @@ describe("every class is demonstrated", () => {
 
   const markupCorpus = components.patterns.map((p) => p.markup);
 
-  const htmlFiles = ["preview", "pages", "templates"].flatMap((dir) =>
-    readdirSync(resolve(root, dir))
-      .filter((f) => f.endsWith(".html"))
-      .map((f) => ({ file: `${dir}/${f}`, html: readFileSync(resolve(root, dir, f), "utf8") })),
-  );
+  const htmlFiles = globSync("system/*/*.html", { cwd: root }).map((file) => ({
+    file,
+    html: readFileSync(resolve(root, file), "utf8"),
+  }));
 
   const htmlCorpus = htmlFiles.map((f) => f.html);
 

@@ -3,25 +3,17 @@ import path from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 
 const root = path.resolve(import.meta.dirname, "..");
-const surfaceDirs = ["preview", "pages", "templates"];
-
-const htmlFiles = (): Array<string> =>
-  surfaceDirs.flatMap((dir) =>
-    fs
-      .readdirSync(path.join(root, dir))
-      .sort()
-      .filter((file) => file.endsWith(".html"))
-      .map((file) => `${dir}/${file}`),
-  );
 
 const localRefs = (): Array<{ file: string; ref: string }> =>
-  htmlFiles().flatMap((file) =>
-    [
-      ...fs
-        .readFileSync(path.join(root, file), "utf8")
-        .matchAll(/(?:src|href)="((?!https?:|data:|mailto:|#)[^"]+)"/g),
-    ].map(([, ref]) => ({ file, ref })),
-  );
+  fs
+    .globSync("system/*/*.html", { cwd: root })
+    .flatMap((file) =>
+      [
+        ...fs
+          .readFileSync(path.join(root, file), "utf8")
+          .matchAll(/(?:src|href)="((?!https?:|data:|mailto:|#)[^"]+)"/g),
+      ].map(([, ref]) => ({ file, ref })),
+    );
 
 const shipped = new Set<string>(
   JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).files as Array<string>,
@@ -44,6 +36,6 @@ describe("authored surfaces", () => {
   });
 
   it("keeps the by-url surfaces out of the tarball", () => {
-    expect(surfaceDirs.filter((dir) => shipped.has(dir))).toEqual([]);
+    expect(shipped.has("system")).toBe(false);
   });
 });
