@@ -55,23 +55,35 @@
             <option>mention only</option>
           </select></label
         >
-        <label class="u-field"
-          ><span class="u-label" style="letter-spacing: 0">max inline findings</span
-          ><input class="u-input" type="number" value="10" style="max-width: 120px" /><span
-            class="u-help"
+        <div class="u-field">
+          <label for="max-findings" class="u-label" style="letter-spacing: 0"
+            >max inline findings</label
+          ><input
+            id="max-findings"
+            aria-describedby="max-findings-help"
+            class="u-input"
+            type="number"
+            value="10"
+            style="max-width: 120px"
+          /><span class="u-help" id="max-findings-help"
             >the rest fold into the summary comment.</span
-          ></label
-        >
+          >
+        </div>
       </div>
       <div class="sect">
         <span class="u-label">notifications</span>
-        <label class="u-field"
-          ><span class="u-label" style="letter-spacing: 0">slack webhook URL</span
-          ><input class="u-input" type="url" placeholder="https://hooks.slack.com/…" /><span
-            class="u-help"
+        <div class="u-field">
+          <label for="webhook" class="u-label" style="letter-spacing: 0">slack webhook URL</label
+          ><input
+            id="webhook"
+            aria-describedby="webhook-help"
+            class="u-input"
+            type="url"
+            placeholder="https://hooks.slack.com/…"
+          /><span class="u-help" id="webhook-help"
             >one message per finished review. leave empty for none.</span
-          ></label
-        >
+          >
+        </div>
       </div>
       <div style="display: flex; gap: 12px; margin-top: 32px">
         <button class="u-btn u-btn--primary" type="button" id="save">save</button
@@ -98,7 +110,7 @@
         </div>
       </div>
     </main>
-    <div class="u-toasts" id="toasts"></div>
+    <div class="u-toasts" role="status" aria-atomic="false" id="toasts"></div>
     <script>
       document.getElementById("save").onclick = () => {
         const t = document.createElement("div");

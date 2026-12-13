@@ -223,7 +223,7 @@
 }
 
 .u-code,
-.uinaf :where(code) {
+.uinaf :where(code:not(.u-snip-pane)) {
   font-family: var(--font-mono);
   font-size: 0.95em;
   color: var(--fg-strong);
@@ -525,7 +525,8 @@
 }
 .u-input::placeholder,
 .u-textarea::placeholder {
-  color: var(--fg-faint);
+  color: var(--fg-muted);
+  opacity: 1;
 }
 .u-input:hover,
 .u-select:hover,
@@ -568,6 +569,14 @@
   color: var(--error);
 }
 
+.u-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  white-space: nowrap;
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
 .u-tag {
   display: inline-flex;
   align-items: center;
@@ -777,11 +786,20 @@
 }
 .u-hero-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-3);
   margin-top: var(--sp-2);
 }
 
+@media (max-width: 359px) {
+  .u-hero-actions {
+    gap: var(--sp-2);
+  }
+  .u-hero-actions .u-btn {
+    padding-inline: var(--sp-3);
+  }
+}
 .u-list {
   list-style: none;
   margin: 0;
@@ -865,7 +883,7 @@
   background: var(--accent-soft);
 }
 
-.uinaf :where(pre),
+.uinaf :where(pre:not(.u-log)),
 .u-pre {
   font-family: var(--font-mono);
   font-size: var(--text-sm);

@@ -19,16 +19,17 @@
 <hr>
 <div class="u-label">progress — segment ticks + count. accent = the segment running now</div>
 <div style="display:flex;flex-direction:column;gap:12px">
-<span class="u-progress"><i data-on></i><i data-on></i><i data-live></i><i></i><i></i><span>2/5 units</span></span>
+<span class="u-progress"><i data-on></i><i data-on></i><i data-live></i><i></i><i></i><span>2 of 5 tasks done</span></span>
 <span class="u-progress"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><span>done</span></span>
+<label class="u-capacity">storage <meter min="0" max="100" value="64">64 GB</meter> <span>64 of 100 GB</span></label>
 </div>
-<p class="u-meta">no bars, no percentages, no spinners. progress is countable or it isn't shown.</p>
+<p class="u-meta">count tasks. use a meter for capacity.</p>
 <dialog class="u-overlay" id="modal" aria-labelledby="modal-title" aria-describedby="modal-body"><div class="u-modal u-ticks">
 <h2 class="u-modal-title" id="modal-title">uninstall the github app?</h2>
 <p class="u-modal-body" id="modal-body">removes it from all 12 repos. reviews are kept 30 days, then deleted. reinstalling restores nothing.</p>
 <div class="u-modal-actions"><button class="u-btn u-btn--ghost" id="cancel" autofocus type="button">cancel</button><button class="u-btn u-btn--primary" type="button">uninstall</button></div>
 </div></dialog>
-<div class="u-toasts" id="toasts"></div>
+<div class="u-toasts" role="status" aria-atomic="false" id="toasts"></div>
 <script>
 const modal=document.getElementById('modal');
 document.getElementById('open-modal').onclick=()=>modal.showModal();

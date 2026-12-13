@@ -35,7 +35,7 @@
         ".u-btn--icon"
       ],
       "use": "32px rhythm (26/38 sm/lg), 13px lowercase labels",
-      "markup": "<button type=\"button\" class=\"u-btn u-btn--primary\">save</button>\n<button type=\"button\" class=\"u-btn u-btn--accent\">review</button>\n<button type=\"button\" class=\"u-btn u-btn--ghost\">cancel</button>\n<button type=\"button\" class=\"u-btn u-btn--sm\">retry</button>\n<button type=\"button\" class=\"u-btn u-btn--lg u-btn--primary\">get started</button>\n<button type=\"button\" class=\"u-btn u-btn--icon u-tip\" data-tip=\"re-run\" aria-label=\"re-run\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3\"/></svg></button>",
+      "markup": "<div style=\"display:grid;gap:var(--sp-4)\">\n<div style=\"display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-2)\">\n<button type=\"button\" class=\"u-btn u-btn--primary\">save</button>\n<button type=\"button\" class=\"u-btn u-btn--ghost\">cancel</button>\n</div>\n<div style=\"display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-2)\">\n<button type=\"button\" class=\"u-btn u-btn--sm\">retry</button>\n<button type=\"button\" class=\"u-btn u-btn--accent\">review</button>\n<button type=\"button\" class=\"u-btn u-btn--lg u-btn--primary\">get started</button>\n<button type=\"button\" class=\"u-btn u-btn--icon u-tip\" data-align=\"end\" data-tip=\"re-run\" aria-label=\"re-run\"><svg aria-hidden=\"true\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3\"/></svg></button>\n</div>\n</div>",
       "rules": [
         "hierarchy via fill weight: primary=white fill, secondary=outline, ghost=borderless",
         "default pairing = primary + ghost",
@@ -95,9 +95,10 @@
       "rules": [
         "never wrap code. scroll it",
         "abbreviations in code stay as written (--base flags, url vars)",
-        "highlighting stays neutral; slime may color strings and keywords only"
+        "highlighting stays neutral; slime may color strings and keywords only",
+        "use .u-code-bleed only inside .u-shell-narrow"
       ],
-      "markup": "<p class=\"u-prose\">run <code class=\"u-code\">slopguard doctor --engine codex</code>, or press <kbd class=\"u-kbd\">⌘k</kbd>.</p>\n<pre class=\"u-pre\">slopguard config --engine codex\nslopguard review --mode local --engine codex --prompt &quot;review this change.&quot;</pre>\n<!-- wide block escaping narrow prose -->\n<pre class=\"u-pre u-code-bleed\">slopguard review --mode branch --base origin/main --engine codex --prompt &quot;review this change.&quot;</pre>"
+      "markup": "<div class=\"u-shell-narrow\" style=\"display:flex;flex-direction:column;gap:var(--sp-4)\">\n<p class=\"u-prose\">run <code class=\"u-code\">slopguard doctor</code>, or press <kbd class=\"u-kbd\">⌘k</kbd>.</p>\n<pre class=\"u-pre\">slopguard config --engine codex\nslopguard review --mode local --engine codex --prompt &quot;review this change.&quot;</pre>\n<!-- wide block escaping narrow prose -->\n<pre class=\"u-pre u-code-bleed\">slopguard review --mode branch --base origin/main --engine codex --prompt &quot;review this change.&quot;</pre>\n</div>"
     },
     {
       "name": "def-rows",
@@ -129,10 +130,11 @@
       "name": "field",
       "classes": [".u-field", ".u-input", ".u-select", ".u-textarea", ".u-help", ".u-help--error"],
       "use": "micro-label above a 32px control on a slightly raised fill",
-      "markup": "<label class=\"u-field\"><span class=\"u-label\">email</span><input class=\"u-input\" type=\"email\"><span class=\"u-help\">we reply within a day.</span></label>\n<label class=\"u-field\"><span class=\"u-label\">region</span><select class=\"u-select\"><option>eu-central</option><option>us-east</option></select></label>\n<label class=\"u-field\"><span class=\"u-label\">message</span><textarea class=\"u-textarea\" placeholder=\"what are you building?\"></textarea></label>\n<label class=\"u-field\"><span class=\"u-label\">api key</span><input class=\"u-input\" aria-invalid=\"true\" value=\"uinaf_sk_…9f2\"><span class=\"u-help u-help--error\">key expired 2026-07-30. rotate it.</span></label>",
+      "markup": "<div style=\"display:grid;gap:var(--sp-4)\">\n<div class=\"u-field\"><label class=\"u-label\" for=\"email\">email</label><input class=\"u-input\" type=\"email\" id=\"email\" aria-describedby=\"email-help\"><span class=\"u-help\" id=\"email-help\">we reply within a day.</span></div>\n<label class=\"u-field\"><span class=\"u-label\">region</span><select class=\"u-select\"><option>eu-central</option><option>us-east</option></select></label>\n<label class=\"u-field\"><span class=\"u-label\">message</span><textarea class=\"u-textarea\" placeholder=\"what are you building?\"></textarea></label>\n<div class=\"u-field\"><label class=\"u-label\" for=\"api-key\">API key</label><input class=\"u-input\" aria-invalid=\"true\" value=\"uinaf_sk_…9f2\" id=\"api-key\" aria-describedby=\"api-key-help\"><span class=\"u-help u-help--error\" id=\"api-key-help\">key expired 2026-07-30. rotate it.</span></div>\n</div>",
       "rules": [
         "focus brightens the border. no rings or glow. the caret is accent",
-        "errors: muted red border + one dry sentence"
+        "errors: muted red border + one dry sentence",
+        "use aria-describedby for help and errors. keep the label short"
       ],
       "never": ["error banners", "floating labels"]
     },
@@ -151,7 +153,10 @@
       "name": "hero",
       "classes": [".u-hero", ".u-hero-title", ".u-hero-sub", ".u-hero-actions"],
       "use": "optional kicker → 32px title ≤22ch → one 14px sub ≤46ch → primary+ghost → optional stat strip",
-      "rules": ["the kicker must ADD information (category, status, live stat)"],
+      "rules": [
+        "the kicker must ADD information (category, status, live stat)",
+        "allow actions to wrap as a pair of separate links on narrow screens"
+      ],
       "never": [
         "a kicker that repeats the product name, studio name, or anything in the nav. `UINAF · REVIEW BOT` under a nav that names the product is the canonical failure. no kicker beats a redundant one"
       ],
@@ -161,7 +166,7 @@
       "name": "icons",
       "classes": [],
       "use": "glyphs first. ↗ · ··· ← → and .u-dot cover most needs. when a pattern requires icons, pick from the committed set in assets/icons/: search, copy, download, refresh, file, folder, branch, warning. extend it in the set's idiom with 16-grid stroke SVG, stroke 1.5, square caps, integer/half-px coordinates, currentColor, and no fills",
-      "markup": "<svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><circle cx=\"7\" cy=\"7\" r=\"4.5\"/><path d=\"M10.5 10.5L14 14\"/></svg>",
+      "markup": "<div style=\"display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-4)\">\n<svg role=\"img\" aria-label=\"search\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><circle cx=\"7\" cy=\"7\" r=\"4.5\"></circle><path d=\"M10.5 10.5L14 14\"></path></svg>\n<svg role=\"img\" aria-label=\"copy\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><rect x=\"5.5\" y=\"5.5\" width=\"8\" height=\"8\"></rect><path d=\"M10.5 5.5V2.5H2.5v8h3\"></path></svg>\n<svg role=\"img\" aria-label=\"download\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M8 2v8M4.5 6.5L8 10l3.5-3.5M2.5 13.5h11\"></path></svg>\n<svg role=\"img\" aria-label=\"refresh\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3\"></path></svg>\n<svg role=\"img\" aria-label=\"file\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M9.5 1.5h-6v13h9V5z\"></path><path d=\"M9.5 1.5V5H13\"></path></svg>\n<svg role=\"img\" aria-label=\"folder\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M1.5 3.5h5l1.5 2h6.5v8h-13z\"></path></svg>\n<svg role=\"img\" aria-label=\"branch\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><circle cx=\"4\" cy=\"3.5\" r=\"1.75\"></circle><circle cx=\"4\" cy=\"12.5\" r=\"1.75\"></circle><circle cx=\"12\" cy=\"3.5\" r=\"1.75\"></circle><path d=\"M4 5.25v5.5M12 5.25V7c0 1.5-1 2.5-2.5 2.5H6.5\"></path></svg>\n<svg role=\"img\" aria-label=\"warning\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M8 1.5L15 14H1z\"></path><path d=\"M8 6v4\"></path><circle cx=\"8\" cy=\"12\" r=\"0.5\"></circle></svg>\n</div>",
       "rules": [
         "the set is original work licensed with the repo. no third-party attribution needed",
         "never import an icon library or paste from third-party sets (lucide/feather/heroicons/geist). extend the committed set in its idiom",
@@ -192,8 +197,11 @@
       "name": "log",
       "classes": [".u-log"],
       "use": "faint timestamps, leveled rows",
-      "rules": ["the level word takes the color. never the message"],
-      "markup": "<pre class=\"u-log\" style=\"max-width:680px\"><span class=\"row\"><span class=\"t\">14:02:11.402</span><span class=\"lv\">info</span><span class=\"msg\">sandbox warm · pool=3 t=210ms</span></span>\n<span class=\"row\"><span class=\"t\">14:02:11.688</span><span class=\"lv\">info</span><span class=\"msg\">clone uinaf/agent-plugin-stuff#512 @ 9c41f2e</span></span>\n<span class=\"row\" data-warn><span class=\"t\">14:02:14.010</span><span class=\"lv\">warn</span><span class=\"msg\">github rate remaining=41 · backing off 2s</span></span>\n<span class=\"row\"><span class=\"t\">14:02:19.334</span><span class=\"lv\">info</span><span class=\"msg\">build ok · 3.2s</span></span>\n<span class=\"row\" data-err><span class=\"t\">14:02:24.902</span><span class=\"lv\">error</span><span class=\"msg\">test FAIL webhook_dedupe_test.go:88 · retry scheduled</span></span></pre>"
+      "rules": [
+        "the level word takes the color. never the message",
+        "on phones show seconds and wrap messages under their own column. retain milliseconds in the time element"
+      ],
+      "markup": "<pre class=\"u-log\" style=\"max-width:680px\"><span class=\"row\"><time class=\"t\" datetime=\"14:02:11.402\" title=\"14:02:11.402\">14:02:11<span>.402</span></time><span class=\"lv\">info</span><span class=\"msg\">sandbox warm · pool=3 t=210ms</span></span><span class=\"row\"><time class=\"t\" datetime=\"14:02:11.688\" title=\"14:02:11.688\">14:02:11<span>.688</span></time><span class=\"lv\">info</span><span class=\"msg\">clone uinaf/agent-plugin-stuff#512 @ 9c41f2e</span></span><span class=\"row\" data-warn><time class=\"t\" datetime=\"14:02:14.010\" title=\"14:02:14.010\">14:02:14<span>.010</span></time><span class=\"lv\">warn</span><span class=\"msg\">github rate remaining=41 · backing off 2s</span></span><span class=\"row\"><time class=\"t\" datetime=\"14:02:19.334\" title=\"14:02:19.334\">14:02:19<span>.334</span></time><span class=\"lv\">info</span><span class=\"msg\">build ok · 3.2s</span></span><span class=\"row\" data-err><time class=\"t\" datetime=\"14:02:24.902\" title=\"14:02:24.902\">14:02:24<span>.902</span></time><span class=\"lv\">error</span><span class=\"msg\">test FAIL webhook_dedupe_test.go:88 · retry scheduled</span></span></pre>"
     },
     {
       "name": "menu",
@@ -210,8 +218,8 @@
     {
       "name": "micro-label",
       "classes": [".u-label", ".u-label--accent", ".u-meta"],
-      "use": "THE hierarchy device: kicks off sections, heads tables, labels fields, captions stats",
-      "markup": "<span class=\"u-label\">recent reviews</span>\n<span class=\"u-label u-label--accent\">new</span>\n<span class=\"u-meta\">128 runs</span>",
+      "use": "tracked column names and markers. use a lowercase title with a muted count for working lists",
+      "markup": "<div style=\"display:flex;align-items:baseline;gap:var(--sp-2)\"><h2 style=\"font-size:var(--text-base);margin:0\">recent reviews</h2><span class=\"u-meta\">128 runs</span></div>\n<div style=\"display:flex;justify-content:space-between;margin-top:var(--sp-4)\"><span class=\"u-label\">repository</span><span class=\"u-label u-label--accent\">live</span></div>",
       "rules": [
         "11px uppercase, tracked, and dim. the only uppercase besides abbreviations",
         "fix weak hierarchy with a micro-label + space, never with size"
@@ -272,11 +280,14 @@
     },
     {
       "name": "progress",
-      "classes": [".u-progress"],
-      "use": "segment ticks + `2/5` count",
-      "rules": ["filled=neutral, accent=the segment running NOW"],
-      "never": ["bars, percentages, or spinners. progress is countable or it isn't shown"],
-      "markup": "<span class=\"u-progress\"><i data-on></i><i data-on></i><i data-live></i><i></i><i></i><span>2/5 units</span></span>"
+      "classes": [".u-progress", ".u-capacity"],
+      "use": "count completed tasks with segments. show bounded quantities with a labelled meter",
+      "rules": [
+        "filled=neutral, accent=the segment running NOW",
+        "give capacity a visible value, limit and unit. reserve the accent for active work"
+      ],
+      "never": ["percentages, spinners or continuous bars for task progress"],
+      "markup": "<div style=\"display:grid;gap:var(--sp-4);justify-items:start\">\n<span class=\"u-progress\"><i data-on></i><i data-on></i><i data-live></i><i></i><i></i><span>2 of 5 tasks done</span></span>\n<label class=\"u-capacity\">storage <meter min=\"0\" max=\"100\" value=\"64\">64 GB</meter> <span>64 of 100 GB</span></label>\n</div>"
     },
     {
       "name": "prose",
@@ -300,11 +311,11 @@
       "classes": [".u-shell-narrow", ".u-shell-base", ".u-shell-wide"],
       "use": "narrow 40rem (default for prose, detail, and indexes) · base 48rem (data-dense: tables, dashboards, and the banded homepage) · wide 72rem (rare) · one product = one width",
       "rules": [
-        "if unsure, narrow",
+        "choose one width for header and main. use the narrow or wide alternative on both when needed",
         "never widen a shell to fit one element",
         "one product = one width: every page keeps the same shell; a data-dense view may step UP to base, but a detail page never shrinks below its index/home"
       ],
-      "markup": "<header class=\"u-topbar\"><div class=\"u-shell-base u-topbar-row\"><a class=\"u-topbar-mark\" aria-label=\"home\" href=\"#\"><img src=\"https://cdn.uinaf.dev/images/webp/uinaf-computer-240w.webp\" alt=\"\"></a><nav class=\"u-topbar-nav\"><a aria-current=\"page\" href=\"#\">overview</a></nav></div></header>\n<main class=\"u-shell-base\"><h1>overview</h1></main>\n\n<!-- prose/detail/index default -->\n<main class=\"u-shell-narrow\"><h1>about</h1></main>\n<!-- rare: dashboards -->\n<main class=\"u-shell-wide\"><h1>fleet</h1></main>"
+      "markup": "<header class=\"u-topbar\"><div class=\"u-shell-base u-topbar-row\"><a class=\"u-topbar-mark\" aria-label=\"home\" href=\"#\"><img src=\"https://cdn.uinaf.dev/images/webp/uinaf-computer-240w.webp\" alt=\"\"></a><nav class=\"u-topbar-nav\"><a aria-current=\"page\" href=\"#\">overview</a></nav></div></header>\n<main class=\"u-shell-base\"><div class=\"u-page-heading\"><h1>overview</h1><span class=\"u-meta\">updated 2m ago</span></div></main>\n<template id=\"prose-shell\"><div class=\"u-shell-narrow\"><h1>about</h1></div></template>\n<template id=\"dashboard-shell\"><div class=\"u-shell-wide\"><h1>fleet</h1></div></template>"
     },
     {
       "name": "site-header",
@@ -329,7 +340,7 @@
       "name": "stat",
       "classes": [".u-stat", ".u-stat-value", ".u-stat-note", ".u-summary"],
       "use": "use a stat for a focal number or a compact summary above a working list",
-      "markup": "<div class=\"u-stat\"><span class=\"u-label\">queue</span><span class=\"u-stat-value\">7</span><span class=\"u-stat-note\">PRs waiting</span></div>\n<dl class=\"u-summary\"><div><dt>reviews today</dt><dd>128</dd></div><div><dt>queued</dt><dd>7</dd></div></dl>",
+      "markup": "<div style=\"display:grid;gap:var(--sp-4)\">\n<div class=\"u-stat\"><span class=\"u-label\">queue</span><span class=\"u-stat-value\">7</span><span class=\"u-stat-note\">PRs waiting</span></div>\n<dl class=\"u-summary\"><div><dt>reviews today</dt><dd>128</dd></div><div><dt>median time</dt><dd>3m 12s</dd></div></dl>\n</div>",
       "rules": [
         "use a dl.u-summary with one div per dt/dd pair for supporting metrics",
         "standalone stat values are 24px",
@@ -350,7 +361,7 @@
       "use": "micro-label headers, hairline rules, numerics right (data-num)",
       "rules": ["first column brightest", "row hover = subtle bg; selected = accent-soft tint"],
       "never": ["zebra stripes", "heavy grid lines"],
-      "markup": "<table class=\"u-table\">\n  <thead><tr><th>service</th><th>status</th><th data-num>p99</th></tr></thead>\n  <tbody>\n    <tr><td>gateway</td><td><i class=\"u-dot u-dot--live\"></i>live</td><td data-num>41ms</td></tr>\n    <tr data-selected=\"\"><td>queue</td><td><i class=\"u-dot u-dot--ok\"></i>ok</td><td data-num>8ms</td></tr>\n    <tr><td>relay</td><td><i class=\"u-dot\"></i>idle</td><td data-num>—</td></tr>\n  </tbody>\n</table>"
+      "markup": "<table class=\"u-table\">\n  <thead><tr><th>service</th><th>status</th><th data-num>p99</th></tr></thead>\n  <tbody>\n    <tr><td>gateway</td><td><span class=\"u-status\"><i class=\"u-dot u-dot--live\"></i>live</span></td><td data-num>41ms</td></tr>\n    <tr data-selected=\"\"><td>queue</td><td><span class=\"u-status\"><i class=\"u-dot u-dot--ok\"></i>ok</span></td><td data-num>8ms</td></tr>\n    <tr><td>relay</td><td><span class=\"u-status\"><i class=\"u-dot\"></i>idle</span></td><td data-num>—</td></tr>\n  </tbody>\n</table>"
     },
     {
       "name": "tabs",
@@ -367,11 +378,13 @@
         ".u-dot--ok",
         ".u-dot--warn",
         ".u-dot--error",
-        ".u-dot--live"
+        ".u-dot--live",
+        ".u-status"
       ],
       "use": "status = a small muted dot + a lowercase word",
-      "markup": "<span class=\"u-tag\"><span class=\"u-dot u-dot--ok\"></span>pass</span>\n<span class=\"u-tag\"><span class=\"u-dot u-dot--warn\"></span>flaky</span>\n<span class=\"u-tag\"><span class=\"u-dot u-dot--error\"></span>fail</span>\n<span class=\"u-tag\"><span class=\"u-dot u-dot--live\"></span>running</span>",
+      "markup": "<div style=\"display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-2);column-gap:var(--sp-4)\">\n<span class=\"u-status\"><span class=\"u-dot u-dot--ok\"></span>pass</span>\n<span class=\"u-status\"><span class=\"u-dot u-dot--warn\"></span>flaky</span>\n<span class=\"u-status\"><span class=\"u-dot u-dot--error\"></span>fail</span>\n<span class=\"u-status\"><span class=\"u-dot u-dot--live\"></span>running</span>\n<span class=\"u-tag\">CLI</span>\n</div>",
       "rules": [
+        "use an unboxed .u-status for repeated states. reserve .u-tag for standalone labels",
         "tags stay bordered. a filled tag would outrank the buttons",
         "--live glows accent: reserve for genuinely live things"
       ],
@@ -399,8 +412,12 @@
       "name": "toast",
       "classes": [".u-toasts", ".u-toast"],
       "use": "bottom right, dot + dry past-tense line",
-      "rules": ["gone in 3s, max 3 stacked", "past tense: `saved.` not `saving your changes!`"],
-      "markup": "<div class=\"u-toasts\">\n<div class=\"u-toast\"><span class=\"u-dot u-dot--ok\"></span>saved.</div>\n</div>"
+      "rules": [
+        "gone in 3s, max 3 stacked",
+        "past tense: `saved.` not `saving your changes!`",
+        "mount the empty status region first. leave actionable errors beside the failed operation"
+      ],
+      "markup": "<div class=\"u-toasts\" role=\"status\" aria-atomic=\"false\">\n<div class=\"u-toast\"><span class=\"u-dot u-dot--ok\"></span>saved.</div>\n</div>"
     },
     {
       "name": "toolbar",
@@ -473,11 +490,11 @@
         ".u-copy"
       ],
       "use": "one canonical install command, with package-manager tabs when there are several",
-      "markup": "<div class=\"u-install\"><div class=\"u-snip-tabs\" role=\"tablist\"><button type=\"button\" role=\"tab\" class=\"u-snip-tab\" aria-selected=\"true\">npm</button><button type=\"button\" role=\"tab\" class=\"u-snip-tab\" aria-selected=\"false\">pnpm</button></div><div class=\"u-snip\"><button type=\"button\" class=\"u-copy\" aria-label=\"copy command\">copy</button><code class=\"u-snip-pane\"><span class=\"u-prompt\">$</span>npm install react-json-logic</code><code class=\"u-snip-pane\" hidden><span class=\"u-prompt\">$</span>pnpm add react-json-logic</code></div></div>",
+      "markup": "<div class=\"u-install\"><div class=\"u-snip-tabs\" role=\"tablist\" aria-label=\"package manager\"><button type=\"button\" role=\"tab\" class=\"u-snip-tab\" id=\"install-npm\" aria-controls=\"cmd-npm\" aria-selected=\"true\">npm</button><button type=\"button\" role=\"tab\" class=\"u-snip-tab\" id=\"install-pnpm\" aria-controls=\"cmd-pnpm\" aria-selected=\"false\" tabindex=\"-1\">pnpm</button></div><div class=\"u-snip\"><button type=\"button\" class=\"u-copy\" aria-label=\"copy command\">copy</button><code class=\"u-snip-pane\" role=\"tabpanel\" id=\"cmd-npm\" aria-labelledby=\"install-npm\" tabindex=\"0\"><span class=\"u-prompt\" aria-hidden=\"true\">$</span>npm install react-json-logic</code><code class=\"u-snip-pane\" role=\"tabpanel\" id=\"cmd-pnpm\" aria-labelledby=\"install-pnpm\" tabindex=\"0\" hidden><span class=\"u-prompt\" aria-hidden=\"true\">$</span>pnpm add react-json-logic</code></div></div>",
       "rules": [
-        "one line per tab, no prompt in the copied text",
+        "one command per tab. allow visual wrapping and copy the complete command without the prompt",
         "copy confirms in place: the label reads copied for 1.4s, border goes ok",
-        "the package ships no script: a tab sets aria-selected and unhides only its own pane; copy writes the visible pane's text without the u-prompt and sets data-copied for the ok border"
+        "the package ships no script. use left/right arrows, home and end to focus and select tabs. keep only the selected tab in the tab order and show its linked panel"
       ],
       "never": ["a toast for copy", "tabs for anything but alternate installers"]
     },
