@@ -320,7 +320,7 @@
     {
       "name": "site-header",
       "classes": [".u-link-plain"],
-      "use": "uinaf.dev subpages ONLY: a 24px framed mark plus uinaf, 48px above the page title. no nav row; the footer carries the links. the homepage uses the topbar",
+      "use": "standalone pages without navigation: a 24px framed mark plus the name, 48px above the page title. use the topbar for uinaf.dev",
       "rules": ["the page title outranks the chrome"],
       "never": ["on product pages. that's what the topbar is for"],
       "markup": "<a class=\"u-link-plain\" href=\"#\" style=\"display:inline-flex;align-items:center;gap:var(--sp-2)\"><img src=\"https://cdn.uinaf.dev/images/uinaf-computer.png\" width=\"24\" height=\"24\" alt=\"\" style=\"display:block;border-width:1px;border-style:solid;border-color:var(--border)\"><span style=\"color:var(--fg)\">uinaf</span></a>\n<h1 style=\"margin-top:var(--sp-12)\">projects</h1>"
@@ -470,7 +470,7 @@
     {
       "name": "row",
       "classes": [".u-row", ".u-row-head", ".u-row-title", ".u-row-arrow", ".u-row-desc"],
-      "use": "the index primitive: one ruled link per item on projects and thanks",
+      "use": "the index primitive: one ruled link per item on projects",
       "markup": "<a class=\"u-row\" href=\"/projects/slopwake\"><span class=\"u-row-head\"><span class=\"u-row-title\">slopwake</span><span class=\"u-row-arrow\" aria-hidden=\"true\">↗</span></span><span class=\"u-row-desc\">keep your slopshop awake.</span></a>",
       "rules": [
         "hairline above every row; the list closes on the next row or a trailing everything-else row",
