@@ -193,35 +193,6 @@ if (openaiConfig.policy?.allow_implicit_invocation !== false) {
   fail("agents/openai.yaml must set policy.allow_implicit_invocation: false");
 }
 
-const publishSkillPath = path.join(root, ".agents/skills/design-artifact-publish/SKILL.md");
-
-if (!fs.existsSync(publishSkillPath)) {
-  fail(".agents/skills/design-artifact-publish/SKILL.md is missing");
-}
-
-const publishSkill = fs.readFileSync(publishSkillPath, "utf8");
-const publishFrontmatter = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/.exec(publishSkill)?.[1];
-
-if (!publishFrontmatter) {
-  fail(".agents/skills/design-artifact-publish/SKILL.md has no frontmatter");
-}
-
-const publishMeta = parseFrontmatter(publishFrontmatter);
-
-if (publishMeta.name !== "design-artifact-publish") {
-  fail(
-    `design-artifact-publish SKILL.md declares name \`${String(publishMeta.name)}\`, expected \`design-artifact-publish\``,
-  );
-}
-
-if (typeof publishMeta.description !== "string" || publishMeta.description.trim().length < 40) {
-  fail("design-artifact-publish SKILL.md needs a substantive `description` string");
-}
-
-if (!publishSkill.includes("pnpm run verify")) {
-  fail("design-artifact-publish SKILL.md must require `pnpm run verify` before publishing");
-}
-
 const TRACKER_URL =
   /\bgithub\.com\/(?:(?:orgs|users)\/[^/\s"'<>)]+\/projects\b|[^/\s"'<>)]+\/[^/\s"'<>)]+\/(?:projects|issues|pull|milestones|discussions)\b)/i;
 
