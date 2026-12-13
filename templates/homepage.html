@@ -1,190 +1,87 @@
 <!doctype html>
-<!-- @template name="uinaf.dev homepage" description="Studio homepage with a centered illustration, contact link and three selected projects." -->
+<!-- @template name="uinaf.dev homepage" description="Centered studio illustration and selected projects." -->
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>uinaf — uinaf.dev homepage</title>
 <link rel="stylesheet" href="../dist/css/tokens.css">
 <style>
-  body, .intro p {margin:0}
-  body {background:var(--bg)}
-
-  .studio {
-    width: min(872px, 100% - 40px);
-    margin-inline: auto;
-    --paper: #efece0;
-    --ink: #bcb9ae;
-    color: var(--ink);
-  }
-  .studio .u-topbar-row {
-    height: 62px;
-    border-bottom: 1px solid var(--border);
-  }
-  .studio .u-topbar-mark {
-    font-size: 16px;
-    color: var(--paper);
-  }
-  .studio .u-topbar-nav a {
-    color: var(--ink);
-    font-size: 13px;
-  }
-  .studio .u-topbar-nav a:hover {
-    color: var(--paper);
-  }
-  .intro {
-    display: flex;
-    align-items: center;
-    flex-direction: column;
-    text-align: center;
-    padding: 40px 0 40px;
-  }
-  .intro img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  .intro .u-ticks {
-    width: min(100%, 312px);
-  }
-  .intro h1 {
-    font-size: 40px;
-    line-height: 46px;
-    font-weight: 400;
-    letter-spacing: -0.04em;
-    color: var(--paper);
-    margin: 32px 0 20px;
-  }
-  .intro p {
-    text-wrap: balance;
-    font-size: 16px;
-    line-height: 25px;
-    letter-spacing: -0.01em;
-  }
-  .intro .u-btn {
-    margin-top: 32px;
-    height: 40px;
-    padding-inline: 16px;
-  }
-  .intro .u-btn:not(:hover) {
-    background: var(--paper);
-    border-color: var(--paper);
-  }
-  .selection {
-    border-top: 1px solid var(--border-hover);
-    padding-bottom: 48px;
-    font-size: 13px;
-    line-height: 20px;
-  }
-  .selection header,
-  .selection strong {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .selection header {
-    height: 54px;
-  }
-  .selection h2 {
-    font: inherit;
-    margin: 0;
-  }
-  .selection a {
-    text-decoration: none;
-  }
-  .selection header a {
-    color: var(--accent);
-  }
-  .selection header a:hover {
-    text-decoration: underline;
-  }
-  .picks {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 28px;
-  }
-  .picks a {
-    text-wrap: balance;
-    border-top: 1px solid var(--border);
-    padding: 14px 0;
-    color: var(--fg-muted);
-    transition: border-color var(--duration-fast);
-  }
-  .picks strong {
-    font-size: 16px;
-    line-height: 24px;
-    font-weight: 400;
-    letter-spacing: -0.02em;
-    color: var(--paper);
-    margin-bottom: 10px;
-  }
-  .picks strong span {
-    font-size: 16px;
-    color: var(--fg-muted);
-  }
-  .picks a:is(:hover, :focus-visible) {
-    border-color: var(--border-hover);
-  }
-  .picks a:is(:hover, :focus-visible) span {
-    color: var(--accent);
-  }
-  @media (max-width: 767px) {
-    .intro {
-      padding: 28px 0 40px;
-    }
-    .intro .u-ticks {
-      width: min(100%, 262px);
-    }
-    .intro h1 {
-      font-size: 24px;
-      line-height: 1.23;
-      margin: 28px 0 20px;
-    }
-    .intro p {
-      font-size: 14px;
-      line-height: 22px;
-    }
-    .intro p span {
-      display: none;
-    }
-    .intro .u-btn {
-      margin-top: 28px;
-    }
-    .picks {
-      grid-template-columns: 1fr;
-      gap: 0;
-    }
-    .picks strong {
-      margin-bottom: 4px;
-    }
-  }
-  @media (max-width: 329px) {
-    .intro h1 {
-      font-size: 20px;
-    }
-  }
+* {box-sizing:border-box}
+body, h1, h2, p {margin:0}
+a {color:inherit}
+.studio-site { --paper: #efece0; --ink: #bcb9b0; --rule: #32322f; --quiet: #999892; color: var(--ink); background: var(--bg); font: 13px/20px var(--font-mono); margin: 0px; }
+.studio { width: min(872px, 100% - 40px); margin-inline: auto; }
+.studio :is(a, button) { transition: color var(--duration-fast); cursor: pointer; }
+.studio a { text-decoration: none; }
+.studio a:not(.u-btn):hover, .studio button:hover { color: var(--accent); }
+.studio .u-topbar-row { height: 60px; border-bottom: 1px solid var(--rule); }
+.studio .u-topbar-mark { font-size: 16px; color: var(--paper); letter-spacing: -0.04em; }
+.studio .u-topbar-nav { gap: 32px; }
+.studio .u-topbar-nav a { font-size: 13px; color: var(--ink); }
+.github-short { display: none; }
+.studio-footer, .between, .trail, .snippet-options, .snippet { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.studio-footer { flex-wrap: wrap; gap: 8px; margin-top: 48px; border-top: 1px solid var(--rule); padding: 20px 0px 32px; font-size: 11px; color: var(--quiet); }
+.intro { display: flex; align-items: center; flex-direction: column; text-align: center; padding: 24px 0px 28px; }
+.intro .u-ticks { width: min(100%, 260px); }
+.intro img { display: block; width: 100%; height: auto; }
+.intro h1, .directory h1, .project-detail h1 { font-size: 32px; letter-spacing: -0.04em; line-height: 40px; color: var(--paper); font-weight: 400; margin: 0px; }
+.intro h1 { font-size: 40px; line-height: 44px; margin: 24px 0px 16px; }
+.intro p, .pitch { font-size: 16px; line-height: 24px; letter-spacing: -0.01em; text-wrap: balance; margin: 0px; }
+.intro .u-btn { margin-top: 20px; height: 38px; padding-inline: 16px; }
+.intro .u-btn:not(:hover) { background: var(--paper); border-color: var(--paper); }
+.selection, .project-list { border-top: 1px solid var(--border-hover); }
+.selection header { padding: 14px 0px; }
+.selection h2 { margin: 0px; font: inherit; }
+.source { color: var(--accent); white-space: nowrap; }
+.source:hover { text-decoration: underline; }
+.project-row { display: grid; grid-template-columns: 192px 1fr 96px 16px; align-items: baseline; gap: 24px; padding-block: 20px; border-bottom: 1px solid var(--rule); color: var(--paper); }
+.selection .project-row { border-top: 1px solid var(--rule); border-bottom: 0px; }
+.project-name, .project-block > h2 { font-size: 16px; line-height: 22px; letter-spacing: -0.025em; color: var(--paper); font-weight: 400; margin: 0px; }
+.project-desc { color: var(--ink); text-wrap: pretty; }
+.project-kind, .project-arrow, .trail, .install-note, .more-projects { color: var(--quiet); }
+.project-kind, .trail, .install-note, .more-projects { font-size: 11px; }
+.project-arrow { text-align: right; font-size: 16px; }
+.project-row:is(:hover, :focus-visible) :is(.project-name, .project-arrow) { color: var(--accent); }
+@media (max-width: 830px) {
+.project-row { grid-template-columns: 172px 1fr 16px; gap: 16px; }
+.project-kind { display: none; }
+}
+@media (max-width: 650px) {
+.github-short { display: inline; }
+.github-long { display: none; }
+.studio .u-topbar-nav { gap: 20px; }
+.intro .u-ticks { width: min(100%, 228px); }
+.intro h1 { font-size: 24px; line-height: 30px; }
+.intro p { font-size: 13px; line-height: 20px; }
+.project-row { grid-template-columns: 1fr 16px; gap: 6px 12px; padding: 14px 0px 16px; }
+.project-desc { grid-area: 2 / 1 / 3 / 3; }
+.project-arrow { grid-area: 1 / 2; }
+.studio-footer { margin-top: 36px; }
+}
+@media (max-width: 330px) {
+.intro h1 { font-size: 20px; }
+}
 </style>
 </head>
-<body class="uinaf">
-<header class="studio"><div class="u-topbar-row">
-<a href="https://uinaf.dev/" class="u-topbar-mark"><img src="https://cdn.uinaf.dev/images/webp/uinaf-computer-240w.webp" alt=""><span>uinaf</span></a>
-<nav class="u-topbar-nav"><a href="https://uinaf.dev/projects">projects</a><a href="https://github.com/uinaf">gh&nbsp;↗</a></nav>
-</div></header>
+<body class="studio-site">
+<header class="studio">
+<div class="u-topbar-row"><a href="https://uinaf.dev/" class="u-topbar-mark"><img src="https://cdn.uinaf.dev/images/webp/uinaf-computer-240w.webp" alt="" width="240" height="240" loading="eager" decoding="auto" fetchpriority="high"><span>uinaf</span></a>
+<nav class="u-topbar-nav"><a href="https://uinaf.dev/projects">projects</a><a href="https://github.com/uinaf" target="_blank" rel="noreferrer"><span class="github-long">github</span><span class="github-short">gh</span>&nbsp;<span aria-hidden="true">↗</span></a>
+</nav>
+</div>
+</header>
 <main class="studio">
 <div class="intro"><span class="u-ticks"><img src="https://cdn.uinaf.dev/images/webp/uinaf-team-1024w.webp" alt="two robed skeletons at a melting CRT" width="1024" height="1024" fetchpriority="high"></span>
 <h1>software for anything<br>with a screen.</h1>
-<p>terminals, browsers, phones, TVs<span>, set-top boxes</span>.<br>we build apps and the tools behind them.</p>
-<a id="work" class="u-btn u-btn--primary" href="mailto:dev@uinaf.dev">work with us</a></div>
+<p>we build apps for phones, browsers and TVs.<br>we open source the tools we build.</p><a id="work" class="u-btn u-btn--primary" href="mailto:dev@uinaf.dev">work with us</a>
+</div>
 <section class="selection">
-<header><h2>selected projects</h2>
-<a href="https://uinaf.dev/projects" aria-label="all projects">all ↗</a></header>
-<div class="picks">
-<a href="https://uinaf.dev/projects/ffss"><strong>ffss<span aria-hidden="true">↗</span></strong>one model writes the patch. another reviews it.</a>
-<a href="https://uinaf.dev/projects/slopwake"><strong>slopwake<span aria-hidden="true">↗</span></strong>keep your Mac awake while agents work.</a>
-<a href="https://uinaf.dev/projects/agent-plugin-stuff"><strong>agent-plugin-stuff<span aria-hidden="true">↗</span></strong>lint agent skills and test their behavior.</a></div></section>
+<header class="between">
+<h2>selected projects</h2><a class="source" href="https://uinaf.dev/projects">all projects <span aria-hidden="true">↗</span></a>
+</header><a class="project-row" href="https://uinaf.dev/projects/ffss"><span class="project-name">ffss</span><span class="project-desc">multi-model code review and PR delivery.</span><span class="project-kind">agent skills</span><span class="project-arrow" aria-hidden="true">→</span></a><a class="project-row" href="https://uinaf.dev/projects/slopwake"><span class="project-name">slopwake</span><span class="project-desc">keep your Mac awake while an agent works.</span><span class="project-kind">macOS</span><span class="project-arrow" aria-hidden="true">→</span></a><a class="project-row" href="https://uinaf.dev/projects/agent-plugin-stuff"><span class="project-name">agent-plugin-stuff</span><span class="project-desc">lint agent skills and test how they behave.</span><span class="project-kind">CLI</span><span class="project-arrow" aria-hidden="true">→</span></a>
+</section>
 </main>
-<footer class="u-footer" style="margin-top:auto"><div class="studio u-footer-grid">
-<address class="u-footer-col" style="font-style:normal"><span>undefined is not a function LLC</span><span>175 SW 7th Street STE 1517-1115</span><span>Miami, FL 33130</span><span>United States</span></address>
-<nav class="u-footer-col"><a href="https://uinaf.dev/projects">projects</a></nav>
-<nav class="u-footer-col"><a href="mailto:dev@uinaf.dev">dev@uinaf.dev</a><a href="https://github.com/uinaf">github&nbsp;↗</a></nav>
-</div></footer>
+<footer class="studio studio-footer"><span>undefined is not a function LLC</span><a href="mailto:dev@uinaf.dev">dev@uinaf.dev</a>
+</footer>
+
 </body></html>
