@@ -192,7 +192,7 @@ catalogs:
 
 overrides:
   vite@*: npm:@voidzero-dev/vite-plus-core@8.4.2000
-  '@prisma/dev>hono': ^4.12.25
+  '@prisma/dev>hono': ^5.0.0
   '@prisma/dev>@hono/node-server': ^2.0.0
   lodash@<4.18.1: ^4.18.1
   undici@>=7.18.0 <7.30.1: ^8.0.0
