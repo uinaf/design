@@ -198,6 +198,8 @@ overrides:
   undici@>=7.18.0 <7.30.1: ^8.0.0
   undici@>=8.0.0 <8.12.2: ^8.12.2
   ws@>=8.0.0 <8.23.0: ^8.23.0
+  capnp-es>typescript:peer: ^5.7.3 || ^6.0.0 || 7
+  '@cloudflare/unenv-preset>unenv:peer': 2.0.0-rc.24 || 2.0.0-rc.25
 
 importers:
 
@@ -383,7 +385,7 @@ packages:
   '@cloudflare/unenv-preset@2.16.2':
     resolution: {integrity: sha512-JBP1+Z7ZSNG/d4mRP+y8VC5dka3tZVMLEZRvS+rzQ4DGV1EoxRFQckcJTTkXbHSQiTj0DtNI01Zwb/V2fX0mvQ==}
     peerDependencies:
-      unenv: 2.0.0-rc.24
+      unenv: 2.0.0-rc.24 || 2.0.0-rc.25
       workerd: '>1.20260305.0 <2.0.0-0'
     peerDependenciesMeta:
       workerd:
@@ -1941,7 +1943,7 @@ packages:
     resolution: {integrity: sha512-uIm/Aju0TNUkL51aBbhPl/2fWsSMiqDjnTnPYyx6oCAQReGCRDl7kZPDNZFer2WhOwR9+B/72olbxUV1GgoKbw==}
     hasBin: true
     peerDependencies:
-      typescript: ^5.7.3 || ^6.0.0
+      typescript: ^5.7.3 || ^6.0.0 || 7
     peerDependenciesMeta:
       typescript:
         optional: true
