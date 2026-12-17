@@ -31,8 +31,6 @@ catalog:
 peerDependencyRules:
   allowAny:
     - vite
-  # `pnpm peers check` in verify fails on any other unmet peer, such as effect
-  # trailing its @effect/* packages when a grouped update lands half-aged.
   allowedVersions:
     vite: "*"
     "capnp-es>typescript": "7"
