@@ -20,6 +20,8 @@ overrides:
   "undici@>=7.18.0 <7.30.1": ^8.0.0
   "undici@>=8.0.0 <8.12.2": ^8.12.2
   "ws@>=8.0.0 <8.23.0": ^8.23.0 # GHSA-37g9-w4hg-h9qr
+  "capnp-es>typescript:peer": "^5.7.3 || ^6.0.0 || 7"
+  "@cloudflare/unenv-preset>unenv:peer": "2.0.0-rc.24 || 2.0.0-rc.25"
 
 allowBuilds:
   core-js-pure: false
@@ -28,10 +30,3 @@ allowBuilds:
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
   vite-plus: 1.10.0
-peerDependencyRules:
-  allowAny:
-    - vite
-  allowedVersions:
-    vite: "*"
-    "capnp-es>typescript": "7"
-    "@cloudflare/unenv-preset>unenv": "2.0.0-rc.25"
