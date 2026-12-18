@@ -19,7 +19,7 @@ pnpm run cdn:check               # needs network, outside verify
 ## Invariants
 
 - Build, packaging, and surface contracts live in [`scripts/check.ts`](scripts/check.ts) and [`scripts/build.ts`](scripts/build.ts).
-- `cdn.uinaf.dev` URLs come from the `CDN` export (`src/cdn.ts`); the assets live in `uinaf/cdn-uinaf-dev`.
+- `cdn.uinaf.dev` URLs come from the `CDN` export (`src/cdn.ts`).
 - Edit the guide in [`system/`](system/). `pnpm run guide:sync` generates `guide/`.
 - Edit icons in [`system/assets/icons/`](system/assets/icons/). The package build copies them to `assets/icons/`.
 - Pages carry their own topbar and no guide chrome.
