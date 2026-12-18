@@ -17,7 +17,7 @@
   "files": [
     "dist",
     "DESIGN.md",
-    "assets"
+    "assets/icons"
   ],
   "type": "module",
   "exports": {

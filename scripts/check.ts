@@ -104,7 +104,7 @@ const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"))
 const SHIPPED = {
   dist: "the build output with CSS, tokens, patterns, and the lint CLI",
   "DESIGN.md": "the visual and voice spec consumers are pointed at",
-  assets: "the closed icon set. the policy tells consumers to pick from it",
+  "assets/icons": "the closed icon set. the policy tells consumers to pick from it",
 } satisfies Record<string, string>;
 
 const shipped = Object.keys(SHIPPED).sort();
