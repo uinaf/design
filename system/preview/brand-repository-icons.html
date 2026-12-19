@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- @dsCard group="Brand" name="Repository icons" subtitle="White ink on black" viewport="720x960" -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>uinaf — repository icons</title>
+    <link rel="stylesheet" href="../../src/tokens.css">
+    <style>
+      body.uinaf { padding: clamp(16px, 5vw, 40px); }
+      .examples { display: flex; flex-wrap: wrap; gap: 24px; }
+      figure { margin: 0; flex: 1 1 232px; }
+      figure > img { display: block; width: 100%; max-width: 256px; height: auto; }
+      figcaption, p, li { font-size: 14px; line-height: 1.6; }
+      figcaption { padding-block: 12px; }
+      .sizes { display: flex; gap: 16px; align-items: center; }
+      h2.u-label { margin: 32px 0 12px; }
+      ol { padding-left: var(--sp-5); }
+      li + li { margin-top: 8px; }
+    </style>
+  </head>
+  <body class="uinaf">
+    <p>Give each repository a scene you can recognize in a project list. Keep the
+      <a href="brand-illustration.html">studio illustrations</a> for the brand.</p>
+    <div class="examples">
+      <figure>
+        <img src="../assets/repository-icons/dotfiles.png" width="256" height="256" alt="A skeletal hand typing at a CRT terminal">
+        <figcaption><a href="https://github.com/altaywtf/dotfiles">dotfiles</a> / one last command</figcaption>
+        <div class="sizes" aria-hidden="true">
+          <img src="../assets/repository-icons/dotfiles.png" width="40" alt="">
+          <img src="../assets/repository-icons/dotfiles.png" width="32" alt="">
+          <img src="../assets/repository-icons/dotfiles.png" width="24" alt="">
+          <img src="../assets/repository-icons/dotfiles.png" width="16" alt="">
+        </div>
+      </figure>
+      <figure>
+        <img src="../assets/repository-icons/ffss.png" width="256" height="256" alt="A skeleton in flip-flops reclining on floppy disks with a laptop">
+        <figcaption><a href="https://github.com/uinaf/ffss">ffss</a> / unattended execution</figcaption>
+        <div class="sizes" aria-hidden="true">
+          <img src="../assets/repository-icons/ffss.png" width="40" alt="">
+          <img src="../assets/repository-icons/ffss.png" width="32" alt="">
+          <img src="../assets/repository-icons/ffss.png" width="24" alt="">
+          <img src="../assets/repository-icons/ffss.png" width="16" alt="">
+        </div>
+      </figure>
+    </div>
+    <section data-guide-text>
+    <h2 class="u-label">prompt / replace the scene</h2>
+    <p>Draw [subject doing one thing] as a square wood engraving. Use white ink on solid black, with fine crosshatching in the shadows. Give the silhouette a strong outline and leave a black margin on every side. Add one dry visual joke. Grayscale only. No lettering or frame.</p>
+    <h2 class="u-label">review / actual size</h2>
+    <ol>
+      <li>At 40 and 32 px, check the action. Can you see the hand on the keyboard?</li>
+      <li>At 24 and 16 px, hide the names. If two icons look alike, change the silhouette.</li>
+      <li>Show the final artwork beside its neighbors. Wait for approval before changing the repository or pushing.</li>
+      <li>Save the approved 256 × 256 PNG at <code>assets/icon.png</code>. Check the project list for competing app icons or favicons.</li>
+    </ol>
+    </section>
+  </body>
+</html>

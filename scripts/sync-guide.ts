@@ -29,6 +29,14 @@ for (const file of [
 
 fs.cpSync(path.join(root, "assets/icons"), path.join(guide, "assets/icons"), { recursive: true });
 
+fs.cpSync(
+  path.join(system, "assets/repository-icons"),
+  path.join(guide, "assets/repository-icons"),
+  {
+    recursive: true,
+  },
+);
+
 const parseCard = (html: string, file: string): CardMeta => {
   const m = html.match(/@dsCard\s+group="([^"]+)"\s+name="([^"]+)"(?:\s+subtitle="([^"]*)")?/);
 

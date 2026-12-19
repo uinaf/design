@@ -91,6 +91,16 @@ Import \`@uinaf/design/css\`, then copy the markup. Full contract: /components.j
   for (const card of previews) {
     const html = fs.readFileSync(path.join(guide, "preview", `${card.slug}.html`), "utf8");
     const classes = uClasses(html);
+    const text = html.match(/<section data-guide-text>([\s\S]*?)<\/section>/)?.[1];
+
+    const instructions = text
+      ?.replaceAll(/<h2[^>]*>/g, "## ")
+      .replaceAll("<li>", "- ")
+      .replaceAll(/<\/?code>/g, "`")
+      .replaceAll(/<[^>]+>/g, "")
+      .replaceAll(/^[ \t]+/gm, "")
+      .trim();
+
     write(
       `preview/${card.slug}.md`,
       `# ${card.name}
@@ -98,7 +108,7 @@ Import \`@uinaf/design/css\`, then copy the markup. Full contract: /components.j
 ${card.group}${card.subtitle ? ` — ${card.subtitle}` : ""}
 
 Rendered card: /preview/${card.slug}.html
-
+${instructions ? `\n${instructions}\n` : ""}
 **Classes demonstrated** — ${classList(classes)}
 ${patternLinks("Related patterns", classes)}`,
     );
@@ -219,6 +229,7 @@ the whole catalog. Start with design.md for voice and general rules.
 
 - [design.md](https://design.uinaf.dev/design.md): canonical voice, type, color, structure, components, layout, motion, and guardrails.
 - [readme.md](https://design.uinaf.dev/readme.md): package installation and usage.
+- [Repository icons](https://design.uinaf.dev/preview/brand-repository-icons.html): grayscale illustration prompt, examples and sidebar checks.
 
 ## Contract
 

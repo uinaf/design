@@ -8,6 +8,9 @@ disable-model-invocation: true
 
 ## Workflow
 
+**Repository icons:** follow the [illustration guide](https://design.uinaf.dev/preview/brand-repository-icons.html)
+and run the owning repository's checks after approval. Skip the UI workflow below.
+
 1. **Keep implementation with its owner.** Put product-specific UI and copy
    in that product's repository.
 2. **Fetch one live source before writing.** Read
