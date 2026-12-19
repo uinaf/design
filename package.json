@@ -64,6 +64,7 @@
     "lint": "vp lint",
     "types:worker": "wrangler types",
     "smoke": "pnpm run guide:sync && ./scripts/smoke.sh",
+    "check:production": "node scripts/check-production.ts",
     "design:check": "node src/lint/cli.ts system guide --ratchet --ignore guide/tokens.css --ignore guide/components.css --except templates/export-:type-scale-only,spacing-grid",
     "design:check:update": "node src/lint/cli.ts system guide --update-ratchet --ignore guide/tokens.css --ignore guide/components.css --except templates/export-:type-scale-only,spacing-grid"
   },

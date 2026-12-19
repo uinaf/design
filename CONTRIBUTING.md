@@ -8,6 +8,7 @@ pnpm install --frozen-lockfile
 pnpm run verify
 pnpm run verify:full   # uncached
 pnpm run dev           # local guide
+pnpm run check:production  # live guide, studio, slopwake and HealthMule
 ```
 
 Set `SMOKE_PORT` per worktree when smokes run in parallel; [`scripts/smoke.sh`](scripts/smoke.sh) owns the default.
