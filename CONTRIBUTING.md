@@ -1,6 +1,7 @@
 # Contributing
 
 Use Node from `.node-version` and [pnpm](https://pnpm.io/installation).
+Install Google Chrome for the [rendered layout checks](scripts/check-layout.ts).
 
 ```sh
 pnpm install --frozen-lockfile

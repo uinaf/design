@@ -1,4 +1,4 @@
-export {};
+import { checkLayout } from "./check-layout.ts";
 
 const base = (process.argv[2] ?? "http://localhost:8788").replace(/\/$/, "");
 
@@ -89,5 +89,7 @@ if (failures > 0) {
   console.error(`\n${failures} check(s) failed`);
   process.exit(1);
 }
+
+await checkLayout(base);
 
 console.log("\nguide smoke ok");

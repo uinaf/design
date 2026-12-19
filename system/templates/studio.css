@@ -53,6 +53,9 @@ main.studio {
 .studio .u-topbar-mark {
   color: var(--paper);
 }
+.studio .u-topbar-mark img {
+  box-sizing: content-box;
+}
 .studio .u-topbar-nav {
   gap: 32px;
 }

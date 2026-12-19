@@ -78,6 +78,7 @@
     "alchemy": "2.0.0-beta.88",
     "effect": "4.2.1",
     "esbuild": "^0.28.2",
+    "playwright-core": "1.59.1",
     "typescript": "^7.0.0",
     "vite": "catalog:",
     "vite-plus": "catalog:",
