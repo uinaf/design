@@ -71,12 +71,15 @@ export async function checkLayout(base: string): Promise<void> {
             return { height: box.height, top: box.top };
           });
 
+          const heading = document.querySelector(".selection h2") ?? get("main h1");
+
           return {
             overflow: document.documentElement.scrollWidth - innerWidth,
             icon: [icon.offsetWidth, icon.offsetHeight],
             name: [name.fontSize, name.fontFamily.split(",")[0]],
             baselines,
             rows,
+            headingBottom: heading.getBoundingClientRect().bottom,
           };
         });
 
@@ -101,7 +104,9 @@ export async function checkLayout(base: string): Promise<void> {
             );
           }
 
-          assert.ok(layout.rows[0].top <= 640, `${label}: first project below 640px`);
+          const gap = layout.rows[0].top - layout.headingBottom;
+
+          assert.ok(gap >= 12 && gap <= 24, `${label}: heading-to-list gap ${gap}px`);
         }
 
         console.log(`  ok   layout ${label}`);
