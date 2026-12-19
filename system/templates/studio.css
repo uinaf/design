@@ -2,7 +2,6 @@
 body, h1, h2, p {margin:0}
 a {color:inherit}
 .studio img {max-width:100%;height:auto;display:block}
-.studio .u-topbar-mark img {width:20px;height:20px}
 .studio-site {
   display: flex;
   flex-direction: column;
@@ -52,9 +51,7 @@ main.studio {
   border-bottom: 1px solid var(--rule);
 }
 .studio .u-topbar-mark {
-  font-size: 14px;
   color: var(--paper);
-  letter-spacing: -0.04em;
 }
 .studio .u-topbar-nav {
   gap: 32px;
