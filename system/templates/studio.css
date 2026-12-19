@@ -1,0 +1,457 @@
+* {box-sizing:border-box}
+body, h1, h2, p {margin:0}
+a {color:inherit}
+.studio img {max-width:100%;height:auto;display:block}
+.studio .u-topbar-mark img {width:20px;height:20px}
+.studio-site {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  --paper: #efece0;
+  --ink: #bcb9b0;
+  --rule: #32322f;
+  --quiet: #999892;
+  color: var(--ink);
+  background: var(--bg);
+  font: 13px/20px var(--font-mono);
+  margin: 0;
+}
+main.studio {
+  flex-grow: 1;
+}
+.studio {
+  width: min(1008px, 100% - 40px);
+  margin-inline: auto;
+}
+.studio
+  :is(a:not(.u-btn), .snippet-options button, .snippet button, .project-name, .project-arrow) {
+  transition: color var(--duration-fast) var(--ease-snappy);
+  cursor: pointer;
+}
+.studio :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.studio a {
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .studio a:not(.u-btn, .project-row):hover,
+  .studio .snippet button:hover,
+  .studio .snippet-options button[aria-pressed="false"]:hover,
+  .project-row:hover :is(.project-name, .project-arrow) {
+    color: var(--accent);
+  }
+  .studio .source:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+.studio .u-topbar-row {
+  height: 60px;
+  border-bottom: 1px solid var(--rule);
+}
+.studio .u-topbar-mark {
+  font-size: 14px;
+  color: var(--paper);
+  letter-spacing: -0.04em;
+}
+.studio .u-topbar-nav {
+  gap: 32px;
+}
+.studio .u-topbar-nav a {
+  font-size: 13px;
+  color: var(--ink);
+}
+.github-short {
+  display: none;
+}
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  text-align: center;
+  padding-block: 12vh;
+}
+.not-found img {
+  width: 120px;
+  height: 120px;
+}
+.studio h1,
+.project-name,
+.project-block > h2 {
+  font-family: var(--font-sans);
+  font-weight: 500;
+}
+.not-found h1 {
+  font-size: 24px;
+  line-height: 32px;
+  margin: 0;
+}
+.studio-footer,
+.between,
+.trail,
+.snippet-options,
+.snippet {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.studio-footer {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 48px;
+  border-top: 1px solid var(--rule);
+  padding: 20px 0;
+  font-size: 11px;
+  color: var(--quiet);
+}
+.intro {
+  display: flex;
+  align-items: center;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  padding: 56px 0;
+}
+.intro-copy {
+  display: grid;
+  justify-items: start;
+  gap: 24px;
+}
+.intro .u-ticks {
+  width: 32%;
+}
+.intro img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.intro h1,
+.directory h1,
+.project-detail h1 {
+  font-size: 32px;
+  letter-spacing: -0.04em;
+  line-height: 40px;
+  color: var(--paper);
+  margin: 0;
+}
+.intro h1 {
+  --text-hero: min(5.9vw, 62px);
+  font-size: var(--text-hero);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.07;
+}
+.intro p,
+.pitch,
+.project-desc,
+.snippet-note {
+  font-family: var(--font-sans);
+}
+.intro p,
+.pitch {
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  margin: 0;
+}
+.intro p {
+  font-size: 20px;
+  line-height: 28px;
+}
+.intro .u-btn {
+  height: 44px;
+  padding-inline: var(--sp-4);
+}
+.selection header {
+  padding-bottom: var(--sp-4);
+}
+.selection h2 {
+  margin: 0;
+  font: 500 32px/36px var(--font-sans);
+  color: var(--paper);
+  letter-spacing: -0.03em;
+}
+.source {
+  color: var(--accent);
+  white-space: nowrap;
+}
+.directory {
+  padding-top: 48px;
+}
+.project-list {
+  margin-top: 36px;
+}
+.project-row {
+  display: grid;
+  grid-template-columns: 64px 230px 1fr 96px 16px;
+  align-items: center;
+  gap: 24px;
+  padding-block: 16px;
+  color: var(--paper);
+  border-top: 1px solid var(--rule);
+}
+.project-name,
+.project-block > h2 {
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: -0.025em;
+  color: var(--paper);
+  margin: 0;
+}
+.project-name {
+  grid-column: 2;
+  font-size: 24px;
+  line-height: 30px;
+}
+.project-row img {
+  grid-area: 1/1;
+}
+.snippet-note {
+  font-size: 14px;
+  line-height: 22px;
+}
+.project-desc {
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.project-kind,
+.project-arrow,
+.trail,
+.install-note,
+.more-projects {
+  color: var(--quiet);
+}
+.project-kind,
+.trail,
+.install-note,
+.more-projects {
+  font-size: 11px;
+}
+.project-arrow {
+  text-align: right;
+  font-size: 16px;
+}
+.project-kind {
+  text-align: right;
+}
+.project-row:focus-visible :is(.project-name, .project-arrow) {
+  color: var(--accent);
+}
+.more-projects {
+  text-align: right;
+  margin: 20px 0 0;
+}
+.project-detail {
+  padding-top: 32px;
+  position: relative;
+}
+.trail {
+  justify-content: flex-start;
+  margin-bottom: 20px;
+}
+.pitch {
+  margin: 12px 0 32px;
+  max-width: 56ch;
+}
+.project-block {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 36px;
+  padding: 24px 0 28px;
+  border-top: 1px solid var(--rule);
+}
+.snippet-options {
+  justify-content: flex-start;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.snippet-options button,
+.snippet button {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--quiet);
+}
+.snippet-options button {
+  min-height: 24px;
+  border-bottom: 1px solid transparent;
+}
+.snippet-options button[aria-pressed="true"] {
+  color: var(--paper);
+  border-color: currentColor;
+}
+.snippet {
+  color: var(--paper);
+  background: var(--bg-raised);
+  padding: 16px 20px;
+}
+.snippet code {
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.snippet code [aria-hidden] {
+  color: var(--accent);
+  margin-right: 10px;
+}
+.snippet button {
+  font-size: 11px;
+  min-width: 7ch;
+  text-align: right;
+}
+.snippet-note,
+.install-note {
+  margin: 12px 0 0;
+  text-wrap: pretty;
+}
+.project-nav {
+  padding-top: 20px;
+}
+.project-nav a:last-child {
+  color: var(--paper);
+}
+@media (max-width: 960px) {
+  .project-row {
+    grid-template-columns: 56px 188px 1fr 16px;
+    gap: 16px;
+  }
+  .project-name {
+    font-size: 20px;
+  }
+  .intro p {
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .project-kind {
+    display: none;
+  }
+  .project-block {
+    grid-template-columns: 144px minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+@media (max-width: 650px) {
+  .github-short {
+    display: inline;
+  }
+  .github-long {
+    display: none;
+  }
+  .studio .u-topbar-nav {
+    gap: 20px;
+  }
+  .intro {
+    flex-direction: column;
+    text-align: center;
+    gap: 24px;
+    padding: 28px 0 40px;
+  }
+  .intro-copy {
+    justify-items: center;
+    gap: 16px;
+  }
+  .intro .u-ticks {
+    width: min(100%, 228px);
+  }
+  .intro h1 {
+    font-size: 32px;
+    line-height: 36px;
+  }
+  .intro p {
+    font-size: 14px;
+    line-height: 22px;
+  }
+  .directory {
+    padding-top: 32px;
+  }
+  .directory h1,
+  .project-detail h1 {
+    font-size: 24px;
+    line-height: 32px;
+  }
+  .project-list {
+    margin-top: 24px;
+  }
+  .project-row {
+    grid-template-columns: 48px 1fr 16px;
+    gap: 2px 12px;
+    padding: 14px 0 16px;
+  }
+  .selection h2 {
+    font-size: 20px;
+    line-height: 26px;
+  }
+  .selection .source {
+    font-size: 11px;
+  }
+  .project-row img {
+    grid-row: 1/3;
+  }
+  .project-name {
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .project-desc {
+    grid-area: 2/2/3/4;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .project-arrow {
+    grid-area: 1/3;
+  }
+  .project-detail {
+    padding-top: 20px;
+  }
+  .trail {
+    margin-bottom: 14px;
+  }
+  .project-detail .source {
+    position: absolute;
+    right: 0;
+    top: 20px;
+  }
+  .pitch {
+    font-size: 14px;
+    line-height: 22px;
+    margin: 10px 0 24px;
+  }
+  .project-block {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 20px 0;
+  }
+  .snippet-options {
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .snippet {
+    display: block;
+    padding: 12px;
+  }
+  .snippet button {
+    display: block;
+    margin: 10px 0 0 auto;
+  }
+  .project-nav {
+    gap: 8px;
+    font-size: 11px;
+  }
+  .studio-footer {
+    margin-top: 36px;
+  }
+}
+@media (max-width: 360px) {
+  .intro h1 {
+    font-size: 24px;
+    line-height: 30px;
+  }
+}

@@ -8,7 +8,10 @@ const root = resolve(import.meta.dirname, "..");
 describe("tokens.css", () => {
   const css = readFileSync(resolve(root, "src/tokens.css"), "utf8");
 
-  it("references CDN Berkeley Mono and no local font files", () => {
+  it("pairs GT America with Berkeley Mono without shipping local fonts", () => {
+    expect(css).toContain("cdn.uinaf.dev/fonts/gt-america/standard/font.css");
+    expect(css).toContain('--font-sans: "GT America"');
+    expect(css).toContain("--font-display: var(--font-sans)");
     expect(css).toContain("cdn.uinaf.dev/fonts/berkeley-mono");
     expect(css).not.toContain("./fonts/");
   });

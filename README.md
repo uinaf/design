@@ -23,7 +23,7 @@ Without a bundler, link the files directly; a browser cannot resolve a bare spec
 <link rel="stylesheet" href="node_modules/@uinaf/design/dist/css/tokens.css" />
 ```
 
-Berkeley Mono is licensed and loads only from `cdn.uinaf.dev`; the stylesheet imports it.
+The stylesheet imports both families from `cdn.uinaf.dev`. Use `var(--font-sans)` for GT America Standard headings and prose, and `var(--font-mono)` for Berkeley Mono controls and data. See [type roles](https://design.uinaf.dev/preview/type-roles.html).
 
 ```ts
 import { tokens } from "@uinaf/design";
@@ -76,4 +76,4 @@ To prove the wiring, add `<div style="border-radius: 20px">` to a page: the chec
 
 ## License
 
-MIT for the tokens and docs in this repository. Berkeley Mono remains proprietary; do not redistribute font binaries.
+MIT for the tokens and docs in this repository. Berkeley Mono and GT America remain proprietary; do not redistribute font binaries.

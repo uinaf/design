@@ -61,6 +61,12 @@ describe("no-box-shadow", () => {
 });
 
 describe("font-family-locked", () => {
+  it("accepts GT America as the primary family only", () => {
+    expect(rules(css('h1{font-family:"GT America",system-ui,sans-serif}'))).not.toContain(
+      "font-family-locked",
+    );
+    expect(rules(css('h1{font-family:Inter,"GT America"}'))).toContain("font-family-locked");
+  });
   it("passes on the token or the verbatim stack", () => {
     expect(rules(css("a{font-family:var(--font-mono)}"))).not.toContain("font-family-locked");
     expect(rules(css('a{font-family:"Berkeley Mono",monospace}'))).not.toContain(

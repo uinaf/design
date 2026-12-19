@@ -1,17 +1,28 @@
 <!doctype html>
-<!-- @dsCard group="Brand" name="Illustrations" subtitle="Halftone line-art dipped in coolant" viewport="720x560" -->
+<!-- @dsCard group="Brand" name="Illustrations" subtitle="Studio scenes, repository engravings and UI glyphs" viewport="720x780" -->
 <html lang="en"><head>
 <meta charset="utf-8">
 <title>uinaf — illustrations</title>
 <link rel="stylesheet" href="../../src/tokens.css">
 <style>html,body{margin:0;padding:0}body.uinaf{padding:32px 36px;display:flex;gap:28px}.art{flex:1}.art img{width:100%;border:1px solid var(--neutral-900);display:block}.art figcaption{font-size:11px;color:var(--fg-subtle);margin-top:10px}.notes{width:220px;flex:none;display:flex;flex-direction:column;gap:12px;font-size:12px;color:var(--fg-muted)}.notes p{font-size:12px}</style>
+<style>
+body.uinaf {display:block;padding:clamp(16px,5vw,36px)}
+.scene {display:flex;flex-wrap:wrap;gap:24px}
+.art {flex:1 1 280px}
+.notes {flex:1 1 220px;width:auto}
+.notes p {font:14px/1.6 var(--font-mono);margin:0}
+.example {display:flex;align-items:center;gap:20px;margin:24px 0}
+</style>
 </head><body class="uinaf">
+<div class="scene">
 <figure class="art" style="margin:0"><img src="https://cdn.uinaf.dev/images/uinaf-team.png" alt="two robed skeletons at a melting crt"><figcaption>uinaf-team.png — the studio</figcaption></figure>
 <div class="notes">
-<span class="u-label">the whole image library</span>
-<p>heavy black ink, halftone shading, one passage of neon slime per piece.</p>
-<p>always on pure black, square crop, 1px frame. they sit as monoliths. no text overlays or crops into ui chrome.</p>
-<p>two illustrations exist. commission anything else. never generate look-alikes.</p>
+<span class="u-label">studio scenes</span>
+<p>put the skeletons to work. the computer melts, the team carries on.</p>
+<p>start with the black ink and halftone shading of a skate graphic. give one detail a splash of psychedelic color. keep the scene square and the headline outside it.</p>
 <figure style="margin:0"><img src="https://cdn.uinaf.dev/images/uinaf-computer.png" width="96" height="96" style="border:1px solid var(--neutral-900)" alt=""><figcaption style="font-size:11px;color:var(--fg-subtle);margin-top:8px">uinaf-computer.png — small mark, 20–64px</figcaption></figure>
 </div>
+</div>
+<figure class="example"><img src="../assets/repository-icons/ffss.png" alt="skeleton reclining on floppy disks" width="64" height="64"><figcaption><a href="brand-repository-icons.html">repository icons</a><br>engrave one scene in white on black. keep the silhouette clear at 16px.</figcaption></figure>
+<p>for a product illustration, try one familiar object doing something impossible. for a control, simplify it to a <a href="components-icons.html">monochrome glyph</a> and check it at the size people use.</p>
 </body></html>

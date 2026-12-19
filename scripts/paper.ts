@@ -15,11 +15,11 @@ function project(group: string, name: string, value: string): Token | undefined 
     return;
   }
 
-  if (name === "--font-sans" || name === "--font-display") {
+  if (name === "--font-display") {
     return;
   }
 
-  if (name === "--font-mono") {
+  if (name === "--font-mono" || name === "--font-sans") {
     const family = value.split(",")[0].trim().replaceAll('"', "");
 
     return {

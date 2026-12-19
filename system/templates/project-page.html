@@ -5,66 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>uinaf — uinaf.dev project page</title>
 <link rel="stylesheet" href="../../src/tokens.css">
-<style>
-* {box-sizing:border-box}
-body, h1, h2, p {margin:0}
-a {color:inherit}
-.studio-site { --paper: #efece0; --ink: #bcb9b0; --rule: #32322f; --quiet: #999892; color: var(--ink); background: var(--bg); font: 13px/20px var(--font-mono); margin: 0px; }
-.studio { width: min(872px, 100% - 40px); margin-inline: auto; }
-.studio :is(a, button) { transition: color var(--duration-fast); cursor: pointer; }
-.studio a { text-decoration: none; }
-.studio a:not(.u-btn):hover, .studio button:hover { color: var(--accent); }
-.studio .u-topbar-row { height: 60px; border-bottom: 1px solid var(--rule); }
-.studio .u-topbar-mark { font-size: 16px; color: var(--paper); letter-spacing: -0.04em; }
-.studio .u-topbar-nav { gap: 32px; }
-.studio .u-topbar-nav a { font-size: 13px; color: var(--ink); }
-.github-short { display: none; }
-.studio-footer, .between, .trail, .snippet-options, .snippet { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
-.studio-footer { flex-wrap: wrap; gap: 8px; margin-top: 48px; border-top: 1px solid var(--rule); padding: 20px 0px 32px; font-size: 11px; color: var(--quiet); }
-.intro h1, .directory h1, .project-detail h1 { font-size: 32px; letter-spacing: -0.04em; line-height: 40px; color: var(--paper); font-weight: 400; margin: 0px; }
-.intro p, .pitch { font-size: 16px; line-height: 24px; letter-spacing: -0.01em; text-wrap: balance; margin: 0px; }
-.intro .u-btn:not(:hover) { background: var(--paper); border-color: var(--paper); }
-.source { color: var(--accent); white-space: nowrap; }
-.source:hover { text-decoration: underline; }
-.project-name, .project-block > h2 { font-size: 16px; line-height: 22px; letter-spacing: -0.025em; color: var(--paper); font-weight: 400; margin: 0px; }
-.project-kind, .project-arrow, .trail, .install-note, .more-projects { color: var(--quiet); }
-.project-kind, .trail, .install-note, .more-projects { font-size: 11px; }
-.project-row:is(:hover, :focus-visible) :is(.project-name, .project-arrow) { color: var(--accent); }
-.project-detail { padding-top: 32px; position: relative; }
-.trail { justify-content: flex-start; margin-bottom: 20px; }
-.pitch { margin: 12px 0px 32px; max-width: 56ch; }
-.project-block { display: grid; grid-template-columns: 180px minmax(0px, 1fr); gap: 36px; padding: 24px 0px 28px; border-top: 1px solid var(--rule); }
-.project-block:first-of-type { border-color: var(--border-hover); }
-.snippet-options { justify-content: flex-start; gap: 24px; flex-wrap: wrap; margin-bottom: 16px; }
-.snippet-options button, .snippet button { font: inherit; background: none; border: 0px; padding: 0px; color: var(--quiet); }
-.snippet-options button { min-height: 24px; border-bottom: 1px solid transparent; }
-.snippet-options button[aria-pressed="true"] { color: var(--paper); border-color: currentcolor; }
-.snippet { color: var(--paper); border: 1px solid var(--rule); background: var(--bg-raised); padding: 16px 20px; }
-.snippet code { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0px; }
-.snippet button { font-size: 11px; min-width: 7ch; text-align: right; }
-.snippet-note, .install-note { margin: 12px 0px 0px; text-wrap: pretty; }
-.project-nav { border-top: 1px solid var(--rule); padding-top: 20px; }
-.project-nav a:last-child { color: var(--paper); }
-@media (max-width: 830px) {
-.project-block { grid-template-columns: 144px minmax(0px, 1fr); gap: 24px; }
-}
-@media (max-width: 650px) {
-.github-short { display: inline; }
-.github-long { display: none; }
-.studio .u-topbar-nav { gap: 20px; }
-.directory h1, .project-detail h1 { font-size: 24px; line-height: 32px; }
-.project-detail { padding-top: 20px; }
-.trail { margin-bottom: 14px; }
-.project-detail .source { position: absolute; right: 0px; top: 20px; }
-.pitch { font-size: 14px; line-height: 22px; margin: 10px 0px 24px; }
-.project-block { grid-template-columns: minmax(0px, 1fr); gap: 12px; padding: 20px 0px; }
-.snippet-options { gap: 12px; margin-bottom: 12px; }
-.snippet { display: block; padding: 12px; }
-.snippet button { display: block; margin: 10px 0px 0px auto; }
-.project-nav { gap: 8px; font-size: 11px; }
-.studio-footer { margin-top: 36px; }
-}
-</style>
+<link rel="stylesheet" href="studio.css">
 </head>
 <body class="studio-site">
 <header class="studio">

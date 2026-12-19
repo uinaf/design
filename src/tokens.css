@@ -1,12 +1,13 @@
 @import url("https://cdn.uinaf.dev/fonts/berkeley-mono/variable/font.css");
+@import url("https://cdn.uinaf.dev/fonts/gt-america/standard/font.css");
 
 @import "./components.css";
 
 :root {
   --font-mono:
     "Berkeley Mono", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
-  --font-sans: var(--font-mono);
-  --font-display: var(--font-mono);
+  --font-sans: "GT America", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sans);
 
   --text-2xs: 10px;
   --text-xs: 11px;
@@ -28,6 +29,7 @@
   --tracking-caps: 0.08em;
 
   --weight-regular: 400;
+  --weight-medium: 500;
   --weight-bold: 700;
 
   --neutral-950: rgb(10, 10, 10);

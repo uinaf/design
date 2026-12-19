@@ -3,6 +3,7 @@ type UrlTree = { readonly [key: string]: string | UrlTree };
 /** Licensed fonts and shared brand media on cdn.uinaf.dev (not shipped in the npm tarball). */
 export const CDN = {
   origin: "https://cdn.uinaf.dev",
+  gtAmericaStandardCss: "https://cdn.uinaf.dev/fonts/gt-america/standard/font.css",
   berkeleyMonoVariableCss: "https://cdn.uinaf.dev/fonts/berkeley-mono/variable/font.css",
   berkeleyMonoStaticRegularWoff:
     "https://cdn.uinaf.dev/fonts/berkeley-mono/static/berkeley-mono-regular.woff",

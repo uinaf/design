@@ -265,7 +265,12 @@ export const checkCss = (css: string, file: string): Array<Violation> => {
     }
 
     if (prop === "font-family" && !inTokenDefinition) {
-      const verbatim = lower.includes("berkeley mono");
+      const primary = lower
+        .split(",")[0]
+        .trim()
+        .replace(/^(['"])(.*)\1$/, "$2");
+
+      const verbatim = primary === "berkeley mono" || primary === "gt america";
 
       if (!isToken(value) && !verbatim && lower !== "inherit") {
         add(
@@ -273,7 +278,7 @@ export const checkCss = (css: string, file: string): Array<Violation> => {
           "font-family-locked",
           "error",
           `font-family: ${value}`,
-          "Berkeley Mono is the only face: use var(--font-mono)",
+          "use var(--font-sans) for GT America or var(--font-mono) for Berkeley Mono",
         );
       }
     }

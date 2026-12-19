@@ -212,7 +212,7 @@ ${previews.map((c) => `- [${c.name}](/preview/${c.slug}.html) — ${c.group}${c.
 
 With no bundler, link \`node_modules/@uinaf/design/dist/css/tokens.css\` instead. A browser does not resolve a bare specifier.
 
-Berkeley Mono is licensed and loads from cdn.uinaf.dev. Never bundle it.
+Use GT America Standard for headings and prose. Keep navigation, controls, tables and metrics in Berkeley Mono. Load both from cdn.uinaf.dev. Never bundle font files.
 `,
   );
 

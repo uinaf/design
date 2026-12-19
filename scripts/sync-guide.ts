@@ -113,6 +113,7 @@ const exportFit = (width: number): string => `<style id="export-fit">
 const previews: Array<PreviewEntry> = [];
 const pages: Array<PageEntry> = [];
 const templates: Array<PageEntry> = [];
+const studioCss = fs.readFileSync(path.join(system, "templates/studio.css"), "utf8");
 
 for (const dir of ["preview", "pages", "templates"]) {
   fs.mkdirSync(path.join(guide, dir));
@@ -123,6 +124,7 @@ for (const dir of ["preview", "pages", "templates"]) {
 
     let html = fs
       .readFileSync(source, "utf8")
+      .replace('<link rel="stylesheet" href="studio.css">', `<style>${studioCss}</style>`)
       .replaceAll(/href="[^"]*tokens\.css[^"]*"/g, 'href="/tokens.css"');
 
     if (dir === "preview") {
