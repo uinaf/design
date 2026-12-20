@@ -186,6 +186,8 @@ export type RatchetResult = {
   risen: Array<{ rule: string; was: number; now: number }>;
   improved: Array<{ rule: string; was: number; now: number }>;
 };
+export declare const changedFiles: (base?: string) => string[];
+export declare const gitRoot: () => string | undefined;
 export declare const check: (options?: CheckOptions) => Violation[];
 export declare const checkFile: (file: string) => Violation[];
 export declare const checkCss: (css: string, file: string) => Violation[];

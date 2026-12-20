@@ -9,13 +9,16 @@ const tsc = join(
   "bin/tsc",
 );
 
-it("exposes scoped lint options through the built package export", () => {
+it("exposes Git helpers and scoped lint options through the built package export", () => {
   const root = resolve(import.meta.dirname, "..");
   const dir = mkdtempSync(join(import.meta.dirname, ".lint-consumer-"));
   const file = join(dir, "lint-consumer.mts");
   writeFileSync(
     file,
-    `import { check, collectFiles, type CheckOptions, type RuleException } from '@uinaf/design/lint';
+    `import { changedFiles, check, collectFiles, gitRoot, type CheckOptions, type RuleException } from '@uinaf/design/lint';
+const root: string | undefined = gitRoot();
+const changed: string[] = changedFiles();
+check({ paths: changedFiles('HEAD'), relativeTo: root });
 const exception: RuleException = { path: 'export-', rules: ['type-scale-only'] };
 const options: CheckOptions = { paths: ['src'], except: [exception], relativeTo: process.cwd() };
 check(options);
