@@ -23,6 +23,14 @@
 - **[Tools and dashboards](https://design.uinaf.dev/preview/type-roles.html):** Use GT America Standard Medium for page and section titles and Regular for explanations. Keep navigation, controls, tables, metrics and identifiers in Berkeley Mono. Use `.u-label` for table headers and `.u-stat-value` for primary numerics. Above a working list, keep supporting metrics in a compact `<dl class="u-summary">`. Align titles with adjacent counts, legends and actions using `align-items: baseline`.
 - **Single live accent:** Phosphor lime is the sole UI accent (hover, caret, active markers, at most one accent button per screen). Place at most one `.u-dot--live` focal dot per viewport.
 
+## Composition
+
+- **Studio pages:** Show a working example or a real output beside the claim it supports. Give visitors a direct path to the work.
+- **Tools:** Open on the input and its result. Keep instructions beside the step that needs them.
+- **Dashboards:** Lead with what needs attention. If the list opens on failures, show the active filter, the visible count and the total. Keep all runs one action away.
+- **Documentation:** Give the shortest working example and its expected result first. Link the full reference from the example.
+- **OG cards:** Make one point. Check the exported image at one-third size. If the reader needs to zoom, shorten the headline or crop to the relevant detail.
+
 ## Illustration
 
 - **[Studio scenes](https://design.uinaf.dev/preview/brand-illustration.html):** Give the skeletons an ordinary job. Use heavy black ink, fine hatching and a splash of psychedelic color. Aim for the dry humor of a punk flyer or skate graphic. Keep type outside the drawing.
