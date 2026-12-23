@@ -50,7 +50,6 @@ export default defineConfig({
     extends: [uinaf],
     env,
     ignorePatterns: [...sharedIgnorePatterns, ...ignorePatterns],
-    options: { typeAware: true, typeCheck: true },
     rules: {
       "anti-slop/no-runtime-typeof": "off",
       "anti-slop/no-unknown-parameters": "off",

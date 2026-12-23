@@ -14,7 +14,8 @@ overrides:
   "@distilled.cloud/acme@1.0.0-rc.23": 1.0.0-rc.24
   "@distilled.cloud/aws@1.0.0-rc.23": 1.0.0-rc.24
   "@distilled.cloud/aws4signer@1.0.0-rc.23": 1.0.0-rc.24
-  "@distilled.cloud/cloudflare@1.0.0-rc.23>effect:peer": "~4.1.7 || 4.2.1"
+  # Keep the range in ":peer" selectors: Renovate cannot parse "name:peer".
+  "@distilled.cloud/cloudflare@1.0.0-rc.23>effect@*:peer": "~4.1.7 || 4.2.1"
   "@distilled.cloud/s3@1.0.0-rc.23": 1.0.0-rc.24
   "@distilled.cloud/core@1.0.0-rc.23": 1.0.0-rc.24
   "@distilled.cloud/iceberg@1.0.0-rc.23": 1.0.0-rc.24
@@ -27,13 +28,13 @@ overrides:
   "undici@>=7.18.0 <7.30.1": ^8.0.0
   "undici@>=8.0.0 <8.12.2": ^8.12.2
   "ws@>=8.0.0 <8.23.0": ^8.23.0 # GHSA-37g9-w4hg-h9qr
-  "capnp-es>typescript:peer": "^5.7.3 || ^6.0.0 || 7"
-  "@cloudflare/unenv-preset>unenv:peer": "2.0.0-rc.24 || 2.0.0-rc.25"
+  "capnp-es>typescript@*:peer": "^5.7.3 || ^6.0.0 || 7"
+  "@cloudflare/unenv-preset>unenv@*:peer": "2.0.0-rc.24 || 2.0.0-rc.25"
 
 allowBuilds:
   core-js-pure: false
   esbuild: true
   workerd: true
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
-  vite-plus: 1.10.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  vite-plus: 1.11.1
