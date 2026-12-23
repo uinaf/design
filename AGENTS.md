@@ -24,11 +24,8 @@ pnpm run cdn:check               # needs network, outside verify
 - Edit icons in [`system/assets/icons/`](system/assets/icons/). The package build copies them to `assets/icons/`.
 - Pages carry their own topbar and no guide chrome.
 
-## Release and deploy
+## Deploy
 
-The commit type decides the npm release ([`.releaserc.json`](.releaserc.json)).
-
-- npm Trusted Publishing pins the file name `release.yml`. Renaming it breaks `npm publish` until the trusted publisher on npmjs.com changes.
 - Renaming the Alchemy stack, the `Guide` id, or `name` orphans the live Worker ([`alchemy.run.ts`](alchemy.run.ts) adopts by tags).
 - Never run `alchemy nuke`: it ignores `RemovalPolicy.retain` and empties the account.
 - Change bindings, vars, and secrets only in `alchemy.run.ts`; a deploy overwrites dashboard and `wrangler secret put` changes.
