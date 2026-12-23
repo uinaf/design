@@ -13,4 +13,4 @@ pnpm run check:production  # live guide, studio, slopwake and HealthMule
 
 Set `SMOKE_PORT` per worktree when smokes run in parallel; [`scripts/smoke.sh`](scripts/smoke.sh) owns the default.
 
-The commit type decides the npm release ([`.releaserc.json`](.releaserc.json)).
+Use [Conventional Commits](https://www.conventionalcommits.org).
