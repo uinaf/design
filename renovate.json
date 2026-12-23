@@ -1,7 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "platformAutomerge": true,
-  "extends": ["github>uinaf/.github:renovate-config"],
+  "extends": ["github>uinaf/.github:renovate-vite-plus"],
   "packageRules": [
     {
       "description": "Alchemy and Distilled share Effect peers. Group their updates and wait for every release to age before opening the PR. Keep merges manual because Alchemy is in beta and a merge deploys production.",
