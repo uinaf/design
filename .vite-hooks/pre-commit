@@ -1,2 +1,2 @@
-[ -f worker-configuration.d.ts ] || pnpm run types:worker
+[ worker-configuration.d.ts -nt wrangler.toml ] || pnpm run types:worker
 pnpm exec vp staged
