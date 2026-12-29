@@ -69,7 +69,7 @@
     "design:check:update": "node src/lint/cli.ts system guide --update-ratchet --ignore guide/tokens.css --ignore guide/components.css --except templates/export-:type-scale-only,spacing-grid"
   },
   "dependencies": {
-    "postcss": "^8.5.26"
+    "postcss": "^8.5.35"
   },
   "devDependencies": {
     "@alchemy.run/cloudflare": "2.0.0-beta.88",

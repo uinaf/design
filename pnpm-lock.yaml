@@ -213,7 +213,7 @@ importers:
   .:
     dependencies:
       postcss:
-        specifier: ^8.5.26
+        specifier: ^8.5.35
         version: 8.5.35
     devDependencies:
       '@alchemy.run/cloudflare':
