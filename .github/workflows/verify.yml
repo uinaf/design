@@ -32,4 +32,4 @@ jobs:
 
       - name: Scan
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-        uses: uinaf/.github/.github/actions/scan@673c908af2bb38ca2a43758b70be756719116003 # v4.16.0
+        uses: uinaf/.github/.github/actions/scan@a1933ca6522773e0e8c030c00a10f2324b91e792 # v7.1.0
