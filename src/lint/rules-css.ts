@@ -1,4 +1,5 @@
 import postcss from "postcss";
+import { errorMessage } from "./guards.ts";
 import { splitTopLevel } from "./split.ts";
 import type { Violation } from "./types.ts";
 
@@ -161,7 +162,7 @@ export const checkCss = (css: string, file: string): Array<Violation> => {
         severity: "error",
         file,
         line: 1,
-        message: `could not parse as CSS: ${(error as Error).message}`,
+        message: `could not parse as CSS: ${errorMessage(error)}`,
         fix: "check the file is valid CSS, or exclude it from design:check",
       },
     ];
@@ -188,7 +189,7 @@ export const checkCss = (css: string, file: string): Array<Violation> => {
     const prop = decl.prop.toLowerCase();
     const value = decl.value.trim();
     const lower = value.toLowerCase();
-    const selector = (decl.parent as postcss.Rule | undefined)?.selector ?? "";
+    const selector = decl.parent?.type === "rule" ? decl.parent.selector : "";
 
     const inTokenDefinition = prop.startsWith("--");
 

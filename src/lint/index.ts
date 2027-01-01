@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { errorStderr } from "./guards.ts";
 import { checkCss } from "./rules-css.ts";
 import { checkMarkup, setJsxStyleChecker, setShippedClasses } from "./rules-markup.ts";
 import type { Violation } from "./types.ts";
@@ -189,7 +190,7 @@ export const changedFiles = (base = "origin/main"): Array<string> => {
       stdio: ["ignore", "pipe", "pipe"],
     }).trim();
   } catch (error) {
-    const stderr = String((error as { stderr?: Buffer | string }).stderr ?? "").trim();
+    const stderr = errorStderr(error);
     throw new Error(`--changed needs a git repository${stderr ? `: ${stderr}` : ""}`, {
       cause: error,
     });
@@ -208,7 +209,7 @@ export const changedFiles = (base = "origin/main"): Array<string> => {
         .split("\0")
         .filter(Boolean);
     } catch (error) {
-      const stderr = String((error as { stderr?: Buffer }).stderr ?? "").trim();
+      const stderr = errorStderr(error);
       throw new Error(
         `--changed could not run \`git ${args.join(" ")}\`${stderr ? `: ${stderr}` : ""}`,
         { cause: error },

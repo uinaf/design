@@ -51,14 +51,11 @@ export default defineConfig({
     env,
     ignorePatterns: [...sharedIgnorePatterns, ...ignorePatterns],
     rules: {
-      "anti-slop/no-runtime-typeof": "off",
-      "anti-slop/no-unknown-parameters": "off",
-      "anti-slop/require-safety-comment-for-type-assertion": "off",
-      "quality/no-known-value-widening": "off",
-      "quality/no-unsafe-dictionary-type": "off",
-      "typescript/no-unsafe-type-assertion": "off",
       "unicorn/consistent-function-scoping": "off",
     },
-    overrides: [{ files: ["scripts/**", "src/lint/cli.ts"], rules: { "no-console": "off" } }],
+    overrides: [
+      { files: ["scripts/**", "src/lint/cli.ts"], rules: { "no-console": "off" } },
+      { files: ["test/**"], rules: { "typescript/no-unsafe-type-assertion": "off" } },
+    ],
   },
 });

@@ -74,7 +74,7 @@
     "@alchemy.run/cloudflare": "2.0.0-beta.88",
     "@effect/platform-node": "4.2.2",
     "@types/node": "^26.0.0",
-    "@uinaf/oxlint-config": "3.0.0",
+    "@uinaf/oxlint-config": "4.0.0",
     "alchemy": "2.0.0-beta.88",
     "effect": "4.2.2",
     "esbuild": "^0.28.2",

@@ -1,4 +1,5 @@
 import { checkLayout } from "./check-layout.ts";
+import { readJsonResponse, sluggedListSchema, smokeComponentsSchema, type Schema } from "./read.ts";
 
 const base = (process.argv[2] ?? "http://localhost:8788").replace(/\/$/, "");
 
@@ -24,20 +25,18 @@ const get = (path: string, accept?: string): Promise<Response> =>
     redirect: "manual",
   });
 
-const json = async <T>(path: string): Promise<T> => {
+const json = async <T>(path: string, schema: Schema<T>): Promise<T> => {
   const response = await get(path);
 
   if (!response.ok) {
     throw new Error(`${path}: HTTP ${response.status}`);
   }
 
-  return (await response.json()) as T;
+  return readJsonResponse(response, schema, path);
 };
 
-type Slugged = { slug: string };
-
-const pages = await json<Array<Slugged>>("/pages.json");
-const templates = await json<Array<Slugged>>("/templates.json");
+const pages = await json("/pages.json", sluggedListSchema);
+const templates = await json("/templates.json", sluggedListSchema);
 
 check("pages.json lists the six reference screens", pages.length === 6, `${pages.length} page(s)`);
 
@@ -76,7 +75,7 @@ for (const { slug } of templates) {
   await served(`/templates/${slug}.md`, "text/markdown");
 }
 
-const { patterns } = await json<{ patterns: Array<Slugged> }>("/components.json");
+const { patterns } = await json("/components.json", smokeComponentsSchema);
 
 check("components.json lists patterns", patterns.length > 0, `${patterns.length} pattern(s)`);
 
