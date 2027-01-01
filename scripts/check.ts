@@ -1,6 +1,17 @@
 import fs from "node:fs";
-import { parse as parseYaml } from "yaml";
 import path from "node:path";
+import {
+  errorMessage,
+  flatTokensSchema,
+  openAiConfigSchema,
+  packageJsonSchema,
+  parseYamlDocument,
+  readJson,
+  skillFrontmatterSchema,
+  tokensSchema,
+  type OpenAiConfig,
+  type SkillFrontmatter,
+} from "./read.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 
@@ -35,13 +46,9 @@ if (css.includes('@import url("./components.css")')) {
   fail('tokens.css must import the sibling sheet as @import "./components.css", without url()');
 }
 
-const tokens = JSON.parse(fs.readFileSync(path.join(root, "dist/tokens.json"), "utf8")) as {
-  groups: Record<string, Record<string, string>>;
-};
+const tokens = readJson(path.join(root, "dist/tokens.json"), tokensSchema);
 
-const flat = JSON.parse(
-  fs.readFileSync(path.join(root, "dist/tokens.flat.json"), "utf8"),
-) as Record<string, string>;
+const flat = readJson(path.join(root, "dist/tokens.flat.json"), flatTokensSchema);
 
 const grouped = Object.values(tokens.groups).flatMap((g) => Object.entries(g));
 
@@ -95,11 +102,7 @@ if (fs.existsSync(path.join(root, "fonts"))) {
   fail("fonts/ must not exist in package root");
 }
 
-type PackageJson = {
-  files?: Array<string>;
-};
-
-const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")) as PackageJson;
+const pkg = readJson(path.join(root, "package.json"), packageJsonSchema);
 
 const SHIPPED = {
   dist: "the build output with CSS, tokens, patterns, and the lint CLI",
@@ -130,17 +133,11 @@ if (!frontmatter) {
   fail("skills/uinaf-design/SKILL.md has no frontmatter");
 }
 
-type SkillFrontmatter = {
-  name?: unknown;
-  description?: unknown;
-  "disable-model-invocation"?: unknown;
-};
-
 const parseFrontmatter = (source: string): SkillFrontmatter => {
   try {
-    return (parseYaml(source) ?? {}) as SkillFrontmatter;
+    return parseYamlDocument(source, skillFrontmatterSchema, "SKILL.md frontmatter");
   } catch (error) {
-    return fail(`SKILL.md frontmatter is not valid YAML: ${(error as Error).message}`);
+    return fail(errorMessage(error));
   }
 };
 
@@ -162,16 +159,11 @@ const openai = fs.existsSync(path.join(skillDir, "agents/openai.yaml"))
   ? fs.readFileSync(path.join(skillDir, "agents/openai.yaml"), "utf8")
   : fail("skills/uinaf-design/agents/openai.yaml is missing");
 
-type OpenAiConfig = {
-  interface?: { display_name?: unknown; short_description?: unknown; default_prompt?: unknown };
-  policy?: { allow_implicit_invocation?: unknown };
-};
-
 const parseOpenAi = (source: string): OpenAiConfig => {
   try {
-    return (parseYaml(source) ?? {}) as OpenAiConfig;
+    return parseYamlDocument(source, openAiConfigSchema, "agents/openai.yaml");
   } catch (error) {
-    return fail(`agents/openai.yaml is not valid YAML: ${(error as Error).message}`);
+    return fail(errorMessage(error));
   }
 };
 
