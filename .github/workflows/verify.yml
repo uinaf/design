@@ -26,9 +26,7 @@ jobs:
         with:
           node-version-file: ".node-version"
           cache: true
-          run-install: |
-            - args: ["--frozen-lockfile"]
-      - run: vp run verify
+      - run: vp run verify:full
 
       - name: Scan
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}

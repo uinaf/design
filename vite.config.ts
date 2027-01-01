@@ -16,20 +16,18 @@ const ignorePatterns = [
   "pnpm-lock.yaml",
 ];
 
-export const verifyPureCommands = [
-  "wrangler types",
-  "vp check",
-  "pnpm run guide:sync",
-  "node scripts/check.ts",
-  "vp test run",
-  "pnpm run design:check",
-];
-
 export default defineConfig({
   run: {
     tasks: {
-      verifyPure: {
-        command: verifyPureCommands,
+      ready: {
+        command: [
+          "wrangler types",
+          "vp check",
+          "pnpm run guide:sync",
+          "node scripts/check.ts",
+          "vp test run",
+          "pnpm run design:check",
+        ],
       },
     },
   },
@@ -37,11 +35,7 @@ export default defineConfig({
     include: ["test/**/*.test.ts"],
   },
   staged: {
-    "src/**/*.{js,mjs,cjs,ts}": "vp check --fix",
-    "scripts/**/*.{js,mjs,cjs,ts}": "vp check --fix",
-    "test/**/*.{js,mjs,cjs,ts}": "vp check --fix",
-    "vite.config.ts": "vp check --fix",
-    "alchemy.run.ts": "vp check --fix",
+    "*": "vp check --fix",
   },
   fmt: {
     ignorePatterns,
