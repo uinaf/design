@@ -51,11 +51,6 @@ export default defineConfig({
     env,
     ignorePatterns: [...sharedIgnorePatterns, ...ignorePatterns],
     rules: {
-      "anti-slop/no-runtime-typeof": "off",
-      "anti-slop/no-unknown-parameters": "off",
-      "anti-slop/require-safety-comment-for-type-assertion": "off",
-      "quality/no-known-value-widening": "off",
-      "quality/no-unsafe-dictionary-type": "off",
       "unicorn/consistent-function-scoping": "off",
     },
     overrides: [
