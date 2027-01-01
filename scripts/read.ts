@@ -12,14 +12,21 @@ const issues = (error: z.ZodError): string =>
     .map((issue) => `${issue.path.length > 0 ? `${issue.path.join(".")}: ` : ""}${issue.message}`)
     .join("; ");
 
-export const decodeJson = <T>(value: unknown, schema: z.ZodType<T>, label: string): T => {
-  const result = schema.safeParse(value);
+const matches = <T>(schema: z.ZodType<T>, value: unknown): value is T =>
+  schema.safeParse(value).success;
 
-  if (!result.success) {
-    throw new Error(`${label}: ${issues(result.error)}`);
+const decodeJson = <T>(value: unknown, schema: z.ZodType<T>, label: string): T => {
+  if (matches(schema, value)) {
+    return value;
   }
 
-  return result.data;
+  const result = schema.safeParse(value);
+
+  if (result.success) {
+    throw new Error(`${label} is invalid`);
+  }
+
+  throw new Error(`${label}: ${issues(result.error)}`);
 };
 
 export const readJson = <T>(file: string, schema: z.ZodType<T>): T => {
@@ -70,21 +77,6 @@ export const parseYamlDocument = <T>(source: string, schema: z.ZodType<T>, label
   return decodeJson(value, schema, label);
 };
 
-const preserveKeys = <T>(schema: z.ZodType<T>) =>
-  z.record(z.string(), z.unknown()).transform((value, ctx) => {
-    const parsed = schema.safeParse(value);
-
-    if (!parsed.success) {
-      for (const issue of parsed.error.issues) {
-        ctx.addIssue({ code: "custom", message: issue.message, path: issue.path });
-      }
-
-      return z.NEVER;
-    }
-
-    return { ...value, ...parsed.data };
-  });
-
 const patternFields = {
   name: z.string(),
   classes: z.array(z.string()),
@@ -94,49 +86,31 @@ const patternFields = {
   never: z.array(z.string()).optional(),
 };
 
-export const patternSchema = preserveKeys(z.object(patternFields).passthrough());
+const patternSchema = z.object(patternFields);
 
-export const builtPatternSchema = preserveKeys(
-  z.object({ ...patternFields, slug: z.string() }).passthrough(),
-);
+const builtPatternSchema = patternSchema.extend({ slug: z.string() });
 
-export const componentsSchema = preserveKeys(
-  z
-    .object({
-      $schema: z.unknown().optional(),
-      $css: z.unknown().optional(),
-      patterns: z.array(patternSchema),
-      $markupCoverage: z.unknown().optional(),
-    })
-    .passthrough(),
-);
+export const componentsSchema = z.object({ patterns: z.array(patternSchema) });
 
-export const builtComponentsSchema = preserveKeys(
-  z
-    .object({
-      $schema: z.unknown().optional(),
-      $css: z.unknown().optional(),
-      patterns: z.array(builtPatternSchema),
-      $markupCoverage: z.unknown().optional(),
-    })
-    .passthrough(),
-);
+export const builtComponentsSchema = componentsSchema.extend({
+  patterns: z.array(builtPatternSchema),
+});
 
 export type ComponentPattern = z.infer<typeof patternSchema>;
 
 export type BuiltComponentPattern = z.infer<typeof builtPatternSchema>;
 
-export const tokensSchema = z.looseObject({
+export const tokensSchema = z.object({
   groups: z.record(z.string(), z.record(z.string(), z.string())),
 });
 
 export const flatTokensSchema = z.record(z.string(), z.string());
 
-export const packageJsonSchema = z.looseObject({
+export const packageJsonSchema = z.object({
   files: z.array(z.string()).optional(),
 });
 
-export const skillFrontmatterSchema = z.looseObject({
+export const skillFrontmatterSchema = z.object({
   name: z.unknown().optional(),
   description: z.unknown().optional(),
   "disable-model-invocation": z.unknown().optional(),
@@ -144,16 +118,16 @@ export const skillFrontmatterSchema = z.looseObject({
 
 export type SkillFrontmatter = z.infer<typeof skillFrontmatterSchema>;
 
-export const openAiConfigSchema = z.looseObject({
+export const openAiConfigSchema = z.object({
   interface: z
-    .looseObject({
+    .object({
       display_name: z.unknown().optional(),
       short_description: z.unknown().optional(),
       default_prompt: z.unknown().optional(),
     })
     .optional(),
   policy: z
-    .looseObject({
+    .object({
       allow_implicit_invocation: z.unknown().optional(),
     })
     .optional(),
@@ -161,9 +135,8 @@ export const openAiConfigSchema = z.looseObject({
 
 export type OpenAiConfig = z.infer<typeof openAiConfigSchema>;
 
-export const sluggedSchema = z.looseObject({ slug: z.string() });
+const sluggedSchema = z.object({ slug: z.string() });
+
 export const sluggedListSchema = z.array(sluggedSchema);
 
-export const smokeComponentsSchema = z.looseObject({
-  patterns: z.array(sluggedSchema),
-});
+export const smokeComponentsSchema = z.object({ patterns: z.array(sluggedSchema) });

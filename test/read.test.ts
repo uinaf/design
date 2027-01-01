@@ -2,10 +2,10 @@ import { describe, expect, it } from "vite-plus/test";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { ZodType } from "zod";
 import {
   builtComponentsSchema,
   componentsSchema,
-  decodeJson,
   flatTokensSchema,
   openAiConfigSchema,
   packageJsonSchema,
@@ -18,6 +18,19 @@ import {
   tokensSchema,
 } from "../scripts/read.ts";
 import { errorMessage, errorStderr, isRecord, parseCounts } from "../src/lint/guards.ts";
+
+const readJsonSource = <T>(source: string, schema: ZodType<T>): T => {
+  const dir = mkdtempSync(join(tmpdir(), "design-read-"));
+
+  try {
+    const file = join(dir, "input.json");
+    writeFileSync(file, source);
+
+    return readJson(file, schema);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
 
 describe("component input", () => {
   it("accepts patterns and preserves their key order for the build output", () => {
@@ -37,25 +50,24 @@ describe("component input", () => {
       $markupCoverage: "all",
     });
 
-    const parsed = decodeJson(JSON.parse(source), componentsSchema, "src/components.json");
+    const parsed = readJsonSource(source, componentsSchema);
 
     expect(JSON.stringify(parsed)).toBe(source);
   });
 
   it("rejects a pattern with the wrong markup type", () => {
     expect(() =>
-      decodeJson(
-        { patterns: [{ name: "card", classes: [], use: "u", markup: 1 }] },
+      readJsonSource(
+        JSON.stringify({ patterns: [{ name: "card", classes: [], use: "u", markup: 1 }] }),
         componentsSchema,
-        "src/components.json",
       ),
     ).toThrow(/patterns\.0\.markup/);
   });
 
   it("rejects built components without a slug", () => {
     expect(() =>
-      decodeJson(
-        {
+      readJsonSource(
+        JSON.stringify({
           patterns: [
             {
               name: "card",
@@ -64,9 +76,8 @@ describe("component input", () => {
               markup: '<a class="u-card"></a>',
             },
           ],
-        },
+        }),
         builtComponentsSchema,
-        "dist/components.json",
       ),
     ).toThrow(/patterns\.0\.slug/);
   });
@@ -75,15 +86,13 @@ describe("component input", () => {
 describe("token and package inputs", () => {
   it("rejects non-string token values", () => {
     expect(() =>
-      decodeJson({ groups: { color: { "--fg": 1 } } }, tokensSchema, "dist/tokens.json"),
+      readJsonSource(JSON.stringify({ groups: { color: { "--fg": 1 } } }), tokensSchema),
     ).toThrow(/groups\.color\.--fg/);
-    expect(() => decodeJson({ "--fg": 1 }, flatTokensSchema, "dist/tokens.flat.json")).toThrow(
-      /--fg/,
-    );
+    expect(() => readJsonSource(JSON.stringify({ "--fg": 1 }), flatTokensSchema)).toThrow(/--fg/);
   });
 
   it("rejects non-string package files", () => {
-    expect(() => decodeJson({ files: ["dist", 1] }, packageJsonSchema, "package.json")).toThrow(
+    expect(() => readJsonSource(JSON.stringify({ files: ["dist", 1] }), packageJsonSchema)).toThrow(
       /files\.1/,
     );
   });
