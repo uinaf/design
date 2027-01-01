@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { build } from "esbuild";
 import { css, groups, vars } from "./tokens.ts";
+import { componentsSchema, isRecord, readJson, type ComponentPattern } from "./read.ts";
 import { CDN } from "../src/cdn.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -49,18 +50,7 @@ fs.writeFileSync(
   `export declare const tokens: {\n${keys}\n}\nexport default tokens\n`,
 );
 
-type Pattern = {
-  name: string;
-  classes: Array<string>;
-  use: string;
-  markup: string;
-  rules?: Array<string>;
-  never?: Array<string>;
-};
-
-const components = JSON.parse(fs.readFileSync(path.join(root, "src/components.json"), "utf8")) as {
-  patterns: Array<Pattern>;
-};
+const components = readJson(path.join(root, "src/components.json"), componentsSchema);
 
 const componentsCss = fs.readFileSync(path.join(root, "src/components.css"), "utf8");
 
@@ -108,7 +98,7 @@ if (undefinedClasses.length > 0) {
 
 const slug = (name: string): string => name.replaceAll("+", "-").replaceAll(/[^a-z0-9-]/gi, "-");
 
-const patternPage = (p: Pattern): string => `<!doctype html>
+const patternPage = (p: ComponentPattern): string => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -223,8 +213,8 @@ const literalType = (value: unknown, indent = 0): string => {
     return String(value);
   }
 
-  if (value !== null && typeof value === "object" && !Array.isArray(value)) {
-    const entries = Object.entries(value as Record<string, unknown>)
+  if (isRecord(value)) {
+    const entries = Object.entries(value)
       .map(([k, v]) => {
         const doc = deprecated.get(k);
         const line = `${pad}  readonly ${k}: ${literalType(v, indent + 1)}`;

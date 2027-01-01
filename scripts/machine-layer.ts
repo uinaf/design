@@ -1,22 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
+import { builtComponentsSchema, readJson, type BuiltComponentPattern } from "./read.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 const guide = path.join(root, "guide");
 
-type Pattern = {
-  name: string;
-  slug: string;
-  classes: Array<string>;
-  use: string;
-  markup: string;
-  rules?: Array<string>;
-  never?: Array<string>;
-};
-
-const components = JSON.parse(fs.readFileSync(path.join(root, "dist/components.json"), "utf8")) as {
-  patterns: Array<Pattern>;
-};
+const components = readJson(path.join(root, "dist/components.json"), builtComponentsSchema);
 
 export type PreviewEntry = { slug: string; group: string; name: string; subtitle: string };
 
@@ -48,7 +37,7 @@ const uClasses = (html: string): Array<string> =>
 const classList = (classes: Array<string>): string =>
   classes.length ? classes.map((c) => `.${c}`).join(", ") : "none";
 
-const relatedPatterns = (classes: Array<string>): Array<Pattern> =>
+const relatedPatterns = (classes: Array<string>): Array<BuiltComponentPattern> =>
   components.patterns.filter((p) => p.classes.some((c) => classes.includes(c.replace(/^\./, ""))));
 
 const patternLinks = (heading: string, classes: Array<string>): string => {
