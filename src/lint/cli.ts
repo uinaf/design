@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
+import { errorMessage, parseCounts } from "./guards.ts";
 import {
   changedFiles,
   check,
@@ -120,7 +121,7 @@ if (flag("changed")) {
   try {
     touched = changedFiles(value("base") ?? "origin/main");
   } catch (error) {
-    console.error(`design:check — ${(error as Error).message}`);
+    console.error(`design:check — ${errorMessage(error)}`);
     process.exit(1);
   }
 
@@ -144,7 +145,7 @@ try {
     relativeTo: changedRoot,
   });
 } catch (error) {
-  console.error(`design:check — ${(error as Error).message}`);
+  console.error(`design:check — ${errorMessage(error)}`);
   process.exit(1);
 }
 
@@ -165,7 +166,15 @@ if (flag("ratchet")) {
     process.exit(1);
   }
 
-  const baseline = JSON.parse(fs.readFileSync(ratchetPath, "utf8")) as Record<string, number>;
+  let baseline: Record<string, number>;
+
+  try {
+    baseline = parseCounts(fs.readFileSync(ratchetPath, "utf8"), RATCHET_FILE);
+  } catch (error) {
+    console.error(`design:check — ${errorMessage(error)}`);
+    process.exit(1);
+  }
+
   const result = compareRatchet(baseline, counts);
   const errored = hasErrors(violations);
   const passed = result.passed && !errored;
