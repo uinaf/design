@@ -1,19 +1,12 @@
 # AGENTS.md
 
-`@uinaf/design`: public tokens, CSS primitives, preview cards, and the guide at design.uinaf.dev.
-
 ## Commands
 
-Setup, `verify`, and the smoke: [CONTRIBUTING.md](CONTRIBUTING.md).
-
-```sh
-pnpm run cdn:check               # needs network, outside verify
-```
-
-- `AGENTS.md` and `CONTRIBUTING.md` need `pnpm exec vp fmt --check`.
-- Everything else needs `pnpm run verify`, including `DESIGN.md` and `README.md` (the guide serves both) and `skills/` (`scripts/check.ts` validates it).
+- Follow [Contributing](CONTRIBUTING.md) for setup and parallel smoke tests.
+- For `AGENTS.md` or `CONTRIBUTING.md` alone, run `pnpm exec vp fmt --check`.
+- Otherwise run `pnpm run verify`. The guide serves `DESIGN.md` and `README.md`; `scripts/check.ts` validates `skills/uinaf-design/`.
+- `pnpm run cdn:check` needs network access and sits outside `verify`.
 - Use `vp` for lint, format, and test. Iterate on unit tests with `pnpm exec vp test run --since-last-run`, then finish with `pnpm run verify`. In a fresh checkout, run `pnpm run types:worker` before `vp check`.
-- Smokes in one checkout share `guide/`; run parallel smokes from separate worktrees.
 - Preview with `pnpm run smoke` or `pnpm run dev`. `pnpm run deploy` publishes the working tree to production without `verify`.
 
 ## Invariants
