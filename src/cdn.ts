@@ -17,7 +17,7 @@ export const CDN = {
     teamOgWebp: "https://cdn.uinaf.dev/images/webp/uinaf-team-1024w.webp",
     team: "https://cdn.uinaf.dev/images/uinaf-team.png",
   },
-  /** Rendered share cards. Repo cards and README banners render live at uinaf.dev/og/repo/[repo].png and uinaf.dev/og/banner/[repo].png. */
+  /** Repository share cards at uinaf.dev/og/repo/[repo].png. */
   exports: {
     ogCard: "https://cdn.uinaf.dev/images/exports/og-card.png",
     /** @deprecated The post card template is retired; kept so `@uinaf/design/cdn` stays compatible. */

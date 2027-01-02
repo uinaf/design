@@ -60,6 +60,7 @@ for (const [path, type] of [
   ["/pages.json", "application/json"],
   ["/templates.json", "application/json"],
   ["/llms.txt", "text/plain"],
+  ["/assets/banner.webp", "image/webp"],
 ] as const) {
   await served(path, type);
 }
