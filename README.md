@@ -16,10 +16,10 @@ pnpm add @uinaf/design
 @import "@uinaf/design/css";
 ```
 
-Browsers can't resolve bare specifiers. Without a bundler, serve `dist/css/` at `/css/`:
+Browsers can't resolve bare specifiers. Without a bundler, link the file directly:
 
 ```html
-<link rel="stylesheet" href="/css/tokens.css" />
+<link rel="stylesheet" href="node_modules/@uinaf/design/dist/css/tokens.css" />
 ```
 
 The stylesheet imports both families from `cdn.uinaf.dev`. Use `var(--font-sans)` for GT America Standard headings and prose, and `var(--font-mono)` for Berkeley Mono controls and data. See [type roles](https://design.uinaf.dev/preview/type-roles.html).
@@ -61,9 +61,9 @@ Run both scripts in CI:
 }
 ```
 
-- `--ratchet` fails on errors or rising per-rule counts, including warnings. It can miss a replacement warning under the same rule.
-- `--changed` checks files touched since branching from `origin/main`, including local edits and untracked files. Review warnings even on exit 0.
-- New rules after upgrades start at zero. Review them before refreshing the baseline on a clean tree. Refresh after counts fall, too.
+- `--ratchet` fails on any error, even one in the baseline, and when a rule's count rises, warnings included. It misses one warning replacing another under the same rule; `--changed` lists it but still exits 0.
+- `--changed` checks files touched since branching from `origin/main`, including local edits and untracked files.
+- A new release can add a rule. Its baseline count is zero, so any violation fails `--ratchet`. Fix errors. For warnings, read the rule, then re-record on a clean tree. When a count falls, re-record on a clean tree to lock it in.
 
 To prove the wiring, add `<div style="border-radius: 20px">` to a page: the check names the file, line, and fix.
 
