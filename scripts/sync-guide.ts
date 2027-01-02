@@ -28,6 +28,7 @@ for (const file of [
 }
 
 fs.cpSync(path.join(root, "assets/icons"), path.join(guide, "assets/icons"), { recursive: true });
+fs.copyFileSync(path.join(root, "assets/banner.webp"), path.join(guide, "assets/banner.webp"));
 
 fs.cpSync(
   path.join(system, "assets/repository-icons"),
