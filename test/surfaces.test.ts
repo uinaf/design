@@ -19,6 +19,23 @@ const shipped = new Set<string>(
   JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).files as Array<string>,
 );
 
+const isLocalImage = (ref: string): boolean =>
+  !/^[a-z][a-z0-9+.-]*:/i.test(ref) && !ref.startsWith("/") && !ref.startsWith("#");
+
+const readmeImages = (): Array<string> =>
+  [
+    ...fs
+      .readFileSync(path.join(root, "README.md"), "utf8")
+      .matchAll(/!\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g),
+  ].flatMap(([, ref]) => {
+    const target = ref.replace(/[?#].*$/, "");
+
+    return isLocalImage(target) ? [target] : [];
+  });
+
+const isShipped = (file: string): boolean =>
+  shipped.has(file) || [...shipped].some((entry) => file.startsWith(`${entry}/`));
+
 describe("authored surfaces", () => {
   it("has local references to check", () => {
     expect(localRefs().length).toBeGreaterThan(0);
@@ -33,6 +50,15 @@ describe("authored surfaces", () => {
     });
 
     expect(broken).toEqual([]);
+  });
+
+  it("ships every local README image", () => {
+    const images = readmeImages();
+
+    expect(images.length).toBeGreaterThan(0);
+    expect(
+      images.filter((file) => !fs.existsSync(path.join(root, file)) || !isShipped(file)),
+    ).toEqual([]);
   });
 
   it("keeps the by-url surfaces out of the tarball", () => {
