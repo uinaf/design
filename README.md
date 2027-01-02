@@ -2,7 +2,7 @@
 
 # uinaf/design
 
-Design tokens, CSS primitives, and an adherence lint for [uinaf](https://uinaf.dev)'s own sites and internal tools. Products built for people outside uinaf own their design; see [Scope](DESIGN.md#scope).
+Design tokens, CSS primitives and a linter for [uinaf](https://uinaf.dev)'s sites and internal tools. Products built for people outside uinaf own their design; see [Scope](https://github.com/uinaf/design/blob/main/DESIGN.md#scope).
 
 Guide: [design.uinaf.dev](https://design.uinaf.dev). Agents start from [the agent guide](https://design.uinaf.dev/llms.txt).
 
@@ -16,10 +16,9 @@ pnpm add @uinaf/design
 @import "@uinaf/design/css";
 ```
 
-Without a bundler, link the files directly; a browser cannot resolve a bare specifier:
+Browsers can't resolve bare specifiers. Without a bundler, link the file directly:
 
 ```html
-<link rel="stylesheet" href="https://cdn.uinaf.dev/fonts/berkeley-mono/variable/font.css" />
 <link rel="stylesheet" href="node_modules/@uinaf/design/dist/css/tokens.css" />
 ```
 
@@ -30,28 +29,28 @@ import { tokens } from "@uinaf/design";
 import { CDN } from "@uinaf/design/cdn";
 ```
 
-Package exports: [`package.json`](package.json). Read reference screens and uinaf.dev surfaces at `design.uinaf.dev/pages/<name>.md` and `design.uinaf.dev/templates/<name>.md`.
+See [package exports](https://github.com/uinaf/design/blob/main/package.json), reference screens at `design.uinaf.dev/pages/<name>.md` and uinaf.dev templates at `design.uinaf.dev/templates/<name>.md`.
 
 ## Adherence lint
 
-Add the binary as a script, so it resolves from `node_modules/.bin`, and run it in CI:
+Use a package script in CI to resolve `design-check` from `node_modules/.bin`:
 
 ```json
 { "scripts": { "design:check": "design-check src" } }
 ```
 
-Pass every UI path (`design-check src app`). It exits 1 when a page breaks the [spec](DESIGN.md); `design-check --help` lists the flags.
+Pass every UI path (`design-check src app`). By default, errors exit 1 and warnings alone exit 0. Run `design-check --help` for flags.
 
 ### Existing violations
 
-Record a baseline on a clean tree, before any change; a later baseline hides your own new violations:
+Record a baseline on a clean tree before editing. A later baseline can hide new violations:
 
 ```sh
 npm run design:check -- --update-ratchet
 git add .design-ratchet.json
 ```
 
-Then gate on the ratchet, plus a clean check of the files the branch touched:
+Run both scripts in CI:
 
 ```json
 {
@@ -62,16 +61,16 @@ Then gate on the ratchet, plus a clean check of the files the branch touched:
 }
 ```
 
-- `--ratchet` fails only when a rule's count rises, warnings included. A swap of one violation for another passes; `--changed` catches it.
-- A new release can add a rule, which reads as a rise from zero. Read the rule, then re-record on a clean tree.
-- When a count falls, re-record to lock it in.
+- `--ratchet` fails on any error, even one in the baseline, and when a rule's count rises, warnings included. It misses one warning replacing another under the same rule; `--changed` lists it but still exits 0.
+- `--changed` checks files touched since branching from `origin/main`, including local edits and untracked files.
+- A new release can add a rule. Its baseline count is zero, so any violation fails `--ratchet`. Fix errors. For warnings, read the rule, then re-record on a clean tree. When a count falls, re-record on a clean tree to lock it in.
 
 To prove the wiring, add `<div style="border-radius: 20px">` to a page: the check names the file, line, and fix.
 
 ## Docs
 
-- [Design spec](DESIGN.md)
-- [Contributing](CONTRIBUTING.md)
+- [Design spec](https://github.com/uinaf/design/blob/main/DESIGN.md)
+- [Contributing](https://github.com/uinaf/design/blob/main/CONTRIBUTING.md)
 - [Security](https://github.com/uinaf/design/security/policy)
 
 ## License
