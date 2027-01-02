@@ -1,4 +1,4 @@
-![design — uinaf design tokens, CSS primitives, and guide.](https://uinaf.dev/og/banner/design.png)
+![design — uinaf design tokens, CSS primitives, and guide.](assets/banner.webp)
 
 # uinaf/design
 
