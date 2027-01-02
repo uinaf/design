@@ -54,6 +54,7 @@
     "cdn:check": "node scripts/cdn-check.ts",
     "paper:tokens": "node scripts/paper.ts",
     "test": "vp test run",
+    "test:archive": "node scripts/test-archive.mjs",
     "verify": "vp run ready && ./scripts/smoke.sh",
     "verify:full": "vp run --no-cache ready && ./scripts/smoke.sh",
     "deploy": "pnpm run guide:sync && DO_NOT_TRACK=1 alchemy deploy --stage prod --yes --no-input",
